@@ -193,6 +193,19 @@ Notación: **PK** llave primaria, **FK** llave foránea, **UK** única, **NN** n
 | activa | boolean | | NN, por defecto `true` |
 | created_at | timestamptz | | NN, por defecto `now()` |
 
+Áreas que ejecutan los cambios (migración 9, `20261129000009_nombres_areas.sql`):
+
+| Código | Nombre |
+|---|---|
+| A01 | Telecomunicaciones |
+| A02 | Seguridad TI |
+| A03 | Infraestructura |
+| A04 | Sistemas Centrales |
+| A05 | Plataformas Distribuidas |
+| A06 | Seguridad de la Información |
+| A07 | Banca Moderna |
+| A08 | Medios de Pago |
+
 ### roles
 | Columna | Tipo | Llave | Restricciones |
 |---|---|---|---|

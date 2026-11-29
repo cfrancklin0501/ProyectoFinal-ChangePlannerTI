@@ -15,13 +15,13 @@ test("un código existente completa usuario y área, y el cambio se registra con
   await expect(page.locator("#ayuda-empleado")).toContainText("Datos de mrivera");
   await expect(page.locator("#codigoEmpleado")).toHaveValue("E1001"); // queda como está guardado
   await expect(page.locator("#usuario")).toHaveValue("mrivera");
-  await expect(page.locator("#area option:checked")).toHaveText("Redes y Comunicaciones");
+  await expect(page.locator("#area option:checked")).toHaveText("Telecomunicaciones");
   await expect(page.locator("#idArea")).toHaveValue("A01");
 
   // Los campos siguen editables
-  await page.locator("#area").selectOption({ label: "Seguridad Informática" });
+  await page.locator("#area").selectOption({ label: "Seguridad TI" });
   await expect(page.locator("#idArea")).toHaveValue("A02");
-  await page.locator("#area").selectOption({ label: "Redes y Comunicaciones" });
+  await page.locator("#area").selectOption({ label: "Telecomunicaciones" });
 
   const rfc = "RFC-H3-" + Date.now().toString(36).toUpperCase();
   await page.locator("#rfc").fill(rfc);
@@ -38,7 +38,7 @@ test("un código existente completa usuario y área, y el cambio se registra con
   const fila = page.locator("#cambios tbody tr").filter({ hasText: rfc });
   await expect(fila).toContainText("E1001");
   await expect(fila).toContainText("mrivera");
-  await expect(fila).toContainText("Redes y Comunicaciones");
+  await expect(fila).toContainText("Telecomunicaciones");
 });
 
 test("un código que no existe avisa que es un empleado nuevo y deja llenar a mano", async ({ page }) => {

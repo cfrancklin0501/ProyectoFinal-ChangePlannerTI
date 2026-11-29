@@ -12,7 +12,7 @@ select pruebas.como(:'admin_id');
 
 select results_eq(
   $$ select usuario, id_area, area, area_activa from public.buscar_empleado('E1001') $$,
-  $$ values ('mrivera'::text, 'A01'::text, 'Redes y Comunicaciones'::text, true) $$,
+  $$ values ('mrivera'::text, 'A01'::text, 'Telecomunicaciones'::text, true) $$,
   'un código existente devuelve el usuario y el área del empleado');
 
 select results_eq(
