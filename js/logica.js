@@ -131,6 +131,53 @@
     };
   }
 
+  // ---- Catálogo de áreas y ejecutores (pedido del cliente) ----
+  // Mismas reglas que admin_guardar_area / admin_guardar_ejecutor en el servidor (migración 10);
+  // aquí solo sirven para avisar antes de enviar. El servidor vuelve a validar.
+  const normalizarNomenclatura = (v) => (v || "").replace(/\s/g, "").toUpperCase();
+  const normalizarNombre = (v) => (v || "").trim().replace(/\s+/g, " ");
+
+  // Devuelve { datos, errores[] } listos para rpc/admin_guardar_area
+  function validarArea(entrada) {
+    const nomenclatura = normalizarNomenclatura(entrada.nomenclatura);
+    const nombre = normalizarNombre(entrada.nombre);
+    const errores = [];
+    if (!/^[A-Z0-9_-]{2,15}$/.test(nomenclatura)) {
+      errores.push("La nomenclatura debe tener de 2 a 15 letras o números, sin espacios (ejemplo: SEGTI).");
+    }
+    if (nombre.length < 3 || nombre.length > 80) errores.push("El nombre del área debe tener entre 3 y 80 caracteres.");
+    return { datos: { nomenclatura, nombre, activa: entrada.activa !== false }, errores };
+  }
+
+  // Devuelve { datos, errores[] } listos para rpc/admin_guardar_ejecutor
+  function validarEjecutor(entrada) {
+    const codigo = normalizarCodigoEmpleado(entrada.codigo);
+    const nombre = normalizarNombre(entrada.nombre);
+    const areaId = entrada.areaId ? Number(entrada.areaId) : null;
+    const errores = [];
+    if (!codigo) errores.push("El usuario de cambio (código del empleado) es obligatorio.");
+    if (nombre.length < 3 || nombre.length > 80) errores.push("El nombre debe tener entre 3 y 80 caracteres.");
+    if (!areaId) errores.push("Selecciona el área del ejecutor.");
+    return {
+      datos: {
+        codigo, nombre, areaId,
+        cargo: normalizarNombre(entrada.cargo) || null,
+        grupo: normalizarNombre(entrada.grupo).toUpperCase() || null,
+        activo: entrada.activo !== false
+      },
+      errores
+    };
+  }
+
+  // Filtra la lista de ejecutores por texto (código, nombre, área, nomenclatura, cargo o grupo)
+  function filtrarEjecutores(lista, texto) {
+    const t = normalizarNombre(texto).toLowerCase();
+    if (!t) return lista;
+    return lista.filter((e) =>
+      [e.usuario_cambio, e.nombre, e.area, e.nomenclatura, e.cargo, e.grupo]
+        .some((v) => v && String(v).toLowerCase().includes(t)));
+  }
+
   // ---- Interfaz ----
   function textoCelda(campo, valor) {
     if (valor === null || valor === undefined) return "";
@@ -144,6 +191,7 @@
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
+    normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,
     textoCelda
   };
 });
