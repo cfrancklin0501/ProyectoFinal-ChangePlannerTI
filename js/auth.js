@@ -15,6 +15,7 @@
     { href: "RegistrarCambio.html",    texto: "Registrar cambio",   roles: ["Administrador"] },
     { href: "CambiosRegistrados.html", texto: "Cambios registrados", roles: ["Aprobador", "Administrador"] },
     { href: "CambiosSemanal.html",     texto: "Resumen semanal",    roles: ["Visualizador", "Aprobador", "Administrador"] },
+    { href: "Catalogos.html",          texto: "Áreas y ejecutores", roles: ["Administrador"] },
     { href: "Usuarios.html",           texto: "Usuarios",           roles: ["Administrador"] }
   ];
 

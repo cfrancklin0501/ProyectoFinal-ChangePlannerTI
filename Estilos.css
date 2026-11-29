@@ -850,3 +850,34 @@ button.btn-etapa:hover {
   border-color: var(--azul-innovacion);
   color: var(--azul-oscuro);
 }
+
+/* Áreas y ejecutores (Catalogos.html) */
+.form-catalogo fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.form-catalogo fieldset p {
+  flex: 1 1 13rem;
+}
+
+.form-catalogo fieldset legend {
+  flex-basis: 100%;
+}
+
+#areas {
+  margin-bottom: 2.5rem;
+}
+
+input.mayusculas {
+  text-transform: uppercase;
+}
+
+tbody tr.inactivo td {
+  color: #6B7B86;
+}
+
+.filtros-simple input[type="search"] {
+  width: min(100%, 28rem);
+}
