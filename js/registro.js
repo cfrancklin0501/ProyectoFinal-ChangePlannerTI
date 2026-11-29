@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   const { listar, rpc, hoy, mostrarMensaje } = window.CP;
+  const L = window.LOGICA;
 
   const form = document.getElementById("form-cambio");
   const msg = document.getElementById("mensaje");
@@ -108,6 +109,49 @@
     } finally {
       boton.disabled = false;
     }
+  });
+
+  // ---- Semana 7 (H3): el código de empleado completa usuario y área ----
+  // La consulta la resuelve la función buscar_empleado en el servidor (exige Administrador);
+  // los campos siguen editables por si hay que corregir algo antes de guardar.
+  const ayudaEmpleado = document.getElementById("ayuda-empleado");
+  const AYUDA_EMPLEADO = ayudaEmpleado.textContent;
+  let busquedaEmpleado = 0;
+
+  async function completarDesdeCodigo() {
+    const numero = ++busquedaEmpleado;
+    const codigo = L.normalizarCodigoEmpleado(el.codigoEmpleado.value);
+    if (!codigo) {
+      ayudaEmpleado.textContent = AYUDA_EMPLEADO;
+      ayudaEmpleado.className = "ayuda";
+      return;
+    }
+    ayudaEmpleado.textContent = "Buscando empleado…";
+    ayudaEmpleado.className = "ayuda";
+    try {
+      const filas = await rpc("buscar_empleado", { p_codigo: codigo });
+      if (numero !== busquedaEmpleado) return; // el usuario ya escribió otro código
+      const r = L.interpretarEmpleado(codigo, filas);
+      if (r.estado === "encontrado") {
+        el.codigoEmpleado.value = r.codigo; // tal como está guardado (registrar_cambio lo compara exacto)
+        el.usuario.value = r.usuario;
+        el.area.value = r.areaId ? String(r.areaId) : "";
+        actualizarIdArea();
+      }
+      ayudaEmpleado.textContent = r.mensaje;
+      ayudaEmpleado.className = "ayuda " + (r.estado === "encontrado" ? "ayuda-ok" : "ayuda-aviso");
+    } catch (e) {
+      if (numero !== busquedaEmpleado) return;
+      ayudaEmpleado.textContent = "No se pudo buscar el empleado (" + e.message + "). Completa usuario y área a mano.";
+      ayudaEmpleado.className = "ayuda ayuda-aviso";
+    }
+  }
+
+  el.codigoEmpleado.addEventListener("change", completarDesdeCodigo);
+  form.addEventListener("reset", () => {
+    busquedaEmpleado++;
+    ayudaEmpleado.textContent = AYUDA_EMPLEADO;
+    ayudaEmpleado.className = "ayuda";
   });
 
   el.area.addEventListener("change", actualizarIdArea);

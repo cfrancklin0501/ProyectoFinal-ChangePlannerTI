@@ -30,7 +30,9 @@
         <p><label for="fechaIngreso">Fecha de ingreso</label><br>
           <input type="date" id="fechaIngreso" name="fechaIngreso" required></p>
         <p><label for="codigoEmpleado">Código empleado</label><br>
-          <input type="text" id="codigoEmpleado" name="codigoEmpleado" maxlength="30"></p>
+          <input type="text" id="codigoEmpleado" name="codigoEmpleado" maxlength="30" autocomplete="off"
+                 aria-describedby="ayuda-empleado"><br>
+          <span id="ayuda-empleado" class="ayuda" aria-live="polite">Escribe el código y sal del campo: si el empleado ya existe se completan su usuario y su área.</span></p>
         <p><label for="usuario">Usuario</label><br>
           <input type="text" id="usuario" name="usuario" required maxlength="60"></p>
         <p><label for="area">Área</label><br>

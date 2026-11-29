@@ -155,3 +155,33 @@ describe("textoCelda", () => {
     assert.equal(L.textoCelda("id", 12), "12");
   });
 });
+
+describe("código de empleado → usuario y área (H3)", () => {
+  const fila = { codigo_empleado: "E1001", usuario: "mrivera", area_id: 1, id_area: "A01", area: "Redes y Comunicaciones", area_activa: true };
+
+  test("normaliza espacios al inicio y al final", () => {
+    assert.equal(L.normalizarCodigoEmpleado("  E1001 "), "E1001");
+    assert.equal(L.normalizarCodigoEmpleado(null), "");
+  });
+  test("código vacío no busca ni muestra aviso", () => {
+    assert.deepEqual(L.interpretarEmpleado("   ", []), { estado: "vacio", mensaje: "" });
+  });
+  test("empleado existente completa usuario y área", () => {
+    const r = L.interpretarEmpleado("E1001", [fila]);
+    assert.equal(r.estado, "encontrado");
+    assert.equal(r.codigo, "E1001");
+    assert.equal(r.usuario, "mrivera");
+    assert.equal(r.areaId, 1);
+    assert.match(r.mensaje, /Puedes corregirlos/);
+  });
+  test("código que no existe avisa que es un empleado nuevo", () => {
+    assert.deepEqual(L.interpretarEmpleado("E9999", []), { estado: "nuevo", mensaje: "Empleado nuevo: completa usuario y área." });
+    assert.equal(L.interpretarEmpleado("E9999", null).estado, "nuevo");
+  });
+  test("si su área está inactiva completa el usuario pero pide elegir otra área", () => {
+    const r = L.interpretarEmpleado("E1001", [{ ...fila, area_activa: false }]);
+    assert.equal(r.usuario, "mrivera");
+    assert.equal(r.areaId, null);
+    assert.match(r.mensaje, /inactiva/);
+  });
+});
