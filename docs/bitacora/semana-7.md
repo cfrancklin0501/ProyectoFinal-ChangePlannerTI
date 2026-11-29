@@ -24,7 +24,7 @@ Que cada cambio al repositorio se pruebe solo antes de llegar a producción: est
 | Paso | Qué hace el usuario | Qué pasa |
 |---|---|---|
 | 1 | Inicia sesión como Administrador y abre *Registrar cambio* | Ve la ayuda bajo *Código empleado* |
-| 2 | Escribe `e1001` y presiona Tab | Se llenan `E1001`, `mrivera`, *Telecomunicaciones* y `A01` |
+| 2 | Escribe `e1001` y presiona Tab | Se llenan `E1001`, `mrivera`, *Redes y Comunicaciones* y `A01` |
 | 3 | Cambia el área a mano | Se puede; el ID de área se actualiza |
 | 4 | Completa actividad y clasificación y registra | "Cambio #N registrado en la etapa 1" a nombre de `mrivera` |
 | 5 | Escribe un código que no existe | "Empleado nuevo: completa usuario y área." y llena a mano |
@@ -57,9 +57,6 @@ Que cada cambio al repositorio se pruebe solo antes de llegar a producción: est
 - Issue cerrado: [#3 H3](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/issues/3)
 - Tercer flujo en producción: `[COMPLETAR: captura del formulario autocompletado]`
 - Etiqueta: [`semana-7`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/releases/tag/semana-7) sobre el merge del PR #8
-
-## Ajuste posterior: nombres reales de las áreas
-Las 6 áreas de la semana 3 tenían nombres de ejemplo. La [migración 9](../../supabase/migrations/20261129000009_nombres_areas.sql) las renombra conservando su código (así los cambios ya registrados no se tocan) y agrega las 2 que faltaban: Banca Moderna, Infraestructura, Medios de Pago, Plataformas Distribuidas, Seguridad de la Información, Seguridad TI, Sistemas Centrales y Telecomunicaciones. Las pruebas se actualizaron y se agregó [`04_areas.sql`](../../supabase/tests/04_areas.sql).
 
 ## Próximos pasos
 - Semana 8: segunda ronda de pruebas con un Aprobador, midiendo el tiempo de revisar y aprobar la semana.

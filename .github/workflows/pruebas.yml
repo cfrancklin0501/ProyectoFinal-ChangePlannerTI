@@ -39,7 +39,8 @@ jobs:
         with:
           version: 3.4.0 # fija: "latest" consulta la API de GitHub y puede fallar por limite de peticiones
       - name: Levantar Supabase local con las migraciones y la semilla
-        run: supabase start
+        # Reintenta una vez: a veces falla el arranque de Docker en el runner, no las pruebas
+        run: supabase start || (sleep 15 && supabase stop --no-backup; supabase start)
       - name: Pruebas de reglas del negocio y permisos
         run: |
           set -o pipefail
@@ -66,7 +67,8 @@ jobs:
         with:
           version: 3.4.0 # fija: "latest" consulta la API de GitHub y puede fallar por limite de peticiones
       - name: Levantar Supabase local (base, Auth y API)
-        run: supabase start
+        # Reintenta una vez: a veces falla el arranque de Docker en el runner, no las pruebas
+        run: supabase start || (sleep 15 && supabase stop --no-backup; supabase start)
       - name: Exportar URL y claves del Supabase local
         run: |
           supabase status -o env > .supabase.env

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Áreas y ejecutores · ChangePlanner TI</title>
+  <link rel="stylesheet" href="Estilos.css">
+</head>
+<body>
+
+<header>
+  <h1>ChangePlanner TI</h1>
+  <p>Control de cambios en la infraestructura de TI</p>
+  <nav aria-label="Menú principal"></nav>
+</header>
+
+<main hidden>
+  <!-- Áreas que ejecutan cambios: las activas aparecen en Registrar cambio -->
+  <section id="areas">
+    <h2>Áreas que ejecutan cambios</h2>
+    <p class="ayuda">Las áreas activas aparecen para seleccionarlas al registrar un cambio. Un área no se borra: se desactiva, así sus cambios anteriores se conservan.</p>
+    <p id="msg-areas" class="mensaje info" role="status" aria-live="polite" hidden></p>
+
+    <form id="form-area" class="form-catalogo">
+      <fieldset>
+        <legend id="leyenda-area">Nueva área</legend>
+        <input type="hidden" name="id">
+        <p><label for="area-nomenclatura">Nomenclatura (ID Área)</label><br>
+          <input type="text" id="area-nomenclatura" name="nomenclatura" required minlength="2" maxlength="15"
+                 autocomplete="off" placeholder="SEGTI" class="mayusculas"></p>
+        <p><label for="area-nombre">Nombre del área</label><br>
+          <input type="text" id="area-nombre" name="nombre" required minlength="3" maxlength="80" placeholder="Seguridad TI"></p>
+        <p><label for="area-estado">Estado</label><br>
+          <select id="area-estado" name="estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select></p>
+      </fieldset>
+      <button type="submit" id="btn-guardar-area">Agregar área</button>
+      <button type="button" id="btn-cancelar-area" hidden>Cancelar edición</button>
+    </form>
+
+    <div class="tabla-desplazable">
+      <table id="tabla-areas">
+        <thead>
+          <tr>
+            <th scope="col">Nomenclatura</th>
+            <th scope="col">Área</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="4">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Usuarios que ejecutan los cambios (misma estructura que el Excel del cliente) -->
+  <section id="ejecutores">
+    <h2>Usuarios que ejecutan cambios</h2>
+    <p class="ayuda">El <strong>usuario de cambio</strong> es el código que se escribe en <a href="RegistrarCambio.html">Registrar cambio</a> para completar solos el nombre y el área.</p>
+    <p id="msg-ejecutores" class="mensaje info" role="status" aria-live="polite" hidden></p>
+
+    <form id="form-ejecutor" class="form-catalogo">
+      <fieldset>
+        <legend id="leyenda-ejecutor">Nuevo usuario</legend>
+        <input type="hidden" name="id">
+        <p><label for="ej-codigo">Usuario de cambio</label><br>
+          <input type="text" id="ej-codigo" name="codigo" required maxlength="30" autocomplete="off" placeholder="61166"></p>
+        <p><label for="ej-nombre">Nombre</label><br>
+          <input type="text" id="ej-nombre" name="nombre" required minlength="3" maxlength="80" placeholder="Josue Castillo"></p>
+        <p><label for="ej-area">Área</label><br>
+          <select id="ej-area" name="area" required>
+            <option value="">Cargando…</option>
+          </select></p>
+        <p><label for="ej-nomenclatura">Nomenclatura</label><br>
+          <input type="text" id="ej-nomenclatura" name="nomenclatura" readonly tabindex="-1"></p>
+        <p><label for="ej-cargo">Cargo</label><br>
+          <input type="text" id="ej-cargo" name="cargo" maxlength="80" placeholder="Oficial de Seguridad TI"></p>
+        <p><label for="ej-grupo">Grupo</label><br>
+          <input type="text" id="ej-grupo" name="grupo" maxlength="30" placeholder="CHEHN03" class="mayusculas"></p>
+        <p><label for="ej-estado">Estado</label><br>
+          <select id="ej-estado" name="estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select></p>
+      </fieldset>
+      <button type="submit" id="btn-guardar-ejecutor">Agregar usuario</button>
+      <button type="button" id="btn-cancelar-ejecutor" hidden>Cancelar edición</button>
+    </form>
+
+    <p class="filtros-simple"><label for="f-ejecutor">Buscar</label><br>
+      <input type="search" id="f-ejecutor" maxlength="60" autocomplete="off"
+             placeholder="Usuario de cambio, nombre, área, cargo o grupo"></p>
+    <p id="conteo-ejecutores" class="conteo" aria-live="polite"></p>
+
+    <div class="tabla-desplazable">
+      <table id="tabla-ejecutores">
+        <thead>
+          <tr>
+            <th scope="col">Usuario de cambio</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Área</th>
+            <th scope="col">Nomenclatura</th>
+            <th scope="col">Cargo</th>
+            <th scope="col">Grupo</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="8">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/api.js"></script>
+<script src="js/catalogos.js"></script>
+</body>
+</html>

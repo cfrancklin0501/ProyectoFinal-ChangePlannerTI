@@ -51,6 +51,11 @@ Administrador inicia sesión → registra un cambio → lo encuentra buscando po
 - Integración ([`04_areas.sql`](../supabase/tests/04_areas.sql)): el catálogo tiene exactamente las 8 áreas reales y ningún empleado quedó sin área.
 - E2E ([`autocompletar-empleado.spec.mjs`](../tests/e2e/autocompletar-empleado.spec.mjs)): escribir ` e1001 ` completa `E1001`, `mrivera` y *Telecomunicaciones*, los campos se pueden corregir, el cambio se registra a nombre de ese empleado; un código nuevo muestra el aviso y deja llenar a mano.
 
+### Áreas y ejecutores (pedido del cliente)
+- Unitarias: nomenclatura en mayúsculas y sin espacios, validación de área y de ejecutor con la estructura del Excel, búsqueda en la lista.
+- Integración ([`05_catalogos.sql`](../supabase/tests/05_catalogos.sql)): crear y editar áreas y ejecutores, nomenclatura y usuario de cambio sin repetir, un ejecutor inactivo no se autocompleta, un área desactivada no admite cambios, solo el Administrador escribe y ve la lista.
+- E2E ([`catalogos.spec.mjs`](../tests/e2e/catalogos.spec.mjs)): agregar área y ejecutor y usarlos en Registrar cambio; desactivar un área la quita del formulario; el Aprobador ve "Sin permiso".
+
 ### R4 · Lógica del navegador ([`logica.test.js`](../tests/unit/logica.test.js))
 Semana ISO en los bordes del año (53 de 2026, 1 de 2025), `fechaIso` en hora local, `parseSemana` rechaza valores inválidos, `limpiarTexto` neutraliza `* % " ( ) ,`, la ruta de búsqueda combina filtros con AND, mensajes de "sin resultados" y conteo, y la traducción de errores de la API.
 

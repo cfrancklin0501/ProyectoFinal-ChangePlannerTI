@@ -185,3 +185,47 @@ describe("código de empleado → usuario y área (H3)", () => {
     assert.match(r.mensaje, /inactiva/);
   });
 });
+
+describe("catálogo de áreas y ejecutores (pedido del cliente)", () => {
+  test("la nomenclatura se guarda en mayúsculas y sin espacios", () => {
+    assert.equal(L.normalizarNomenclatura(" seg ti "), "SEGTI");
+  });
+  test("área válida", () => {
+    const r = L.validarArea({ nomenclatura: "segti", nombre: "  Seguridad   TI ", activa: true });
+    assert.deepEqual(r, { datos: { nomenclatura: "SEGTI", nombre: "Seguridad TI", activa: true }, errores: [] });
+  });
+  test("área con nomenclatura o nombre inválidos", () => {
+    const r = L.validarArea({ nomenclatura: "S", nombre: "TI" });
+    assert.equal(r.errores.length, 2);
+    assert.equal(L.validarArea({ nomenclatura: "SEG.TI", nombre: "Seguridad TI" }).errores.length, 1);
+    assert.equal(L.validarArea({ nomenclatura: "A".repeat(16), nombre: "Seguridad TI" }).errores.length, 1);
+  });
+  test("ejecutor con la estructura del Excel del cliente", () => {
+    const r = L.validarEjecutor({ codigo: " 61166 ", nombre: "Josue  Castillo", areaId: "2",
+                                  cargo: "Oficial de Seguridad TI", grupo: "chehn03" });
+    assert.deepEqual(r.errores, []);
+    assert.deepEqual(r.datos, { codigo: "61166", nombre: "Josue Castillo", areaId: 2,
+                                cargo: "Oficial de Seguridad TI", grupo: "CHEHN03", activo: true });
+  });
+  test("ejecutor sin código, nombre ni área", () => {
+    const r = L.validarEjecutor({ codigo: "", nombre: "", areaId: "" });
+    assert.equal(r.errores.length, 3);
+  });
+  test("cargo y grupo vacíos quedan nulos; estado inactivo se respeta", () => {
+    const r = L.validarEjecutor({ codigo: "1", nombre: "Ana Paz", areaId: 1, cargo: " ", grupo: "", activo: false });
+    assert.equal(r.datos.cargo, null);
+    assert.equal(r.datos.grupo, null);
+    assert.equal(r.datos.activo, false);
+  });
+  test("filtrar ejecutores por cualquier columna", () => {
+    const lista = [
+      { usuario_cambio: "61166", nombre: "Josue Castillo", area: "Seguridad TI", nomenclatura: "SEGTI", cargo: "Oficial", grupo: "CHEHN03" },
+      { usuario_cambio: "E1001", nombre: "María Rivera", area: "Telecomunicaciones", nomenclatura: "A01", cargo: null, grupo: null }
+    ];
+    assert.equal(L.filtrarEjecutores(lista, "").length, 2);
+    assert.equal(L.filtrarEjecutores(lista, "segti")[0].nombre, "Josue Castillo");
+    assert.equal(L.filtrarEjecutores(lista, "chehn")[0].usuario_cambio, "61166");
+    assert.equal(L.filtrarEjecutores(lista, "rivera")[0].usuario_cambio, "E1001");
+    assert.equal(L.filtrarEjecutores(lista, "zzz").length, 0);
+  });
+});

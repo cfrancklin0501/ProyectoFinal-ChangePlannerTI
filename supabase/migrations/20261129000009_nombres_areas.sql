@@ -1,4 +1,4 @@
--- ChangePlanner TI · Semana 7 · Migración 9: nombres reales de las áreas que ejecutan los cambios
+-- ChangePlanner TI · Pedido del cliente · Migración 9: nombres reales de las áreas que ejecutan los cambios
 --
 -- Las 6 áreas de la migración 1 tenían nombres de ejemplo. Las áreas reales son 8:
 --   Banca Moderna, Infraestructura, Medios de Pago, Plataformas Distribuidas,

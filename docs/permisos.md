@@ -33,6 +33,8 @@ Separación de funciones: el Administrador registra los cambios y el Aprobador l
 | Crear usuario y asignar rol | ❌ | ❌ | ❌ | ✅ | registro de Auth + `admin_guardar_usuario` |
 | Cambiar nombre, rol o activar/desactivar usuario | ❌ | ❌ | ❌ | ✅ (no a sí mismo) | `admin_guardar_usuario` |
 | Eliminar usuario | ❌ | ❌ | ❌ | ✅ (no a sí mismo) | `admin_eliminar_usuario` |
+| Agregar, editar y desactivar áreas que ejecutan cambios | ❌ | ❌ | ❌ | ✅ | `admin_guardar_area` |
+| Agregar, editar y desactivar usuarios que ejecutan cambios (y ver su lista) | ❌ | ❌ | ❌ | ✅ | `admin_guardar_ejecutor`, vista `v_ejecutores` |
 
 Páginas que muestra el menú a cada rol (solo comodidad; la seguridad es la tabla de arriba):
 
@@ -42,6 +44,7 @@ Páginas que muestra el menú a cada rol (solo comodidad; la seguridad es la tab
 | `CambiosSemanal.html` Resumen semanal | ✅ (solo lectura) | ✅ (aprueba) | ✅ (solo lectura + CSV) |
 | `CambiosRegistrados.html` Cambios registrados | ❌ | ✅ (lectura) | ✅ (edita y elimina) |
 | `RegistrarCambio.html` Registrar cambio | ❌ | ❌ | ✅ |
+| `Catalogos.html` Áreas y ejecutores | ❌ | ❌ | ✅ |
 | `Usuarios.html` Usuarios | ❌ | ❌ | ✅ |
 
 ## Cómo se verifica en el servidor
