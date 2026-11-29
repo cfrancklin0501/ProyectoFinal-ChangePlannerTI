@@ -1,0 +1,84 @@
+# Pipeline de ChangePlanner TI: corre en cada push y en cada pull request.
+# La rama main está protegida y exige que los tres trabajos estén en verde para mezclar (docs/pruebas.md).
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unitarias:
+    name: Unitarias (Node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Revisar sintaxis de los scripts del sitio
+        run: for f in js/*.js; do node --check "$f"; done
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
+  base-de-datos:
+    name: Integración (PostgreSQL + pgTAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Levantar la base local con las migraciones y la semilla
+        run: supabase db start
+      - name: Pruebas de reglas del negocio y permisos
+        run: supabase test db
+
+  extremo-a-extremo:
+    name: Extremo a extremo (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [unitarias]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Levantar Supabase local (base, Auth y API)
+        run: supabase start
+      - name: Exportar URL y claves del Supabase local
+        run: |
+          supabase status -o env > .supabase.env
+          set -a; . ./.supabase.env; set +a
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          rm .supabase.env
+      - name: Instalar dependencias y navegador
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Pruebas de extremo a extremo
+        run: npm run test:e2e
+      - name: Guardar reporte si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
