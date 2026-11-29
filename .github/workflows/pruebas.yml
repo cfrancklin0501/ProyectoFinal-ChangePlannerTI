@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.4.0 # fija: "latest" consulta la API de GitHub y puede fallar por limite de peticiones
       - name: Levantar Supabase local con las migraciones y la semilla
         run: supabase start
       - name: Pruebas de reglas del negocio y permisos
@@ -64,7 +64,7 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.4.0 # fija: "latest" consulta la API de GitHub y puede fallar por limite de peticiones
       - name: Levantar Supabase local (base, Auth y API)
         run: supabase start
       - name: Exportar URL y claves del Supabase local
