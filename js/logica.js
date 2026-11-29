@@ -1,0 +1,127 @@
+// Lógica pura de ChangePlanner TI: sin DOM ni red, para poder probarla con `node --test`.
+// En el navegador queda en window.LOGICA (la cargan las páginas antes de api.js);
+// en Node se importa con require("../js/logica.js"). Ver docs/pruebas.md.
+(function (raiz, fabrica) {
+  "use strict";
+  const modulo = fabrica();
+  if (typeof module === "object" && module.exports) module.exports = modulo;
+  else raiz.LOGICA = modulo;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // ---- Errores de la API → mensajes para el usuario ----
+  const MENSAJES_RESTRICCION = {
+    empleados_usuario_unico: "Ya existe un empleado con ese usuario.",
+    empleados_codigo_unico: "Ya existe un empleado con ese código.",
+    empleados_correo_formato: "El correo no tiene un formato válido.",
+    cambios_actividad_longitud: "La actividad debe tener al menos 10 caracteres."
+  };
+
+  function traducirError(datos, estado) {
+    if (!datos || typeof datos !== "object") {
+      return "El servidor respondió con un error (" + estado + ").";
+    }
+    if (datos.code === "P0001" && datos.message) return datos.message; // reglas de negocio de la base
+    const texto = datos.message || "";
+    for (const [nombre, mensaje] of Object.entries(MENSAJES_RESTRICCION)) {
+      if (texto.includes(nombre)) return mensaje;
+    }
+    if (datos.code === "23503") return "No se puede completar: el registro está relacionado con otros datos.";
+    if (datos.code === "42501") {
+      // Mensajes de exigir_rol() en la base ("Tu rol (...) no tiene permiso...") se muestran tal cual
+      if (/^(Tu rol|Tu cuenta|Debes iniciar)/.test(texto)) return texto;
+      return "No tienes permiso para realizar esta acción.";
+    }
+    if (datos.code === "PGRST202" || datos.code === "PGRST205" || datos.code === "42P01") {
+      return "La base de datos no tiene el esquema esperado. ¿Ya se ejecutaron las migraciones?";
+    }
+    return "No se pudo completar la operación. Intenta de nuevo o avisa al administrador.";
+  }
+
+  // ---- Fechas (siempre en hora LOCAL del usuario, nunca UTC) ----
+  const dos = (n) => String(n).padStart(2, "0");
+
+  function fechaIso(d) {
+    return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate());
+  }
+
+  // Semana ISO 8601 (lunes a domingo), la misma que calcula PostgreSQL con isoyear / week
+  function semanaIso(fecha) {
+    const d = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()));
+    const dia = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dia);
+    const inicioAnio = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return { anio: d.getUTCFullYear(), semana: Math.ceil(((d - inicioAnio) / 86400000 + 1) / 7) };
+  }
+  const valorSemana = (s) => s.anio + "-W" + dos(s.semana);
+  function parseSemana(valor) {
+    const m = /^(\d{4})-W(\d{2})$/.exec(valor || "");
+    if (!m) return null;
+    const semana = Number(m[2]);
+    if (semana < 1 || semana > 53) return null;
+    return { anio: Number(m[1]), semana };
+  }
+
+  // ---- Búsqueda de cambios (semana 6, hallazgo H2) ----
+  const LIMITE_CAMBIOS = 500;
+
+  // Quita los caracteres que tienen significado en los filtros de PostgREST (comodines, comillas, paréntesis).
+  const limpiarTexto = (v) => (v || "").replace(/[*%"\\(),]/g, " ").trim().replace(/\s+/g, " ").slice(0, 60);
+
+  // Condición "contiene" sobre varias columnas, para usar dentro de and=(...)
+  const contieneEnAlguna = (columnas, texto) =>
+    "or(" + columnas.map((c) => c + '.ilike."*' + texto + '*"').join(",") + ")";
+
+  const hayFiltros = (f) => !!(f.codigo || f.area || f.usuario || f.etapa || f.semana);
+
+  function rutaConsulta(f) {
+    let ruta = "v_cambios_detalle?select=*&order=fecha_ingreso.desc,id.desc&limit=" + LIMITE_CAMBIOS;
+    if (f.semana) ruta += "&semana_anio=eq." + f.semana.anio + "&semana_num=eq." + f.semana.semana;
+    if (f.area) ruta += "&id_area=eq." + encodeURIComponent(f.area);
+    if (f.etapa) ruta += "&etapa=eq." + encodeURIComponent(f.etapa);
+    const condiciones = [];
+    if (f.codigo) condiciones.push(contieneEnAlguna(["rfc", "id_solicitud", "id_rfc_bi"], f.codigo));
+    if (f.usuario) condiciones.push(contieneEnAlguna(["usuario", "codigo_empleado"], f.usuario));
+    if (condiciones.length) ruta += "&and=" + encodeURIComponent("(" + condiciones.join(",") + ")");
+    return ruta;
+  }
+
+  function textoSinResultados(f) {
+    if (!hayFiltros(f)) return "Aún no hay cambios registrados.";
+    if (f.semana && (f.codigo || f.area || f.usuario || f.etapa)) {
+      return "No hay cambios que coincidan con la búsqueda en la semana elegida. Prueba con «Ver todas las semanas».";
+    }
+    if (f.semana) return "No hay cambios registrados en esa semana.";
+    return "No hay cambios que coincidan con la búsqueda.";
+  }
+
+  function textoConteo(total, conFiltros) {
+    if (!total) return "";
+    return (total === 1 ? "1 cambio encontrado" : total + " cambios encontrados") +
+      (conFiltros ? " con los filtros aplicados." : ".");
+  }
+
+  // ---- Etapas del cambio (semana 5, hallazgo H1) ----
+  const ETAPAS = ["Registrado", "Aprobado en sesión", "Ejecutado"];
+  const siguienteEtapa = (etapa) => {
+    const i = ETAPAS.indexOf(etapa);
+    return i >= 0 && i < ETAPAS.length - 1 ? ETAPAS[i + 1] : null;
+  };
+  // En la etapa 3 un resultado Fallido o Revertido exige explicar qué pasó (mismo criterio que avanzar_etapa)
+  const resultadoPideObservaciones = (resultado) => resultado === "Fallido" || resultado === "Revertido";
+
+  // ---- Interfaz ----
+  function textoCelda(campo, valor) {
+    if (valor === null || valor === undefined) return "";
+    if (typeof valor === "boolean") return valor ? "Sí" : "No";
+    return String(valor);
+  }
+
+  return {
+    MENSAJES_RESTRICCION, traducirError,
+    fechaIso, semanaIso, valorSemana, parseSemana,
+    LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
+    ETAPAS, siguienteEtapa, resultadoPideObservaciones,
+    textoCelda
+  };
+});

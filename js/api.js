@@ -6,12 +6,7 @@
 
   const SEPARADOR_CSV = ","; // si tu Excel abre el CSV en una sola columna, cámbialo a ";"
 
-  const MENSAJES_RESTRICCION = {
-    empleados_usuario_unico: "Ya existe un empleado con ese usuario.",
-    empleados_codigo_unico: "Ya existe un empleado con ese código.",
-    empleados_correo_formato: "El correo no tiene un formato válido.",
-    cambios_actividad_longitud: "La actividad debe tener al menos 10 caracteres."
-  };
+  const L = window.LOGICA; // js/logica.js: funciones puras probadas con node --test
 
   const COLUMNAS_CAMBIOS = [
     { campo: "fecha_ingreso", titulo: "Fecha de ingreso" },
@@ -54,24 +49,7 @@
 
   function traducirError(datos, estado) {
     console.error("Error de la API:", estado, datos);
-    if (!datos || typeof datos !== "object") {
-      return "El servidor respondió con un error (" + estado + ").";
-    }
-    if (datos.code === "P0001" && datos.message) return datos.message; // reglas de negocio de la base
-    const texto = datos.message || "";
-    for (const [nombre, mensaje] of Object.entries(MENSAJES_RESTRICCION)) {
-      if (texto.includes(nombre)) return mensaje;
-    }
-    if (datos.code === "23503") return "No se puede completar: el registro está relacionado con otros datos.";
-    if (datos.code === "42501") {
-      // Mensajes de exigir_rol() en la base ("Tu rol (...) no tiene permiso...") se muestran tal cual
-      if (/^(Tu rol|Tu cuenta|Debes iniciar)/.test(texto)) return texto;
-      return "No tienes permiso para realizar esta acción.";
-    }
-    if (datos.code === "PGRST202" || datos.code === "PGRST205" || datos.code === "42P01") {
-      return "La base de datos no tiene el esquema esperado. ¿Ya se ejecutaron las migraciones?";
-    }
-    return "No se pudo completar la operación. Intenta de nuevo o avisa al administrador.";
+    return L.traducirError(datos, estado);
   }
 
   async function pedir(ruta, opciones) {
@@ -105,25 +83,9 @@
     pedir("rpc/" + nombre, { method: "POST", body: JSON.stringify(argumentos) });
 
   // ---- Fechas (siempre en hora LOCAL del usuario, nunca UTC) ----
-  const dos = (n) => String(n).padStart(2, "0");
-  const hoy = () => {
-    const d = new Date();
-    return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate());
-  };
-
-  function semanaIso(fecha) {
-    const d = new Date(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()));
-    const dia = d.getUTCDay() || 7;
-    d.setUTCDate(d.getUTCDate() + 4 - dia);
-    const inicioAnio = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    return { anio: d.getUTCFullYear(), semana: Math.ceil(((d - inicioAnio) / 86400000 + 1) / 7) };
-  }
-  const valorSemana = (s) => s.anio + "-W" + dos(s.semana);
-  const semanaActual = () => valorSemana(semanaIso(new Date()));
-  function parseSemana(valor) {
-    const m = /^(\d{4})-W(\d{2})$/.exec(valor || "");
-    return m ? { anio: Number(m[1]), semana: Number(m[2]) } : null;
-  }
+  const hoy = () => L.fechaIso(new Date());
+  const { valorSemana, parseSemana, textoCelda } = L;
+  const semanaActual = () => valorSemana(L.semanaIso(new Date()));
 
   // ---- Interfaz ----
   function mostrarMensaje(elemento, texto, tipo) {
@@ -135,12 +97,6 @@
     elemento.textContent = "";
     elemento.hidden = true;
   }
-  function textoCelda(campo, valor) {
-    if (valor === null || valor === undefined) return "";
-    if (typeof valor === "boolean") return valor ? "Sí" : "No";
-    return String(valor);
-  }
-
   window.CP = {
     SEPARADOR_CSV, COLUMNAS_CAMBIOS,
     listar, rpc, hoy, semanaActual, valorSemana, parseSemana,
