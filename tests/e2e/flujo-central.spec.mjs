@@ -15,7 +15,7 @@ test("registrar un cambio, buscarlo y llevarlo de Registrado a Ejecutado", async
   const form = page.locator("#form-cambio");
   await expect(form.getByRole("button", { name: "Registrar cambio" })).toBeEnabled();
   await page.locator("#usuario").fill("e2e_" + marca.toLowerCase());
-  await page.locator("#area").selectOption({ label: "Redes y Comunicaciones" });
+  await page.locator("#area").selectOption({ label: "Telecomunicaciones" });
   await expect(page.locator("#idArea")).toHaveValue("A01");
   await page.locator("#idSolicitud").fill("SOL-E2E-" + marca);
   await page.locator("#rfc").fill(rfc);

@@ -157,7 +157,7 @@ describe("textoCelda", () => {
 });
 
 describe("código de empleado → usuario y área (H3)", () => {
-  const fila = { codigo_empleado: "E1001", usuario: "mrivera", area_id: 1, id_area: "A01", area: "Redes y Comunicaciones", area_activa: true };
+  const fila = { codigo_empleado: "E1001", usuario: "mrivera", area_id: 1, id_area: "A01", area: "Telecomunicaciones", area_activa: true };
 
   test("normaliza espacios al inicio y al final", () => {
     assert.equal(L.normalizarCodigoEmpleado("  E1001 "), "E1001");
