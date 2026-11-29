@@ -1,0 +1,157 @@
+// Pruebas unitarias de js/logica.js (reglas que viven en el navegador).
+// Se ejecutan con: npm run test:unit   (usa el runner nativo de Node, sin dependencias)
+"use strict";
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const L = require("../../js/logica.js");
+
+describe("semanaIso: misma semana ISO que PostgreSQL (lunes a domingo)", () => {
+  const casos = [
+    // fecha local         año ISO, semana
+    [new Date(2026, 10, 23), 2026, 48], // lunes
+    [new Date(2026, 10, 29), 2026, 48], // domingo: sigue en la semana del lunes 23
+    [new Date(2026, 10, 30), 2026, 49], // lunes siguiente
+    [new Date(2027, 0, 1), 2026, 53],   // 1 de enero de 2027 cae en la semana 53 de 2026
+    [new Date(2024, 11, 30), 2025, 1],  // 30 de diciembre de 2024 ya es la semana 1 de 2025
+    [new Date(2021, 0, 3), 2020, 53]
+  ];
+  for (const [fecha, anio, semana] of casos) {
+    test(L.fechaIso(fecha) + " → " + anio + "-W" + semana, () => {
+      assert.deepEqual(L.semanaIso(fecha), { anio, semana });
+    });
+  }
+});
+
+describe("valorSemana / parseSemana (input type=week)", () => {
+  test("ida y vuelta", () => {
+    assert.equal(L.valorSemana({ anio: 2026, semana: 7 }), "2026-W07");
+    assert.deepEqual(L.parseSemana("2026-W07"), { anio: 2026, semana: 7 });
+  });
+  test("rechaza valores mal formados o fuera de rango", () => {
+    for (const v of ["", null, undefined, "2026-07", "2026-W7", "2026-W00", "2026-W54", "abc"]) {
+      assert.equal(L.parseSemana(v), null, String(v));
+    }
+  });
+});
+
+describe("fechaIso usa la fecha local, no UTC", () => {
+  test("23:30 del día sigue siendo ese día", () => {
+    assert.equal(L.fechaIso(new Date(2026, 10, 29, 23, 30)), "2026-11-29");
+  });
+  test("rellena con ceros", () => {
+    assert.equal(L.fechaIso(new Date(2026, 0, 5)), "2026-01-05");
+  });
+});
+
+describe("limpiarTexto: la búsqueda no rompe los filtros de PostgREST", () => {
+  test("quita comodines, comillas, paréntesis y comas", () => {
+    assert.equal(L.limpiarTexto('RFC-L*(0412),"x"%'), "RFC-L 0412 x");
+  });
+  test("colapsa espacios y recorta", () => {
+    assert.equal(L.limpiarTexto("   mrivera    E1001  "), "mrivera E1001");
+  });
+  test("máximo 60 caracteres", () => {
+    assert.equal(L.limpiarTexto("a".repeat(100)).length, 60);
+  });
+  test("vacío o nulo da cadena vacía", () => {
+    assert.equal(L.limpiarTexto(null), "");
+    assert.equal(L.limpiarTexto(""), "");
+  });
+});
+
+describe("rutaConsulta: filtros que viajan al servidor (decisión 0004)", () => {
+  const base = "v_cambios_detalle?select=*&order=fecha_ingreso.desc,id.desc&limit=500";
+
+  test("sin filtros pide los 500 más recientes", () => {
+    assert.equal(L.rutaConsulta({}), base);
+  });
+  test("semana, área y etapa como igualdades", () => {
+    const r = L.rutaConsulta({ semana: { anio: 2026, semana: 48 }, area: "A01", etapa: "Aprobado en sesión" });
+    assert.equal(r, base + "&semana_anio=eq.2026&semana_num=eq.48&id_area=eq.A01&etapa=eq.Aprobado%20en%20sesi%C3%B3n");
+  });
+  test("código busca en RFC, ID de solicitud e ID-RFC-BI", () => {
+    const r = decodeURIComponent(L.rutaConsulta({ codigo: "RFC-L" }));
+    assert.ok(r.endsWith('&and=(or(rfc.ilike."*RFC-L*",id_solicitud.ilike."*RFC-L*",id_rfc_bi.ilike."*RFC-L*"))'), r);
+  });
+  test("código y usuario se combinan con AND", () => {
+    const r = decodeURIComponent(L.rutaConsulta({ codigo: "SOL", usuario: "E1001" }));
+    assert.match(r, /&and=\(or\(rfc\.ilike.*\),or\(usuario\.ilike\."\*E1001\*",codigo_empleado\.ilike\."\*E1001\*"\)\)$/);
+  });
+  test("un área con caracteres especiales se codifica", () => {
+    assert.ok(L.rutaConsulta({ area: "A&B" }).includes("id_area=eq.A%26B"));
+  });
+});
+
+describe("mensajes de la búsqueda", () => {
+  test("sin filtros y sin datos", () => {
+    assert.equal(L.textoSinResultados({}), "Aún no hay cambios registrados.");
+  });
+  test("solo semana", () => {
+    assert.equal(L.textoSinResultados({ semana: { anio: 2026, semana: 1 } }), "No hay cambios registrados en esa semana.");
+  });
+  test("semana + otro filtro sugiere ver todas las semanas", () => {
+    assert.match(L.textoSinResultados({ semana: { anio: 2026, semana: 1 }, codigo: "x" }), /Ver todas las semanas/);
+  });
+  test("filtros sin semana", () => {
+    assert.equal(L.textoSinResultados({ usuario: "x" }), "No hay cambios que coincidan con la búsqueda.");
+  });
+  test("conteo en singular y plural", () => {
+    assert.equal(L.textoConteo(0, false), "");
+    assert.equal(L.textoConteo(1, false), "1 cambio encontrado.");
+    assert.equal(L.textoConteo(7, true), "7 cambios encontrados con los filtros aplicados.");
+  });
+});
+
+describe("etapas del cambio (H1)", () => {
+  test("orden Registrado → Aprobado en sesión → Ejecutado", () => {
+    assert.equal(L.siguienteEtapa("Registrado"), "Aprobado en sesión");
+    assert.equal(L.siguienteEtapa("Aprobado en sesión"), "Ejecutado");
+    assert.equal(L.siguienteEtapa("Ejecutado"), null);
+    assert.equal(L.siguienteEtapa("Otra"), null);
+  });
+  test("Fallido y Revertido piden observaciones; Exitoso no", () => {
+    assert.equal(L.resultadoPideObservaciones("Fallido"), true);
+    assert.equal(L.resultadoPideObservaciones("Revertido"), true);
+    assert.equal(L.resultadoPideObservaciones("Exitoso"), false);
+  });
+});
+
+describe("traducirError: el usuario ve mensajes claros, no códigos", () => {
+  test("regla de negocio de la base (P0001) se muestra tal cual", () => {
+    const m = "La semana 48 de 2026 ya fue aprobada.";
+    assert.equal(L.traducirError({ code: "P0001", message: m }, 400), m);
+  });
+  test("restricciones conocidas", () => {
+    assert.equal(
+      L.traducirError({ code: "23505", message: 'duplicate key value violates unique constraint "empleados_codigo_unico"' }, 409),
+      "Ya existe un empleado con ese código."
+    );
+  });
+  test("permiso denegado con mensaje de exigir_rol se muestra tal cual", () => {
+    const m = "Tu rol (Visualizador) no tiene permiso para realizar esta acción.";
+    assert.equal(L.traducirError({ code: "42501", message: m }, 403), m);
+  });
+  test("permiso denegado genérico", () => {
+    assert.equal(L.traducirError({ code: "42501", message: "permission denied for table cambios" }, 403),
+      "No tienes permiso para realizar esta acción.");
+  });
+  test("esquema faltante", () => {
+    assert.match(L.traducirError({ code: "PGRST202" }, 404), /migraciones/);
+  });
+  test("respuesta sin JSON", () => {
+    assert.equal(L.traducirError(null, 502), "El servidor respondió con un error (502).");
+  });
+  test("error desconocido", () => {
+    assert.match(L.traducirError({ code: "XX000", message: "boom" }, 500), /Intenta de nuevo/);
+  });
+});
+
+describe("textoCelda", () => {
+  test("nulos vacíos y booleanos en español", () => {
+    assert.equal(L.textoCelda("x", null), "");
+    assert.equal(L.textoCelda("x", undefined), "");
+    assert.equal(L.textoCelda("firmadas", true), "Sí");
+    assert.equal(L.textoCelda("firmadas", false), "No");
+    assert.equal(L.textoCelda("id", 12), "12");
+  });
+});

@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   const { listar, rpc, semanaActual, parseSemana, mostrarMensaje, ocultarMensaje, textoCelda, COLUMNAS_CAMBIOS } = window.CP;
-  const LIMITE = 500;
+  const { LIMITE_CAMBIOS: LIMITE, limpiarTexto, hayFiltros, rutaConsulta, textoSinResultados, textoConteo, resultadoPideObservaciones } = window.LOGICA;
 
   const cuerpo = document.querySelector("#cambios tbody");
   const msg = document.getElementById("mensaje");
@@ -43,12 +43,7 @@
   }
 
   // ---- Búsqueda y filtros ----
-  // Quita los caracteres que tienen significado en los filtros de PostgREST (comodines, comillas, paréntesis).
-  const limpiarTexto = (v) => (v || "").replace(/[*%"\\(),]/g, " ").trim().replace(/\s+/g, " ").slice(0, 60);
-  // Condición "contiene" sobre varias columnas, para usar dentro de and=(...)
-  const contieneEnAlguna = (columnas, texto) =>
-    "or(" + columnas.map((c) => c + '.ilike."*' + texto + '*"').join(",") + ")";
-
+  // limpiarTexto, rutaConsulta y textoSinResultados viven en js/logica.js (pruebas unitarias en tests/unit)
   function leerFiltros() {
     return {
       codigo: limpiarTexto(inputCodigo.value),
@@ -57,29 +52,6 @@
       etapa: selectEtapa.value,
       semana: parseSemana(inputSemana.value)
     };
-  }
-
-  const hayFiltros = (f) => !!(f.codigo || f.area || f.usuario || f.etapa || f.semana);
-
-  function rutaConsulta(f) {
-    let ruta = "v_cambios_detalle?select=*&order=fecha_ingreso.desc,id.desc&limit=" + LIMITE;
-    if (f.semana) ruta += "&semana_anio=eq." + f.semana.anio + "&semana_num=eq." + f.semana.semana;
-    if (f.area) ruta += "&id_area=eq." + encodeURIComponent(f.area);
-    if (f.etapa) ruta += "&etapa=eq." + encodeURIComponent(f.etapa);
-    const condiciones = [];
-    if (f.codigo) condiciones.push(contieneEnAlguna(["rfc", "id_solicitud", "id_rfc_bi"], f.codigo));
-    if (f.usuario) condiciones.push(contieneEnAlguna(["usuario", "codigo_empleado"], f.usuario));
-    if (condiciones.length) ruta += "&and=" + encodeURIComponent("(" + condiciones.join(",") + ")");
-    return ruta;
-  }
-
-  function textoSinResultados(f) {
-    if (!hayFiltros(f)) return "Aún no hay cambios registrados.";
-    if (f.semana && (f.codigo || f.area || f.usuario || f.etapa)) {
-      return "No hay cambios que coincidan con la búsqueda en la semana elegida. Prueba con «Ver todas las semanas».";
-    }
-    if (f.semana) return "No hay cambios registrados en esa semana.";
-    return "No hay cambios que coincidan con la búsqueda.";
   }
 
   async function cargarAreas() {
@@ -99,10 +71,7 @@
     try {
       const filas = await listar(rutaConsulta(f));
       if (numero !== consultaActual) return; // llegó una búsqueda más nueva
-      conteo.textContent = filas.length
-        ? (filas.length === 1 ? "1 cambio encontrado" : filas.length + " cambios encontrados") +
-          (hayFiltros(f) ? " con los filtros aplicados." : ".")
-        : "";
+      conteo.textContent = textoConteo(filas.length, hayFiltros(f));
       if (!filas.length) {
         filaVacia(textoSinResultados(f));
         ocultarMensaje(msg);
@@ -222,7 +191,7 @@
   function ayudaObservaciones() {
     const sel = fEtapa.elements.resultado;
     const texto = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "";
-    const pide = SIGUIENTE[cambioEtapa.etapa] === "Ejecutado" && (texto === "Fallido" || texto === "Revertido");
+    const pide = SIGUIENTE[cambioEtapa.etapa] === "Ejecutado" && resultadoPideObservaciones(texto);
     document.getElementById("et-ayuda-obs").hidden = !pide;
   }
 
