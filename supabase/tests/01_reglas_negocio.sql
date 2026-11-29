@@ -108,7 +108,8 @@ select throws_ok(
 -- ---------------------------------------------------------------------
 -- 3. Aprobación semanal (Aprobador)
 -- ---------------------------------------------------------------------
-select pruebas.registrar('qa_usuario', date :'dia') as c2 \gset   -- queda sin ejecutar
+-- c2 queda sin ejecutar (etapa 1)
+select pruebas.registrar('qa_usuario', date :'dia') as c2 \gset
 
 select pruebas.como(:'aprob_id');
 
