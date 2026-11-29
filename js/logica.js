@@ -110,6 +110,27 @@
   // En la etapa 3 un resultado Fallido o Revertido exige explicar qué pasó (mismo criterio que avanzar_etapa)
   const resultadoPideObservaciones = (resultado) => resultado === "Fallido" || resultado === "Revertido";
 
+  // ---- Código de empleado → usuario y área (semana 7, hallazgo H3) ----
+  const MENSAJE_EMPLEADO_NUEVO = "Empleado nuevo: completa usuario y área.";
+  const normalizarCodigoEmpleado = (v) => (v || "").trim().slice(0, 30);
+
+  // filas: respuesta de rpc/buscar_empleado. Devuelve qué hacer con el formulario.
+  function interpretarEmpleado(codigo, filas) {
+    if (!normalizarCodigoEmpleado(codigo)) return { estado: "vacio", mensaje: "" };
+    const e = Array.isArray(filas) ? filas[0] : null;
+    if (!e) return { estado: "nuevo", mensaje: MENSAJE_EMPLEADO_NUEVO };
+    if (e.area_activa === false) {
+      return {
+        estado: "encontrado", codigo: e.codigo_empleado, usuario: e.usuario, areaId: null,
+        mensaje: "Se completó el usuario " + e.usuario + ". Su área (" + e.area + ") está inactiva: elige otra."
+      };
+    }
+    return {
+      estado: "encontrado", codigo: e.codigo_empleado, usuario: e.usuario, areaId: e.area_id,
+      mensaje: "Datos de " + e.usuario + " (" + e.area + ") completados desde su código. Puedes corregirlos antes de guardar."
+    };
+  }
+
   // ---- Interfaz ----
   function textoCelda(campo, valor) {
     if (valor === null || valor === undefined) return "";
@@ -122,6 +143,7 @@
     fechaIso, semanaIso, valorSemana, parseSemana,
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
+    MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     textoCelda
   };
 });

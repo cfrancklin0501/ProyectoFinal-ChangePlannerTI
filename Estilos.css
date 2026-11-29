@@ -406,6 +406,17 @@ td[colspan] {
   color: #5A6B76;
 }
 
+/* Semana 7 (H3): resultado de buscar el empleado por su código */
+.ayuda.ayuda-ok {
+  color: #1E6B42;
+  font-weight: 600;
+}
+
+.ayuda.ayuda-aviso {
+  color: #8A5A00;
+  font-weight: 600;
+}
+
 .ayuda[hidden] {
   display: none;
 }

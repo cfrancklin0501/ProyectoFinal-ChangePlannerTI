@@ -66,3 +66,5 @@ Como administrador de cambios quiero escribir el código de empleado y que se ll
 - **Dado** un código que no existe, **cuando** salgo del campo, **entonces** veo el aviso "Empleado nuevo: completa usuario y área" y puedo llenarlos a mano.
 - **Dado** que los datos se llenaron solos, **cuando** necesito corregirlos, **entonces** puedo editarlos antes de guardar.
 - La consulta del empleado la resuelve una función del servidor que exige sesión iniciada; la tabla de empleados no se abre completa al navegador.
+
+**Estado:** corregido en la semana 7 (pull request `feature/autocompletar-empleado`, se cierra con `Closes #N` en su descripción).
