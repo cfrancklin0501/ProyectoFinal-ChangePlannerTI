@@ -24,7 +24,7 @@ Como administrador de cambios quiero registrar el cambio y luego actualizar su e
 - **Dado** que el resultado es *Fallido* o *Revertido*, **cuando** guardo sin explicar qué pasó, **entonces** el sistema me lo pide.
 - **Dado** una semana con cambios sin ejecutar, **cuando** gerencia intenta aprobarla, **entonces** el sistema lo impide e indica cuántos faltan.
 
-**Estado:** corregido en la semana 5 (se cierra con el commit `Closes #N`).
+**Estado:** corregido en la semana 5 (issue [#1](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/issues/1)).
 
 ---
 
@@ -46,7 +46,7 @@ Como usuario quiero buscar un cambio por su código, por área o por usuario, pa
 - **Dado** que combino filtros con la semana, **cuando** busco, **entonces** se aplican todos a la vez, y con **Limpiar filtros** vuelvo a ver todo.
 - **Dado** que ningún cambio coincide, **cuando** busco, **entonces** veo el mensaje "No hay cambios que coincidan con la búsqueda".
 
-**Estado:** corregido en la semana 6 (pull request `feature/busqueda-cambios`, se cierra con `Closes #N` en su descripción).
+**Estado:** corregido en la semana 6 (pull request `feature/busqueda-cambios`, issue [#2](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/issues/2), PR #5).
 
 ---
 
@@ -67,4 +67,4 @@ Como administrador de cambios quiero escribir el código de empleado y que se ll
 - **Dado** que los datos se llenaron solos, **cuando** necesito corregirlos, **entonces** puedo editarlos antes de guardar.
 - La consulta del empleado la resuelve una función del servidor que exige sesión iniciada; la tabla de empleados no se abre completa al navegador.
 
-**Estado:** corregido en la semana 7 (pull request `feature/autocompletar-empleado`, se cierra con `Closes #N` en su descripción).
+**Estado:** corregido en la semana 7 (pull request `feature/autocompletar-empleado`, issue [#3](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/issues/3), PR #8).

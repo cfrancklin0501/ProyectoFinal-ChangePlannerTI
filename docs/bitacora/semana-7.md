@@ -1,6 +1,6 @@
 # Bitácora · Semana 7 · Pipeline en verde
 
-**Fecha de cierre:** `[COMPLETAR: fecha]`
+**Fecha de cierre:** 29 de noviembre de 2026
 
 ## Objetivo de la semana
 Que cada cambio al repositorio se pruebe solo antes de llegar a producción: estrategia de pruebas por riesgo, pruebas automatizadas en tres niveles, un pipeline que corre en cada push y pull request con `main` protegida, y un tercer flujo completo mezclado por pull request con sus pruebas.
@@ -34,8 +34,8 @@ Que cada cambio al repositorio se pruebe solo antes de llegar a producción: est
 |---|---|---|---|
 | Estrategia de pruebas | Claude | Propuso los focos de riesgo a partir de las migraciones, `permisos.md` y las decisiones | `[COMPLETAR: revisé que los focos y su prioridad fueran los míos]` |
 | Pruebas unitarias | Claude | Extrajo la lógica pura a `js/logica.js` y escribió 39 pruebas | Las corrí con `npm run test:unit` (39/39 en verde) |
-| Pruebas pgTAP y E2E | Claude | Escribió los ayudantes para actuar como cada rol, las pruebas de reglas y permisos, y los recorridos de Playwright | Se verificaron en el pipeline de GitHub Actions `[COMPLETAR: enlace a la corrida en verde]` |
-| Workflow | Claude | Escribió el pipeline con Supabase local | `[COMPLETAR: revisé los tres checks en el pull request]` |
+| Pruebas pgTAP y E2E | Claude | Escribió los ayudantes para actuar como cada rol, las pruebas de reglas y permisos, y los recorridos de Playwright | Se verificaron en el pipeline de GitHub Actions: [corrida en verde de `main`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/46234064881) |
+| Workflow | Claude | Escribió el pipeline con Supabase local | Revisé los tres checks en verde en los pull requests [#7](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/7) y [#8](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/8). La primera corrida falló por un comentario después de `gset` en una prueba pgTAP y por un límite de peticiones al instalar la CLI; se corrigieron antes de mezclar |
 | H3 | Claude | Escribió la migración 8, el autocompletado y sus pruebas; encontró que un código en minúsculas encontraba al empleado pero fallaba al registrar, y lo corrigió devolviendo el código guardado | `[COMPLETAR: ejecuté la migración 8 en Supabase y probé en producción]` |
 
 **Lo que aprendí usando IA:** las pruebas sirvieron para encontrar un error antes de que llegara a producción (el código en minúsculas). También que la IA no puede ver si el pipeline queda en verde hasta que se sube: la verificación final es la corrida en GitHub.
@@ -51,12 +51,12 @@ Que cada cambio al repositorio se pruebe solo antes de llegar a producción: est
 - Las vistas y funciones de la app revocan todo a `anon` y `authenticated`; las pruebas tienen que leer las tablas como usuario de mantenimiento y llamar a las funciones como el rol que se prueba.
 
 ## Evidencias (completar)
-- Pipeline en verde: `[COMPLETAR: captura de Actions con los tres checks]`
-- Regla de protección de `main`: `[COMPLETAR: captura de Settings → Branches]`
-- Pull requests mezclados: `[COMPLETAR: #N pipeline y pruebas, #N autocompletar empleado]`
-- Issue cerrado: `[COMPLETAR: #N H3]`
+- Pipeline en verde en `main`: [corrida 46234064881](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/46234064881) con *Unitarias (Node)*, *Integración (PostgreSQL + pgTAP)* y *Extremo a extremo (Playwright)* en verde. `[COMPLETAR: captura de Actions]`
+- Regla de protección de `main`: pull request obligatorio y los tres checks requeridos (confirmado con la API de GitHub: `protected: true`). `[COMPLETAR: captura de Settings → Branches]`
+- Pull requests mezclados: [#7 pipeline y pruebas](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/7) · [#8 autocompletar empleado](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/8)
+- Issue cerrado: [#3 H3](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/issues/3)
 - Tercer flujo en producción: `[COMPLETAR: captura del formulario autocompletado]`
-- Release: `semana-7`
+- Etiqueta: [`semana-7`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/releases/tag/semana-7) sobre el merge del PR #8
 
 ## Próximos pasos
 - Semana 8: segunda ronda de pruebas con un Aprobador, midiendo el tiempo de revisar y aprobar la semana.
