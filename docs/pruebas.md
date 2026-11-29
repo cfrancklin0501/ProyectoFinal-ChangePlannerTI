@@ -48,7 +48,8 @@ Administrador inicia sesión → registra un cambio → lo encuentra buscando po
 ### Tercer flujo · Código de empleado → usuario y área (H3, semana 7)
 - Unitarias: código vacío no busca; existente completa usuario, área y código guardado; inexistente avisa "Empleado nuevo: completa usuario y área."; área inactiva pide elegir otra.
 - Integración ([`03_buscar_empleado.sql`](../supabase/tests/03_buscar_empleado.sql)): encuentra por código ignorando mayúsculas y espacios, no devuelve inactivos ni códigos inexistentes, solo el Administrador puede consultarla y la tabla `empleados` (con correos) sigue cerrada.
-- E2E ([`autocompletar-empleado.spec.mjs`](../tests/e2e/autocompletar-empleado.spec.mjs)): escribir ` e1001 ` completa `E1001`, `mrivera` y *Redes y Comunicaciones*, los campos se pueden corregir, el cambio se registra a nombre de ese empleado; un código nuevo muestra el aviso y deja llenar a mano.
+- Integración ([`04_areas.sql`](../supabase/tests/04_areas.sql)): el catálogo tiene exactamente las 8 áreas reales y ningún empleado quedó sin área.
+- E2E ([`autocompletar-empleado.spec.mjs`](../tests/e2e/autocompletar-empleado.spec.mjs)): escribir ` e1001 ` completa `E1001`, `mrivera` y *Telecomunicaciones*, los campos se pueden corregir, el cambio se registra a nombre de ese empleado; un código nuevo muestra el aviso y deja llenar a mano.
 
 ### R4 · Lógica del navegador ([`logica.test.js`](../tests/unit/logica.test.js))
 Semana ISO en los bordes del año (53 de 2026, 1 de 2025), `fechaIso` en hora local, `parseSemana` rechaza valores inválidos, `limpiarTexto` neutraliza `* % " ( ) ,`, la ruta de búsqueda combina filtros con AND, mensajes de "sin resultados" y conteo, y la traducción de errores de la API.
