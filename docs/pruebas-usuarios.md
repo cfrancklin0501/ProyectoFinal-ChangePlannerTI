@@ -69,6 +69,10 @@ El servidor hace cumplir el orden: no se puede saltar etapas, el resultado solo 
 
 En **Cambios registrados** hay ahora un buscador: código del cambio (RFC, ID de solicitud o ID-RFC-BI, aunque se escriba solo una parte), área, usuario o código de empleado, etapa y semana. Los filtros se combinan, se aplican en el servidor (la base sigue comprobando el rol) y **Limpiar filtros** vuelve a mostrar todo. Si nada coincide aparece "No hay cambios que coincidan con la búsqueda". Detalle en [bitacora/semana-6.md](bitacora/semana-6.md).
 
+## Corrección del hallazgo grave H3 (semana 7)
+
+En **Registrar cambio**, al escribir el código de empleado y salir del campo, la función del servidor `buscar_empleado` (migración `supabase/migrations/20261129000008_buscar_empleado.sql`, solo Administrador) devuelve su usuario y su área, y el formulario los completa junto con el ID de área. El código queda escrito tal como está guardado (por ejemplo `e1001` → `E1001`). Si el código no existe aparece "Empleado nuevo: completa usuario y área." y se llenan a mano. Los campos siguen editables. La tabla `empleados` sigue cerrada al navegador. Probado en los tres niveles (ver [pruebas.md](pruebas.md)). Detalle en [bitacora/semana-7.md](bitacora/semana-7.md).
+
 ## Decisión sobre la hipótesis
 
 **Hipótesis (docs/vision.md):** *si el registro se hace en una web, el resumen semanal se genera en minutos en lugar de horas.*
@@ -85,7 +89,7 @@ En **Cambios registrados** hay ahora un buscador: código del cambio (RFC, ID de
 | Semana | Trabajo | Origen |
 |---|---|---|
 | 6 | Búsqueda y filtros en Cambios registrados (código de cambio / RFC / ID solicitud, área, usuario) — **hecho** | H2 · Grave |
-| 7 | Autocompletar usuario y área a partir del código de empleado | H3 · Grave |
+| 7 | Autocompletar usuario y área a partir del código de empleado — **hecho** | H3 · Grave |
 | 8 | Segunda ronda de pruebas: Aprobador y Administrador, midiendo el tiempo del resumen y la aprobación | Hipótesis abierta |
 | 9 | Corregir lo que salga de la segunda ronda y cierre | Ronda 2 |
 

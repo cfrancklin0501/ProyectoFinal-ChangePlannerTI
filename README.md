@@ -8,9 +8,12 @@ Cada cambio pasa por tres etapas: **Registrado → Aprobado en sesión → Ejecu
 
 **Token de propiedad:** LEARN-CAP-9CCE709E
 
+[![Pruebas](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/workflows/pruebas.yml/badge.svg)](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/workflows/pruebas.yml)
+
 ## Tecnologías
 - HTML, CSS y JavaScript (sin frameworks).
 - Supabase: PostgreSQL como base de datos y Supabase Auth para las cuentas, consumidos por su API REST.
+- Pruebas: `node:test`, pgTAP y Playwright, en GitHub Actions ([estrategia](docs/pruebas.md)).
 
 ## Roles
 | Rol | Puede |
@@ -33,13 +36,16 @@ Usuarios.html              Usuarios y roles (Administrador)
 Estilos.css                Estilos compartidos
 js/                        config.js, auth.js, api.js y un script por página
 supabase/migrations/       Esquema versionado (ejecutar en orden)
+supabase/tests/            Pruebas de integración (pgTAP): reglas del negocio y permisos
+tests/unit/, tests/e2e/    Pruebas unitarias (node:test) y de extremo a extremo (Playwright)
+.github/workflows/         Pipeline de CI: corre todas las pruebas en cada push y pull request
 supabase/seed.sql          Datos de ejemplo para desarrollo
 supabase/cuentas-demo.sql  Roles de las cuentas de demostración
 docs/                      Documentación
 ```
 
 ## Puesta en marcha
-1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 7).
+1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 8).
 2. (Solo desarrollo) Ejecuta `supabase/seed.sql` para cargar datos de ejemplo.
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).
@@ -52,5 +58,5 @@ docs/                      Documentación
 - [Modelo de datos](docs/modelo-datos.md)
 - [Permisos](docs/permisos.md)
 - [Arquitectura](docs/arquitectura.md) · [Decisiones](docs/decisiones/)
-- [Pruebas con usuarios](docs/pruebas-usuarios.md) · [Issues de la prueba](docs/issues-semana-5.md)
-- Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md)
+- [Estrategia de pruebas](docs/pruebas.md) · [Pruebas con usuarios](docs/pruebas-usuarios.md) · [Issues de la prueba](docs/issues-semana-5.md)
+- Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md) · [semana 7](docs/bitacora/semana-7.md)

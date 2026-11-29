@@ -19,7 +19,7 @@ Las pruebas se eligen por **riesgo**: primero lo que más daño haría si fallar
 | Nivel | Herramienta | Qué cubre | Dónde | Cómo se corre |
 |---|---|---|---|---|
 | **Unitarias** | `node:test` (sin dependencias) | R4: semana ISO, armado de filtros PostgREST y limpieza de lo que escribe el usuario, etapas, traducción de errores | [`tests/unit/`](../tests/unit/) sobre [`js/logica.js`](../js/logica.js) | `npm run test:unit` |
-| **Integración** | pgTAP sobre PostgreSQL real (Supabase local con las 7 migraciones y la semilla) | R1, R2, R5: cada función y trigger se ejecuta **como una petición real de la API** (rol `anon` o `authenticated` con el id del usuario) | [`supabase/tests/`](../supabase/tests/) | `supabase test db` |
+| **Integración** | pgTAP sobre PostgreSQL real (Supabase local con las 8 migraciones y la semilla) | R1, R2, R5: cada función y trigger se ejecuta **como una petición real de la API** (rol `anon` o `authenticated` con el id del usuario) | [`supabase/tests/`](../supabase/tests/) | `supabase test db` |
 | **Extremo a extremo** | Playwright (Chromium) contra el sitio estático + Supabase local (Auth, API y base) | R3: el flujo central completo con clics reales, y que cada rol vea solo lo suyo | [`tests/e2e/`](../tests/e2e/) | `npm run test:e2e` |
 
 La regla general: **la regla se prueba donde vive.** Como los permisos y las reglas del negocio están en la base (decisiones [0002](decisiones/0002-permisos-en-la-base-de-datos.md) y [0003](decisiones/0003-etapas-del-cambio-en-el-servidor.md)), se prueban con integración en la base y no con el navegador; el E2E solo comprueba que el camino feliz y los bloqueos visibles funcionen de punta a punta.
@@ -44,6 +44,11 @@ La regla general: **la regla se prueba donde vive.** Como los permisos y las reg
 
 ### R3 · Flujo central ([`flujo-central.spec.mjs`](../tests/e2e/flujo-central.spec.mjs))
 Administrador inicia sesión → registra un cambio → lo encuentra buscando por su RFC → lo pasa a *Aprobado en sesión* → intenta *Fallido* sin explicación y ve el error → lo pasa a *Ejecutado* con *Exitoso*.
+
+### Tercer flujo · Código de empleado → usuario y área (H3, semana 7)
+- Unitarias: código vacío no busca; existente completa usuario, área y código guardado; inexistente avisa "Empleado nuevo: completa usuario y área."; área inactiva pide elegir otra.
+- Integración ([`03_buscar_empleado.sql`](../supabase/tests/03_buscar_empleado.sql)): encuentra por código ignorando mayúsculas y espacios, no devuelve inactivos ni códigos inexistentes, solo el Administrador puede consultarla y la tabla `empleados` (con correos) sigue cerrada.
+- E2E ([`autocompletar-empleado.spec.mjs`](../tests/e2e/autocompletar-empleado.spec.mjs)): escribir ` e1001 ` completa `E1001`, `mrivera` y *Redes y Comunicaciones*, los campos se pueden corregir, el cambio se registra a nombre de ese empleado; un código nuevo muestra el aviso y deja llenar a mano.
 
 ### R4 · Lógica del navegador ([`logica.test.js`](../tests/unit/logica.test.js))
 Semana ISO en los bordes del año (53 de 2026, 1 de 2025), `fechaIso` en hora local, `parseSemana` rechaza valores inválidos, `limpiarTexto` neutraliza `* % " ( ) ,`, la ruta de búsqueda combina filtros con AND, mensajes de "sin resultados" y conteo, y la traducción de errores de la API.
