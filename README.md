@@ -20,7 +20,7 @@ Cada cambio pasa por tres etapas: **Registrado → Aprobado en sesión → Ejecu
 |---|---|
 | Visualizador (por defecto al registrarse) | Ver el tablero de bienvenida y el resumen semanal |
 | Aprobador | Además, ver el detalle de los cambios y aprobar o rechazar la semana |
-| Administrador | Registrar cambios, actualizar su etapa, editarlos y eliminarlos; gestionar usuarios y roles |
+| Administrador | Registrar cambios, actualizar su etapa, editarlos y eliminarlos; gestionar usuarios y roles; agregar áreas y usuarios que ejecutan cambios |
 
 Los permisos se verifican en el servidor. Detalle y cuentas de demostración en [docs/permisos.md](docs/permisos.md).
 
@@ -32,6 +32,7 @@ restablecer.html           Nueva contraseña (enlace del correo de recuperación
 RegistrarCambio.html       Registrar cambio (Administrador)
 CambiosRegistrados.html    Buscar y ver cambios (Aprobador; Administrador edita y elimina)
 CambiosSemanal.html        Resumen semanal y aprobación de gerencia
+Catalogos.html             Áreas que ejecutan cambios y usuarios que los ejecutan (Administrador)
 Usuarios.html              Usuarios y roles (Administrador)
 Estilos.css                Estilos compartidos
 js/                        config.js, auth.js, api.js y un script por página
@@ -45,7 +46,7 @@ docs/                      Documentación
 ```
 
 ## Puesta en marcha
-1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 9).
+1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 10).
 2. (Solo desarrollo) Ejecuta `supabase/seed.sql` para cargar datos de ejemplo.
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).

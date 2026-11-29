@@ -193,6 +193,8 @@ Notación: **PK** llave primaria, **FK** llave foránea, **UK** única, **NN** n
 | activa | boolean | | NN, por defecto `true` |
 | created_at | timestamptz | | NN, por defecto `now()` |
 
+`codigo` es la **nomenclatura** del área (su ID Área, ej. SEGTI): de 2 a 15 mayúsculas, números, guion o guion bajo (`areas_nomenclatura_formato`). Desde la migración 10 las áreas se agregan, editan y desactivan en la página **Áreas y ejecutores** (`Catalogos.html`), y los ejecutores con la estructura del Excel del cliente: usuario de cambio (`codigo_empleado`), nombre (`usuario` y `nombre_completo`), área, cargo, grupo y estado (`activo`).
+
 Áreas que ejecutan los cambios (migración 9, `20261129000009_nombres_areas.sql`):
 
 | Código | Nombre |
@@ -244,6 +246,8 @@ Notación: **PK** llave primaria, **FK** llave foránea, **UK** única, **NN** n
 | correo | text | | Formato válido si se informa (`empleados_correo_formato`) |
 | area_id | bigint | FK → areas.id | NN |
 | rol_id | bigint | FK → roles.id | NN |
+| cargo | text | | Cargo del ejecutor (migración 10), ej. Oficial de Seguridad TI |
+| grupo | text | | Grupo del ejecutor (migración 10), en mayúsculas, ej. CHEHN03 |
 | activo | boolean | | NN, por defecto `true` |
 | created_at, updated_at | timestamptz | | NN; `updated_at` lo mantiene un trigger |
 
