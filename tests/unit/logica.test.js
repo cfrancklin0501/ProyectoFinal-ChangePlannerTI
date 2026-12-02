@@ -229,3 +229,56 @@ describe("catálogo de áreas y ejecutores (pedido del cliente)", () => {
     assert.equal(L.filtrarEjecutores(lista, "zzz").length, 0);
   });
 });
+
+describe("tablero de inicio: indicadores, series y calendario", () => {
+  const filas = [
+    { fecha_ingreso: "2026-11-23", semana_anio: 2026, semana_num: 48, area: "Seguridad TI", clasificacion: "Normal", resultado: "Exitoso", estado: "Aprobado", cambios: 6 },
+    { fecha_ingreso: "2026-11-24", semana_anio: 2026, semana_num: 48, area: "Infraestructura", clasificacion: "Emergencia", resultado: "Fallido", estado: "Aprobado", cambios: 2 },
+    { fecha_ingreso: "2026-11-24", semana_anio: 2026, semana_num: 48, area: "Infraestructura", clasificacion: "Estándar", resultado: "Pendiente", estado: "Por aprobar", cambios: 3 },
+    { fecha_ingreso: "2026-11-17", semana_anio: 2026, semana_num: 47, area: "Seguridad TI", clasificacion: "Normal", resultado: "Revertido", estado: "Rechazado", cambios: 1 },
+    { fecha_ingreso: "2025-12-29", semana_anio: 2026, semana_num: 1, area: "Seguridad TI", clasificacion: "Normal", resultado: "Exitoso", estado: "Aprobado", cambios: 4 }
+  ];
+
+  test("resumenTablero cuenta ejecutados, tasas y avance de aprobación", () => {
+    const r = L.resumenTablero(filas);
+    assert.equal(r.total, 16);
+    assert.equal(r.ejecutado, 13);
+    assert.equal(r.exitos, 10);
+    assert.equal(r.fallos, 2);
+    assert.equal(r.pendientes, 3);
+    assert.equal(r.tasaExito, 76.9);
+    assert.equal(r.tasaFallo, 15.4);
+    assert.equal(r.aprobados, 12);
+    assert.equal(r.avanceAprobacion, 75);
+  });
+  test("sin cambios ejecutados las tasas quedan en null (se muestra «–»)", () => {
+    const r = L.resumenTablero([]);
+    assert.equal(r.total, 0);
+    assert.equal(r.tasaExito, null);
+    assert.equal(r.avanceAprobacion, null);
+  });
+  test("sumarPor agrupa y ordena de mayor a menor", () => {
+    assert.deepEqual(L.sumarPor(filas, "area"), [
+      { nombre: "Seguridad TI", cambios: 11 },
+      { nombre: "Infraestructura", cambios: 5 }
+    ]);
+  });
+  test("serieSemanal ordena por semana ISO aunque cruce de año y recorta a las últimas", () => {
+    const s = L.serieSemanal(filas);
+    assert.deepEqual(s.map((x) => x.clave), ["2026-W01", "2026-W47", "2026-W48"]);
+    assert.deepEqual(s[2], { clave: "2026-W48", anio: 2026, semana: 48, total: 11, exitos: 6 });
+    assert.deepEqual(L.serieSemanal(filas, 2).map((x) => x.clave), ["2026-W47", "2026-W48"]);
+  });
+  test("cambiosPorDia suma las filas del mismo día", () => {
+    assert.equal(L.cambiosPorDia(filas)["2026-11-24"], 5);
+  });
+  test("diasDelMes empieza en lunes", () => {
+    const nov = L.diasDelMes(2026, 11);  // 1 de noviembre de 2026 es domingo
+    assert.equal(nov.length, 6 + 30);
+    assert.equal(nov[5], null);
+    assert.equal(nov[6], "2026-11-01");
+    assert.equal(nov.at(-1), "2026-11-30");
+    assert.equal(L.diasDelMes(2026, 6)[0], "2026-06-01");  // lunes: sin huecos
+    assert.equal(L.diasDelMes(2028, 2).filter(Boolean).length, 29);  // bisiesto
+  });
+});

@@ -26,7 +26,7 @@ Los permisos se verifican en el servidor. Detalle y cuentas de demostración en 
 
 ## Estructura
 ```
-index.html                 Inicio: tablero gerencial (todos los roles)
+index.html                 Inicio: tablero gerencial animado, con barra lateral (todos los roles)
 login.html                 Iniciar sesión, crear cuenta, recuperar contraseña
 restablecer.html           Nueva contraseña (enlace del correo de recuperación)
 RegistrarCambio.html       Registrar cambio (Administrador)

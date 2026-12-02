@@ -19,7 +19,7 @@ Separación de funciones: el Administrador registra los cambios y el Aprobador l
 | Acción | Sin sesión | Visualizador | Aprobador | Administrador | Dónde lo verifica el servidor |
 |---|---|---|---|---|---|
 | Crear cuenta, iniciar sesión, recuperar contraseña | ✅ | ✅ | ✅ | ✅ | Supabase Auth |
-| Ver tablero de bienvenida (KPI, gráfico por área, tabla dinámica) | ❌ | ✅ | ✅ | ✅ | vista `v_tablero` (filtro `mi_rol() is not null`) |
+| Ver tablero de bienvenida (KPI, calendario, tendencia semanal, gráfico por área, clasificación, avance de aprobación y tabla dinámica) | ❌ | ✅ | ✅ | ✅ | vista `v_tablero` (filtro `mi_rol() is not null`) |
 | Ver resumen semanal (totales y cambios por usuario) | ❌ | ✅ | ✅ | ✅ | vistas `v_resumen_semana`, `v_cambios_por_usuario` |
 | Ver catálogos (áreas, clasificaciones…) | ❌ | ✅ | ✅ | ✅ | `grant select … to authenticated` + políticas RLS |
 | Ver el detalle de los cambios y exportar CSV | ❌ | ❌ | ✅ | ✅ | vista `v_cambios_detalle` (filtro `mi_rol() in ('Aprobador','Administrador')`) |

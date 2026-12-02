@@ -56,6 +56,10 @@ Administrador inicia sesión → registra un cambio → lo encuentra buscando po
 - Integración ([`05_catalogos.sql`](../supabase/tests/05_catalogos.sql)): crear y editar áreas y ejecutores, nomenclatura y usuario de cambio sin repetir, un ejecutor inactivo no se autocompleta, un área desactivada no admite cambios, solo el Administrador escribe y ve la lista.
 - E2E ([`catalogos.spec.mjs`](../tests/e2e/catalogos.spec.mjs)): agregar área y ejecutor y usarlos en Registrar cambio; desactivar un área la quita del formulario; el Aprobador ve "Sin permiso".
 
+### Tablero animado de inicio (pedido del cliente)
+- Unitarias: `resumenTablero` (ejecutados, tasas y avance de aprobación; sin datos devuelve `null` y se muestra «–»), `sumarPor`, `serieSemanal` ordenada por semana ISO aunque cruce de año, `cambiosPorDia` y `diasDelMes` (empieza en lunes, años bisiestos).
+- E2E ([`tablero.spec.mjs`](../tests/e2e/tablero.spec.mjs)): al terminar de cargar desaparece el cargador y se ven las tarjetas; el calendario cambia de mes; el indicador de cambios registrados termina de contar en el mismo número que la fila Total de la tabla dinámica; con «reducir movimiento» el tablero aparece sin animar.
+
 ### R4 · Lógica del navegador ([`logica.test.js`](../tests/unit/logica.test.js))
 Semana ISO en los bordes del año (53 de 2026, 1 de 2025), `fechaIso` en hora local, `parseSemana` rechaza valores inválidos, `limpiarTexto` neutraliza `* % " ( ) ,`, la ruta de búsqueda combina filtros con AND, mensajes de "sin resultados" y conteo, y la traducción de errores de la API.
 
