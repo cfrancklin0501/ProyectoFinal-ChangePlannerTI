@@ -185,6 +185,73 @@
     return String(valor);
   }
 
+  // ---- Tablero (index.html): cálculos sobre las filas agregadas de v_tablero ----
+  const RESULTADOS_FINALES = ["Exitoso", "Fallido", "Revertido"];
+
+  function porcentaje(parte, total) {
+    return total ? Math.round((parte / total) * 1000) / 10 : null;
+  }
+
+  function resumenTablero(filas) {
+    const r = { total: 0, ejecutado: 0, exitos: 0, fallos: 0, revertidos: 0, pendientes: 0, aprobados: 0, rechazados: 0, porAprobar: 0 };
+    for (const x of filas) {
+      const n = x.cambios || 0;
+      r.total += n;
+      if (RESULTADOS_FINALES.includes(x.resultado)) r.ejecutado += n;
+      if (x.resultado === "Exitoso") r.exitos += n;
+      if (x.resultado === "Fallido") r.fallos += n;
+      if (x.resultado === "Revertido") r.revertidos += n;
+      if (x.estado === "Aprobado") r.aprobados += n;
+      if (x.estado === "Rechazado") r.rechazados += n;
+      if (x.estado === "Por aprobar") r.porAprobar += n;
+    }
+    r.pendientes = r.total - r.ejecutado;
+    r.tasaExito = porcentaje(r.exitos, r.ejecutado);
+    r.tasaFallo = porcentaje(r.fallos, r.ejecutado);
+    r.avanceAprobacion = porcentaje(r.aprobados, r.total);
+    return r;
+  }
+
+  // Suma de cambios por un campo (área, clasificación…), de mayor a menor
+  function sumarPor(filas, campo) {
+    const m = new Map();
+    for (const x of filas) m.set(x[campo], (m.get(x[campo]) || 0) + (x.cambios || 0));
+    return [...m.entries()]
+      .map(([nombre, cambios]) => ({ nombre, cambios }))
+      .sort((a, b) => b.cambios - a.cambios || String(a.nombre).localeCompare(String(b.nombre), "es"));
+  }
+
+  // Cambios por semana ISO (total y exitosos), en orden; solo las últimas `maximo` semanas con datos
+  function serieSemanal(filas, maximo) {
+    const m = new Map();
+    for (const x of filas) {
+      const clave = x.semana_anio + "-W" + dos(x.semana_num);
+      if (!m.has(clave)) m.set(clave, { clave, anio: x.semana_anio, semana: x.semana_num, total: 0, exitos: 0 });
+      const s = m.get(clave);
+      s.total += x.cambios || 0;
+      if (x.resultado === "Exitoso") s.exitos += x.cambios || 0;
+    }
+    const serie = [...m.values()].sort((a, b) => a.clave.localeCompare(b.clave));
+    return maximo ? serie.slice(-maximo) : serie;
+  }
+
+  // Cambios por día ("2026-11-29" → n)
+  function cambiosPorDia(filas) {
+    const m = {};
+    for (const x of filas) m[x.fecha_ingreso] = (m[x.fecha_ingreso] || 0) + (x.cambios || 0);
+    return m;
+  }
+
+  // Cuadrícula de un mes que empieza en lunes: null en los huecos, "AAAA-MM-DD" en los días. mes = 1..12
+  function diasDelMes(anio, mes) {
+    const primero = new Date(anio, mes - 1, 1);
+    const huecos = (primero.getDay() + 6) % 7;
+    const total = new Date(anio, mes, 0).getDate();
+    const celdas = Array(huecos).fill(null);
+    for (let d = 1; d <= total; d++) celdas.push(anio + "-" + dos(mes) + "-" + dos(d));
+    return celdas;
+  }
+
   return {
     MENSAJES_RESTRICCION, traducirError,
     fechaIso, semanaIso, valorSemana, parseSemana,
@@ -192,6 +259,7 @@
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,
-    textoCelda
+    textoCelda,
+    RESULTADOS_FINALES, porcentaje, resumenTablero, sumarPor, serieSemanal, cambiosPorDia, diasDelMes
   };
 });
