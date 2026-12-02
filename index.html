@@ -6,8 +6,9 @@
   <title>Inicio · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
 </head>
-<body>
+<body class="pagina-tablero">
 
+<!-- En esta página el encabezado se muestra como barra lateral (ver bloque 18 de Estilos.css) -->
 <header>
   <h1>ChangePlanner TI</h1>
   <p>Control de cambios en la infraestructura de TI</p>
@@ -15,54 +16,104 @@
 </header>
 
 <main hidden>
-  <section id="tablero">
-    <h2 id="saludo">Bienvenido</h2>
-    <p class="ayuda">Vista gerencial de los cambios en la infraestructura. Elige el período y el área.</p>
+  <section id="tablero" class="cargando">
+    <div class="tablero-cabecera">
+      <div>
+        <h2 id="saludo">Bienvenido</h2>
+        <p class="ayuda">Vista gerencial de los cambios en la infraestructura. Elige el período y el área.</p>
+      </div>
 
-    <!-- Filtros: una sola fila sobre los gráficos -->
-    <form id="filtros" class="filtros">
-      <p><label for="desde">Desde</label><br><input type="date" id="desde" name="desde" required></p>
-      <p><label for="hasta">Hasta</label><br><input type="date" id="hasta" name="hasta" required></p>
-      <p><label for="filtro-area">Área</label><br>
-        <select id="filtro-area" name="area"><option value="">Todas las áreas</option></select></p>
-      <p class="filtros-botones">
-        <button type="button" data-periodo="mes">Este mes</button>
-        <button type="button" data-periodo="anio">Este año</button>
-        <button type="button" data-periodo="todo">Todo</button>
-      </p>
-    </form>
+      <!-- Filtros: una sola fila sobre los gráficos -->
+      <form id="filtros" class="filtros">
+        <p><label for="desde">Desde</label><br><input type="date" id="desde" name="desde" required></p>
+        <p><label for="hasta">Hasta</label><br><input type="date" id="hasta" name="hasta" required></p>
+        <p><label for="filtro-area">Área</label><br>
+          <select id="filtro-area" name="area"><option value="">Todas las áreas</option></select></p>
+        <p class="filtros-botones">
+          <button type="button" data-periodo="mes">Este mes</button>
+          <button type="button" data-periodo="anio">Este año</button>
+          <button type="button" data-periodo="todo">Todo</button>
+        </p>
+      </form>
+    </div>
+
+    <!-- Animación mientras llegan los datos -->
+    <div id="cargador" class="cargador" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
-    <!-- Indicadores principales -->
+    <!-- Indicadores principales (los números cuentan hacia arriba al cargar) -->
     <ul class="kpis" aria-label="Indicadores">
-      <li><span>Cambios registrados</span><strong id="kpi-total">0</strong></li>
-      <li><span>Total ejecutado</span><strong id="kpi-ejecutado">0</strong><small>Exitosos, fallidos y revertidos</small></li>
-      <li class="kpi-exito"><span>Tasa de éxito</span><strong id="kpi-exito">–</strong><small id="kpi-exito-det"></small></li>
-      <li class="kpi-fallo"><span>% fallido</span><strong id="kpi-fallo">–</strong><small id="kpi-fallo-det"></small></li>
-      <li><span>Pendientes</span><strong id="kpi-pendiente">0</strong><small>Sin resultado final</small></li>
+      <li class="tarjeta" style="--i:0"><span>Cambios registrados</span><strong id="kpi-total">0</strong><small>En el período elegido</small></li>
+      <li class="tarjeta" style="--i:1"><span>Total ejecutado</span><strong id="kpi-ejecutado">0</strong><small>Exitosos, fallidos y revertidos</small></li>
+      <li class="tarjeta kpi-exito" style="--i:2"><span>Tasa de éxito</span><strong id="kpi-exito">–</strong><small id="kpi-exito-det"></small></li>
+      <li class="tarjeta kpi-fallo" style="--i:3"><span>% fallido</span><strong id="kpi-fallo">–</strong><small id="kpi-fallo-det"></small></li>
+      <li class="tarjeta" style="--i:4"><span>Pendientes</span><strong id="kpi-pendiente">0</strong><small>Sin resultado final</small></li>
     </ul>
 
-    <h3>Cambios por área y resultado</h3>
-    <div id="leyenda" class="leyenda" aria-hidden="true"></div>
-    <div id="grafico" class="grafico" role="img" aria-label="Gráfico de barras: cambios por área según su resultado. Los mismos datos están en la tabla dinámica."></div>
-    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <div class="tablero-fila fila-calendario">
+      <article class="tarjeta" style="--i:5" aria-labelledby="t-calendario">
+        <h3 id="t-calendario">Calendario de cambios</h3>
+        <div class="cal-nav">
+          <button type="button" id="cal-anterior" aria-label="Mes anterior">‹</button>
+          <strong id="cal-mes" aria-live="polite"></strong>
+          <button type="button" id="cal-siguiente" aria-label="Mes siguiente">›</button>
+        </div>
+        <div id="calendario" class="calendario" role="grid" aria-label="Cambios registrados por día"></div>
+        <p class="cal-escala" aria-hidden="true">Menos <i class="nivel-1"></i><i class="nivel-2"></i><i class="nivel-3"></i><i class="nivel-4"></i> Más</p>
+      </article>
 
-    <h3>Tabla dinámica</h3>
-    <p>
-      <label for="pivote-columnas">Columnas</label>
-      <select id="pivote-columnas">
-        <option value="resultado">Resultado</option>
-        <option value="clasificacion">Clasificación</option>
-        <option value="estado">Estado de aprobación</option>
-      </select>
-    </p>
-    <div class="tabla-desplazable">
-      <table id="pivote">
-        <thead><tr><th scope="col">Área</th></tr></thead>
-        <tbody><tr><td colspan="1">Cargando…</td></tr></tbody>
-      </table>
+      <article class="tarjeta" style="--i:6" aria-labelledby="t-tendencia">
+        <h3 id="t-tendencia">Cambios por semana</h3>
+        <div class="leyenda" aria-hidden="true">
+          <span><i class="serie-total"></i>Registrados</span>
+          <span><i class="serie-exito"></i>Exitosos</span>
+        </div>
+        <div id="tendencia" class="tendencia" role="img" aria-label="Gráfico de área: cambios registrados y exitosos en las últimas semanas."></div>
+      </article>
     </div>
+
+    <div class="tablero-fila fila-detalle">
+      <article class="tarjeta tarjeta-areas" style="--i:7" aria-labelledby="t-areas">
+        <h3 id="t-areas">Cambios por área y resultado</h3>
+        <div id="leyenda" class="leyenda" aria-hidden="true"></div>
+        <div id="grafico" class="grafico" role="img" aria-label="Gráfico de barras: cambios por área según su resultado. Los mismos datos están en la tabla dinámica."></div>
+        <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+      </article>
+
+      <article class="tarjeta" style="--i:8" aria-labelledby="t-clasificacion">
+        <h3 id="t-clasificacion">Por clasificación</h3>
+        <ul id="clasificacion" class="progresos"></ul>
+      </article>
+
+      <article class="tarjeta tarjeta-anillo" style="--i:9" aria-labelledby="t-aprobacion">
+        <h3 id="t-aprobacion">Avance de aprobación</h3>
+        <svg class="anillo" viewBox="0 0 120 120" role="img" aria-labelledby="anillo-texto">
+          <circle class="anillo-pista" cx="60" cy="60" r="52"></circle>
+          <circle class="anillo-valor" id="anillo-valor" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <strong id="anillo-texto" class="anillo-texto">–</strong>
+        <small id="anillo-det" class="anillo-det"></small>
+      </article>
+    </div>
+
+    <article class="tarjeta" style="--i:10" aria-labelledby="t-pivote">
+      <h3 id="t-pivote">Tabla dinámica</h3>
+      <p>
+        <label for="pivote-columnas">Columnas</label>
+        <select id="pivote-columnas">
+          <option value="resultado">Resultado</option>
+          <option value="clasificacion">Clasificación</option>
+          <option value="estado">Estado de aprobación</option>
+        </select>
+      </p>
+      <div class="tabla-desplazable">
+        <table id="pivote">
+          <thead><tr><th scope="col">Área</th></tr></thead>
+          <tbody><tr><td colspan="1">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </article>
   </section>
 </main>
 
