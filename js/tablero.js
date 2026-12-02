@@ -7,12 +7,12 @@
   const { listar, hoy, mostrarMensaje, ocultarMensaje } = window.CP;
   const L = window.LOGICA;
 
-  // Orden fijo y color por resultado (colores de estado: siempre con leyenda y etiqueta, nunca solos)
+  // Orden fijo y color por resultado, con la paleta de la marca (siempre con leyenda y etiqueta, nunca solos)
   const RESULTADOS = [
-    { nombre: "Exitoso",   color: "#1DD39A" },
-    { nombre: "Fallido",   color: "#F05A5A" },
-    { nombre: "Revertido", color: "#F59E62" },
-    { nombre: "Pendiente", color: "#8FA3AB" }
+    { nombre: "Exitoso",   color: "#01C2D4" },  // azul innovación
+    { nombre: "Fallido",   color: "#FFB91D" },  // naranja
+    { nombre: "Revertido", color: "#013864" },  // azul oscuro
+    { nombre: "Pendiente", color: "#A8A79E" }   // gris neutro
   ];
   const ORDEN_COLUMNAS = {
     resultado: RESULTADOS.map((r) => r.nombre),
