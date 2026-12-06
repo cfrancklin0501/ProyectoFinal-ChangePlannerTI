@@ -1,1944 +1,1740 @@
 {
-  "proyecto": "ChangePlanner TI",
-  "descripcion": "Esquema de la base de datos (PostgreSQL en Supabase) generado desde las migraciones versionadas.",
-  "ultima_migracion": "20261205000011_auditoria_adjuntos.sql",
-  "fuente": "supabase/migrations",
-  "comando": "npm run db:export",
-  "motor": "PostgreSQL 17 (Supabase)",
-  "resumen": {
-    "tablas": 21,
-    "tablas_con_rls": 21,
-    "relaciones": 23,
-    "vistas": 9,
-    "funciones_api": 20,
-    "roles_de_la_app": 3
-  },
-  "roles": [
-    {
-      "nombre": "Visualizador",
-      "descripcion": "Rol por defecto al registrarse: tablero y resumen semanal."
-    },
-    {
-      "nombre": "Aprobador",
-      "descripcion": "Además ve el detalle de los cambios, descarga evidencias, comenta y aprueba o rechaza la semana."
-    },
-    {
-      "nombre": "Administrador",
-      "descripcion": "Registra, edita, avanza y elimina cambios; sube evidencias; gestiona usuarios, catálogos y lee la bitácora de auditoría."
-    }
-  ],
-  "verificacion_de_permisos": "public.exigir_rol(text[]) en cada función de escritura y public.mi_rol() en cada vista (supabase/migrations/20261121000006_autenticacion_roles.sql)",
-  "tablas": [
-    {
-      "nombre": "areas",
-      "migracion": "20261114000001_catalogos.sql",
-      "columnas": [
+    "motor": "PostgreSQL 17.11 (Supabase)",
+    "fuente": "Base de producción en Supabase, exportada con supabase/exportar-db.sql",
+    "tablas": [
         {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
+            "rls": true,
+            "filas": 0,
+            "nombre": "adjuntos",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "adjuntos_cambio_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX adjuntos_cambio_idx ON public.adjuntos USING btree (cambio_id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "adjuntos_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX adjuntos_pkey ON public.adjuntos USING btree (id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "adjuntos_sin_duplicados",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX adjuntos_sin_duplicados ON public.adjuntos USING btree (cambio_id, sha256)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "cambio_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "tipo_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "tamano"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "sha256"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bytea",
+                    "nombre": "contenido"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "subido_por"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "subido_por_correo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "adjuntos_cambio_id_fkey",
+                    "columnas": [
+                        "cambio_id"
+                    ],
+                    "al_borrar": "cascade",
+                    "tabla_referenciada": "cambios",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "adjuntos_subido_por_fkey",
+                    "columnas": [
+                        "subido_por"
+                    ],
+                    "al_borrar": "set null",
+                    "tabla_referenciada": "perfiles",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "adjuntos_tipo_id_fkey",
+                    "columnas": [
+                        "tipo_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "tipos_adjunto",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
         },
         {
-          "nombre": "codigo",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "descripcion": "\"ID Área\" del Excel"
+            "rls": true,
+            "filas": 2,
+            "nombre": "ambitos_rfc",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "ambitos_rfc_nombre_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX ambitos_rfc_nombre_unico ON public.ambitos_rfc USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "ambitos_rfc_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX ambitos_rfc_pkey ON public.ambitos_rfc USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "catalogo_ambitos_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
         },
         {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
+            "rls": true,
+            "filas": 1,
+            "nombre": "aprobaciones_semanales",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "aprobaciones_semana_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX aprobaciones_semana_idx ON public.aprobaciones_semanales USING btree (semana_id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "aprobaciones_semanales_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX aprobaciones_semanales_pkey ON public.aprobaciones_semanales USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "semana_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "decision"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "aprobado_por"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_aprobacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "comentarios"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "aprobado_por_id"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "aprobaciones_semanales_aprobado_por_id_fkey",
+                    "columnas": [
+                        "aprobado_por_id"
+                    ],
+                    "al_borrar": "set null",
+                    "tabla_referenciada": "perfiles",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "aprobaciones_semanales_semana_id_fkey",
+                    "columnas": [
+                        "semana_id"
+                    ],
+                    "al_borrar": "cascade",
+                    "tabla_referenciada": "semanas",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
         },
         {
-          "nombre": "activa",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "true"
+            "rls": true,
+            "filas": 8,
+            "nombre": "areas",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "areas_codigo_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX areas_codigo_unico ON public.areas USING btree (codigo)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "areas_nombre_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX areas_nombre_unico ON public.areas USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "areas_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX areas_pkey ON public.areas USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "codigo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activa"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "catalogo_areas_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
         },
         {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
+            "rls": true,
+            "filas": 0,
+            "nombre": "auditoria",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "auditoria_fecha_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX auditoria_fecha_idx ON public.auditoria USING btree (fecha DESC)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "auditoria_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX auditoria_pkey ON public.auditoria USING btree (id)"
+                },
+                {
+                    "unico": false,
+                    "nombre": "auditoria_tabla_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX auditoria_tabla_idx ON public.auditoria USING btree (tabla, registro_id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "usuario_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "usuario_correo"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "rol"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "accion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "tabla"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "registro_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "jsonb",
+                    "nombre": "datos_anteriores"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "jsonb",
+                    "nombre": "datos_nuevos"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "ip"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 0,
+            "nombre": "cambio_etiquetas",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "cambio_etiquetas_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX cambio_etiquetas_pkey ON public.cambio_etiquetas USING btree (cambio_id, etiqueta_id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "cambio_id"
+                },
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "etiqueta_id"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "cambio_etiquetas_cambio_id_fkey",
+                    "columnas": [
+                        "cambio_id"
+                    ],
+                    "al_borrar": "cascade",
+                    "tabla_referenciada": "cambios",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambio_etiquetas_etiqueta_id_fkey",
+                    "columnas": [
+                        "etiqueta_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "etiquetas",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "cambio_id",
+                "etiqueta_id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 17,
+            "nombre": "cambios",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "cambios_empleado_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX cambios_empleado_idx ON public.cambios USING btree (empleado_id)"
+                },
+                {
+                    "unico": false,
+                    "nombre": "cambios_etapa_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX cambios_etapa_idx ON public.cambios USING btree (etapa)"
+                },
+                {
+                    "unico": false,
+                    "nombre": "cambios_fecha_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX cambios_fecha_idx ON public.cambios USING btree (fecha_ingreso)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "cambios_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX cambios_pkey ON public.cambios USING btree (id)"
+                },
+                {
+                    "unico": false,
+                    "nombre": "cambios_semana_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX cambios_semana_idx ON public.cambios USING btree (semana_id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_ingreso"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "empleado_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "area_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "bigint",
+                    "nombre": "solicitud_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "bigint",
+                    "nombre": "rfc_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "actividad"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "clasificacion_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "resultado_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "confirmacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "firmadas"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "observaciones"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "semana_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "estado"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "etapa"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "date",
+                    "nombre": "fecha_sesion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "date",
+                    "nombre": "fecha_ejecucion"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "cambios_area_id_fkey",
+                    "columnas": [
+                        "area_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "areas",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_clasificacion_id_fkey",
+                    "columnas": [
+                        "clasificacion_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "clasificaciones",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_empleado_id_fkey",
+                    "columnas": [
+                        "empleado_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "empleados",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_resultado_id_fkey",
+                    "columnas": [
+                        "resultado_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "resultados_cambio",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_rfc_id_fkey",
+                    "columnas": [
+                        "rfc_id"
+                    ],
+                    "al_borrar": "set null",
+                    "tabla_referenciada": "rfcs",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_semana_id_fkey",
+                    "columnas": [
+                        "semana_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "semanas",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_solicitud_id_fkey",
+                    "columnas": [
+                        "solicitud_id"
+                    ],
+                    "al_borrar": "set null",
+                    "tabla_referenciada": "solicitudes",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 0,
+            "nombre": "cambios_eliminados",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "cambios_eliminados_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX cambios_eliminados_pkey ON public.cambios_eliminados USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "cambio_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "jsonb",
+                    "nombre": "datos"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "motivo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "eliminado_por"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "eliminado_por_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "cambios_eliminados_eliminado_por_id_fkey",
+                    "columnas": [
+                        "eliminado_por_id"
+                    ],
+                    "al_borrar": "set null",
+                    "tabla_referenciada": "perfiles",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 3,
+            "nombre": "clasificaciones",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "clasificaciones_nombre_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX clasificaciones_nombre_unico ON public.clasificaciones USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "clasificaciones_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX clasificaciones_pkey ON public.clasificaciones USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "descripcion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "requiere_justificacion"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "catalogo_clasificaciones_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 0,
+            "nombre": "comentarios",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "comentarios_cambio_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX comentarios_cambio_idx ON public.comentarios USING btree (cambio_id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "comentarios_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX comentarios_pkey ON public.comentarios USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "cambio_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "autor_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "autor"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "texto"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "comentarios_autor_id_fkey",
+                    "columnas": [
+                        "autor_id"
+                    ],
+                    "al_borrar": "set null",
+                    "tabla_referenciada": "perfiles",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "comentarios_cambio_id_fkey",
+                    "columnas": [
+                        "cambio_id"
+                    ],
+                    "al_borrar": "cascade",
+                    "tabla_referenciada": "cambios",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 0,
+            "nombre": "consentimientos_privacidad",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "consentimientos_privacidad_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX consentimientos_privacidad_pkey ON public.consentimientos_privacidad USING btree (id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "consentimientos_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX consentimientos_unico ON public.consentimientos_privacidad USING btree (usuario_id, version)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "usuario_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "version"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "consentimientos_privacidad_usuario_id_fkey",
+                    "columnas": [
+                        "usuario_id"
+                    ],
+                    "al_borrar": "cascade",
+                    "tabla_referenciada": "perfiles",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 9,
+            "nombre": "empleados",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "empleados_area_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX empleados_area_idx ON public.empleados USING btree (area_id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "empleados_codigo_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX empleados_codigo_unico ON public.empleados USING btree (codigo_empleado)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "empleados_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX empleados_pkey ON public.empleados USING btree (id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "empleados_usuario_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX empleados_usuario_unico ON public.empleados USING btree (lower(usuario))"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "codigo_empleado"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "usuario"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "nombre_completo"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "correo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "area_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "rol_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "cargo"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "grupo"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "empleados_area_id_fkey",
+                    "columnas": [
+                        "area_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "areas",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "empleados_rol_id_fkey",
+                    "columnas": [
+                        "rol_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "roles",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 6,
+            "nombre": "etiquetas",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "etiquetas_nombre_key",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX etiquetas_nombre_key ON public.etiquetas USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "etiquetas_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX etiquetas_pkey ON public.etiquetas USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "etiquetas_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 25,
+            "nombre": "historial_cambios",
+            "indices": [
+                {
+                    "unico": false,
+                    "nombre": "historial_cambio_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX historial_cambio_idx ON public.historial_cambios USING btree (cambio_id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "historial_cambios_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX historial_cambios_pkey ON public.historial_cambios USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "cambio_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "accion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "jsonb",
+                    "nombre": "datos_anteriores"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "jsonb",
+                    "nombre": "datos_nuevos"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "ejecutado_por"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "historial_cambios_cambio_id_fkey",
+                    "columnas": [
+                        "cambio_id"
+                    ],
+                    "al_borrar": "cascade",
+                    "tabla_referenciada": "cambios",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 5,
+            "nombre": "perfiles",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "perfiles_correo_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX perfiles_correo_unico ON public.perfiles USING btree (lower(correo))"
+                },
+                {
+                    "unico": true,
+                    "nombre": "perfiles_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX perfiles_pkey ON public.perfiles USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "uuid",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "correo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre_completo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "rol"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "perfiles_lectura",
+                    "comando": "SELECT",
+                    "condicion": "((id = auth.uid()) OR (mi_rol() = 'Administrador'::text))"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 4,
+            "nombre": "resultados_cambio",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "resultados_cambio_nombre_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX resultados_cambio_nombre_unico ON public.resultados_cambio USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "resultados_cambio_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX resultados_cambio_pkey ON public.resultados_cambio USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "es_final"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "catalogo_resultados_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 15,
+            "nombre": "rfcs",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "rfcs_codigo_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX rfcs_codigo_unico ON public.rfcs USING btree (codigo_rfc)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "rfcs_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX rfcs_pkey ON public.rfcs USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "codigo_rfc"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "ambito_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "id_rfc_bi"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "nombre": "rfcs_ambito_id_fkey",
+                    "columnas": [
+                        "ambito_id"
+                    ],
+                    "al_borrar": "restrict",
+                    "tabla_referenciada": "ambitos_rfc",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                }
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 3,
+            "nombre": "roles",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "roles_nombre_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX roles_nombre_unico ON public.roles USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "roles_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX roles_pkey ON public.roles USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "descripcion"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 3,
+            "nombre": "semanas",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "semanas_anio_semana_unica",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX semanas_anio_semana_unica ON public.semanas USING btree (anio, semana)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "semanas_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX semanas_pkey ON public.semanas USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "smallint",
+                    "nombre": "anio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "smallint",
+                    "nombre": "semana"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_inicio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_fin"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "estado"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 15,
+            "nombre": "solicitudes",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "solicitudes_codigo_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX solicitudes_codigo_unico ON public.solicitudes USING btree (codigo_solicitud)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "solicitudes_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX solicitudes_pkey ON public.solicitudes USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "codigo_solicitud"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
+            "filas": 6,
+            "nombre": "tipos_adjunto",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "tipos_adjunto_extension_key",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX tipos_adjunto_extension_key ON public.tipos_adjunto USING btree (extension)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "tipos_adjunto_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX tipos_adjunto_pkey ON public.tipos_adjunto USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "extension"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "mime"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "bytea",
+                    "nombre": "firma"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "tamano_max"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "tipos_adjunto_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
         }
-      ],
-      "restricciones": [
-        {
-          "nombre": "areas_codigo_unico",
-          "tipo": "unique",
-          "definicion": "(codigo)"
-        },
-        {
-          "nombre": "areas_nombre_unico",
-          "tipo": "unique",
-          "definicion": "(nombre)"
-        },
-        {
-          "nombre": "areas_codigo_no_vacio",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(codigo)) > 0)"
-        },
-        {
-          "nombre": "areas_nombre_no_vacio",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(nombre)) > 0)"
-        },
-        {
-          "nombre": "areas_nomenclatura_formato",
-          "tipo": "check",
-          "definicion": "(codigo ~ '^[A-Z0-9_-]{2,15}$')",
-          "agregada_en": "20261130000010_catalogo_areas_ejecutores.sql"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
+    ],
+    "esquema": "public",
+    "resumen": {
+        "tablas": 21,
+        "indices": 48,
+        "relaciones": 22,
+        "tablas_con_pk": 21,
+        "tablas_con_rls": 21,
+        "tablas_con_datos": 15,
+        "tablas_con_politicas": 7
     },
-    {
-      "nombre": "roles",
-      "migracion": "20261114000001_catalogos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "descripcion",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "roles_nombre_unico",
-          "tipo": "unique",
-          "definicion": "(nombre)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "clasificaciones",
-      "migracion": "20261114000001_catalogos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "descripcion",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "requiere_justificacion",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "false"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "clasificaciones_nombre_unico",
-          "tipo": "unique",
-          "definicion": "(nombre)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "ambitos_rfc",
-      "migracion": "20261114000001_catalogos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "ambitos_rfc_nombre_unico",
-          "tipo": "unique",
-          "definicion": "(nombre)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "resultados_cambio",
-      "migracion": "20261114000001_catalogos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "es_final",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "true"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "resultados_cambio_nombre_unico",
-          "tipo": "unique",
-          "definicion": "(nombre)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "empleados",
-      "migracion": "20261114000002_empleados_solicitudes_rfcs.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "codigo_empleado",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "descripcion": "opcional en el Excel original"
-        },
-        {
-          "nombre": "usuario",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "nombre_completo",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "correo",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "area_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "areas",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "rol_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "roles",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "activo",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "true"
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "updated_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "cargo",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "agregada_en": "20261130000010_catalogo_areas_ejecutores.sql"
-        },
-        {
-          "nombre": "grupo",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "agregada_en": "20261130000010_catalogo_areas_ejecutores.sql"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "empleados_codigo_unico",
-          "tipo": "unique",
-          "definicion": "(codigo_empleado)"
-        },
-        {
-          "nombre": "empleados_usuario_no_vacio",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(usuario)) > 0)"
-        },
-        {
-          "nombre": "empleados_correo_formato",
-          "tipo": "check",
-          "definicion": "(correo is null or correo ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "area_id",
-          "tabla": "areas",
-          "al_borrar": "restrict"
-        },
-        {
-          "columna": "rol_id",
-          "tabla": "roles",
-          "al_borrar": "restrict"
-        }
-      ]
-    },
-    {
-      "nombre": "solicitudes",
-      "migracion": "20261114000002_empleados_solicitudes_rfcs.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "codigo_solicitud",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "descripcion": "\"ID Solicitud\" del Excel"
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "solicitudes_codigo_unico",
-          "tipo": "unique",
-          "definicion": "(codigo_solicitud)"
-        },
-        {
-          "nombre": "solicitudes_codigo_no_vacio",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(codigo_solicitud)) > 0)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "rfcs",
-      "migracion": "20261114000002_empleados_solicitudes_rfcs.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "codigo_rfc",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "descripcion": "\"RFC\" del Excel"
-        },
-        {
-          "nombre": "ambito_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "ambitos_rfc",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "id_rfc_bi",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "descripcion": "\"ID-RFC-BI\" del Excel"
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "rfcs_codigo_unico",
-          "tipo": "unique",
-          "definicion": "(codigo_rfc)"
-        },
-        {
-          "nombre": "rfcs_codigo_no_vacio",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(codigo_rfc)) > 0)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "ambito_id",
-          "tabla": "ambitos_rfc",
-          "al_borrar": "restrict"
-        }
-      ]
-    },
-    {
-      "nombre": "semanas",
-      "migracion": "20261114000003_cambios_semanas_aprobaciones.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "anio",
-          "tipo": "smallint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "descripcion": "año ISO"
-        },
-        {
-          "nombre": "semana",
-          "tipo": "smallint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "descripcion": "semana ISO (lunes a domingo)"
-        },
-        {
-          "nombre": "fecha_inicio",
-          "tipo": "date",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "fecha_fin",
-          "tipo": "date",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "estado",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "'Abierta'"
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "semanas_anio_semana_unica",
-          "tipo": "unique",
-          "definicion": "(anio, semana)"
-        },
-        {
-          "nombre": "semanas_estado_valido",
-          "tipo": "check",
-          "definicion": "(estado in ('Abierta', 'Aprobada', 'Rechazada'))"
-        },
-        {
-          "nombre": "semanas_semana_rango",
-          "tipo": "check",
-          "definicion": "(semana between 1 and 53)"
-        },
-        {
-          "nombre": "semanas_fechas_coherentes",
-          "tipo": "check",
-          "definicion": "(fecha_fin = fecha_inicio + 6)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "cambios",
-      "migracion": "20261114000003_cambios_semanas_aprobaciones.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "fecha_ingreso",
-          "tipo": "date",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "empleado_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "empleados",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "area_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "areas",
-            "columna": "id",
-            "al_borrar": "restrict"
-          },
-          "descripcion": "área al momento del cambio"
-        },
-        {
-          "nombre": "solicitud_id",
-          "tipo": "bigint",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "solicitudes",
-            "columna": "id",
-            "al_borrar": "set null"
-          }
-        },
-        {
-          "nombre": "rfc_id",
-          "tipo": "bigint",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "rfcs",
-            "columna": "id",
-            "al_borrar": "set null"
-          }
-        },
-        {
-          "nombre": "actividad",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "clasificacion_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "clasificaciones",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "resultado_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "resultados_cambio",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "confirmacion",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "false"
-        },
-        {
-          "nombre": "firmadas",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "false"
-        },
-        {
-          "nombre": "observaciones",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "semana_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "semanas",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "estado",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "'Por aprobar'"
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "updated_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "etapa",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "'Registrado'",
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        },
-        {
-          "nombre": "fecha_sesion",
-          "tipo": "date",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        },
-        {
-          "nombre": "fecha_ejecucion",
-          "tipo": "date",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "cambios_actividad_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(actividad)) >= 10)"
-        },
-        {
-          "nombre": "cambios_estado_valido",
-          "tipo": "check",
-          "definicion": "(estado in ('Por aprobar', 'Aprobado', 'Rechazado'))"
-        },
-        {
-          "nombre": "cambios_etapa_valida",
-          "tipo": "check",
-          "definicion": "(etapa in ('Registrado', 'Aprobado en sesión', 'Ejecutado'))",
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        },
-        {
-          "nombre": "cambios_fecha_sesion_valida",
-          "tipo": "check",
-          "definicion": "(fecha_sesion is null or fecha_sesion >= fecha_ingreso)",
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        },
-        {
-          "nombre": "cambios_fecha_ejecucion_valida",
-          "tipo": "check",
-          "definicion": "(fecha_ejecucion is null or fecha_ejecucion >= coalesce(fecha_sesion, fecha_ingreso))",
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        },
-        {
-          "nombre": "cambios_sesion_requiere_fecha",
-          "tipo": "check",
-          "definicion": "(etapa = 'Registrado' or fecha_sesion is not null)",
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        },
-        {
-          "nombre": "cambios_ejecucion_requiere_fecha",
-          "tipo": "check",
-          "definicion": "(etapa <> 'Ejecutado' or fecha_ejecucion is not null)",
-          "agregada_en": "20261128000007_etapas_cambio.sql"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "empleado_id",
-          "tabla": "empleados",
-          "al_borrar": "restrict"
-        },
-        {
-          "columna": "area_id",
-          "tabla": "areas",
-          "al_borrar": "restrict"
-        },
-        {
-          "columna": "solicitud_id",
-          "tabla": "solicitudes",
-          "al_borrar": "set null"
-        },
-        {
-          "columna": "rfc_id",
-          "tabla": "rfcs",
-          "al_borrar": "set null"
-        },
-        {
-          "columna": "clasificacion_id",
-          "tabla": "clasificaciones",
-          "al_borrar": "restrict"
-        },
-        {
-          "columna": "resultado_id",
-          "tabla": "resultados_cambio",
-          "al_borrar": "restrict"
-        },
-        {
-          "columna": "semana_id",
-          "tabla": "semanas",
-          "al_borrar": "restrict"
-        }
-      ]
-    },
-    {
-      "nombre": "aprobaciones_semanales",
-      "migracion": "20261114000003_cambios_semanas_aprobaciones.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "semana_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "semanas",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "decision",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "aprobado_por",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "descripcion": "texto libre por ahora; pasará a empleado con login"
-        },
-        {
-          "nombre": "fecha_aprobacion",
-          "tipo": "date",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "comentarios",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "aprobado_por_id",
-          "tipo": "uuid",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "perfiles",
-            "columna": "id",
-            "al_borrar": "set null"
-          },
-          "agregada_en": "20261121000006_autenticacion_roles.sql"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "aprobaciones_decision_valida",
-          "tipo": "check",
-          "definicion": "(decision in ('Aprobada', 'Rechazada'))"
-        },
-        {
-          "nombre": "aprobaciones_aprobador_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(aprobado_por)) >= 3)"
-        },
-        {
-          "nombre": "aprobaciones_rechazo_con_comentario",
-          "tipo": "check",
-          "definicion": "(decision = 'Aprobada' or char_length(btrim(coalesce(comentarios, ''))) >= 5)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "semana_id",
-          "tabla": "semanas",
-          "al_borrar": "cascade"
-        },
-        {
-          "columna": "aprobado_por_id",
-          "tabla": "perfiles",
-          "al_borrar": "set null"
-        }
-      ]
-    },
-    {
-      "nombre": "historial_cambios",
-      "migracion": "20261114000003_cambios_semanas_aprobaciones.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "cambio_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "cambios",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "accion",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "datos_anteriores",
-          "tipo": "jsonb",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "datos_nuevos",
-          "tipo": "jsonb",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "ejecutado_por",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "current_user"
-        },
-        {
-          "nombre": "fecha",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "historial_accion_valida",
-          "tipo": "check",
-          "definicion": "(accion in ('INSERT', 'UPDATE'))"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "cambio_id",
-          "tabla": "cambios",
-          "al_borrar": "cascade"
-        }
-      ]
-    },
-    {
-      "nombre": "perfiles",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "uuid",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "referencia": {
-            "tabla": "auth.users",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "correo",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "nombre_completo",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "rol",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "'Visualizador'"
-        },
-        {
-          "nombre": "activo",
-          "tipo": "boolean",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "true"
-        },
-        {
-          "nombre": "created_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "updated_at",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "perfiles_rol_valido",
-          "tipo": "check",
-          "definicion": "(rol in ('Visualizador', 'Aprobador', 'Administrador'))"
-        },
-        {
-          "nombre": "perfiles_nombre_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(nombre_completo)) >= 3)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "id",
-          "tabla": "auth.users",
-          "al_borrar": "cascade"
-        }
-      ]
-    },
-    {
-      "nombre": "cambios_eliminados",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "cambio_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "datos",
-          "tipo": "jsonb",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "motivo",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "eliminado_por",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "eliminado_por_id",
-          "tipo": "uuid",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "perfiles",
-            "columna": "id",
-            "al_borrar": "set null"
-          }
-        },
-        {
-          "nombre": "fecha",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "cambios_eliminados_motivo_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(motivo)) >= 5)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "eliminado_por_id",
-          "tabla": "perfiles",
-          "al_borrar": "set null"
-        }
-      ]
-    },
-    {
-      "nombre": "auditoria",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "fecha",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        },
-        {
-          "nombre": "usuario_id",
-          "tipo": "uuid",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "descripcion": "sin FK: el registro sobrevive aunque se borre la cuenta"
-        },
-        {
-          "nombre": "usuario_correo",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "rol",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "accion",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "tabla",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "registro_id",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "datos_anteriores",
-          "tipo": "jsonb",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "datos_nuevos",
-          "tipo": "jsonb",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "ip",
-          "tipo": "text",
-          "nulo": true,
-          "pk": false,
-          "unico": false
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "auditoria_accion_valida",
-          "tipo": "check",
-          "definicion": "(accion in ('INSERT', 'UPDATE', 'DELETE', 'DESCARGA'))"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "tipos_adjunto",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "extension",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": true
-        },
-        {
-          "nombre": "mime",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "firma",
-          "tipo": "bytea",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "tamano_max",
-          "tipo": "integer",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "2097152"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "tipos_adjunto_extension_formato",
-          "tipo": "check",
-          "definicion": "(extension ~ '^[a-z0-9]{2,5}$')"
-        },
-        {
-          "nombre": "tipos_adjunto_tamano",
-          "tipo": "check",
-          "definicion": "(tamano_max between 1 and 2097152)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "adjuntos",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "cambio_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "cambios",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "tipo_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "tipos_adjunto",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "tamano",
-          "tipo": "integer",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "sha256",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "contenido",
-          "tipo": "bytea",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "subido_por",
-          "tipo": "uuid",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "perfiles",
-            "columna": "id",
-            "al_borrar": "set null"
-          }
-        },
-        {
-          "nombre": "subido_por_correo",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "fecha",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "adjuntos_nombre_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(nombre) between 1 and 100)"
-        },
-        {
-          "nombre": "adjuntos_tamano_rango",
-          "tipo": "check",
-          "definicion": "(tamano between 1 and 2097152 and tamano = octet_length(contenido))"
-        },
-        {
-          "nombre": "adjuntos_sin_duplicados",
-          "tipo": "unique",
-          "definicion": "(cambio_id, sha256)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "cambio_id",
-          "tabla": "cambios",
-          "al_borrar": "cascade"
-        },
-        {
-          "columna": "tipo_id",
-          "tabla": "tipos_adjunto",
-          "al_borrar": "restrict"
-        },
-        {
-          "columna": "subido_por",
-          "tabla": "perfiles",
-          "al_borrar": "set null"
-        }
-      ]
-    },
-    {
-      "nombre": "comentarios",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "cambio_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "cambios",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "autor_id",
-          "tipo": "uuid",
-          "nulo": true,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "perfiles",
-            "columna": "id",
-            "al_borrar": "set null"
-          }
-        },
-        {
-          "nombre": "autor",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "texto",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "fecha",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "comentarios_texto_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(texto) between 3 and 1000)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "cambio_id",
-          "tabla": "cambios",
-          "al_borrar": "cascade"
-        },
-        {
-          "columna": "autor_id",
-          "tabla": "perfiles",
-          "al_borrar": "set null"
-        }
-      ]
-    },
-    {
-      "nombre": "etiquetas",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "nombre",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": true
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "etiquetas_nombre_longitud",
-          "tipo": "check",
-          "definicion": "(char_length(btrim(nombre)) between 2 and 40)"
-        }
-      ],
-      "rls": true,
-      "relaciones": []
-    },
-    {
-      "nombre": "cambio_etiquetas",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "cambio_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "cambios",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "etiqueta_id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "etiquetas",
-            "columna": "id",
-            "al_borrar": "restrict"
-          }
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": null,
-          "tipo": "primary key",
-          "definicion": "(cambio_id, etiqueta_id)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "cambio_id",
-          "tabla": "cambios",
-          "al_borrar": "cascade"
-        },
-        {
-          "columna": "etiqueta_id",
-          "tabla": "etiquetas",
-          "al_borrar": "restrict"
-        }
-      ]
-    },
-    {
-      "nombre": "consentimientos_privacidad",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "columnas": [
-        {
-          "nombre": "id",
-          "tipo": "bigint",
-          "nulo": false,
-          "pk": true,
-          "unico": false,
-          "identidad": true
-        },
-        {
-          "nombre": "usuario_id",
-          "tipo": "uuid",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "referencia": {
-            "tabla": "perfiles",
-            "columna": "id",
-            "al_borrar": "cascade"
-          }
-        },
-        {
-          "nombre": "version",
-          "tipo": "text",
-          "nulo": false,
-          "pk": false,
-          "unico": false
-        },
-        {
-          "nombre": "fecha",
-          "tipo": "timestamptz",
-          "nulo": false,
-          "pk": false,
-          "unico": false,
-          "por_defecto": "now()"
-        }
-      ],
-      "restricciones": [
-        {
-          "nombre": "consentimientos_unico",
-          "tipo": "unique",
-          "definicion": "(usuario_id, version)"
-        }
-      ],
-      "rls": true,
-      "relaciones": [
-        {
-          "columna": "usuario_id",
-          "tabla": "perfiles",
-          "al_borrar": "cascade"
-        }
-      ]
-    }
-  ],
-  "vistas": [
-    {
-      "nombre": "v_cambios_detalle",
-      "migracion": "20261128000007_etapas_cambio.sql"
-    },
-    {
-      "nombre": "v_resumen_semana",
-      "migracion": "20261121000006_autenticacion_roles.sql"
-    },
-    {
-      "nombre": "v_cambios_por_usuario",
-      "migracion": "20261121000006_autenticacion_roles.sql"
-    },
-    {
-      "nombre": "v_tablero",
-      "migracion": "20261121000006_autenticacion_roles.sql"
-    },
-    {
-      "nombre": "v_ejecutores",
-      "migracion": "20261130000010_catalogo_areas_ejecutores.sql"
-    },
-    {
-      "nombre": "v_auditoria",
-      "migracion": "20261205000011_auditoria_adjuntos.sql"
-    },
-    {
-      "nombre": "v_adjuntos",
-      "migracion": "20261205000011_auditoria_adjuntos.sql"
-    },
-    {
-      "nombre": "v_comentarios",
-      "migracion": "20261205000011_auditoria_adjuntos.sql"
-    },
-    {
-      "nombre": "v_cambio_etiquetas",
-      "migracion": "20261205000011_auditoria_adjuntos.sql"
-    }
-  ],
-  "funciones": [
-    {
-      "nombre": "set_updated_at",
-      "parametros": "",
-      "migracion": "20261114000002_empleados_solicitudes_rfcs.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "obtener_o_crear_semana",
-      "parametros": "p_fecha date",
-      "migracion": "20261114000003_cambios_semanas_aprobaciones.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "registrar_cambio",
-      "parametros": "p_fecha_ingreso date, p_codigo_empleado text, p_usuario text, p_area_id bigint, p_id_solicitud text, p_rfc text, p_ambito_id bigint, p_id_rfc_bi text, p_actividad text, p_clasificacion_id bigint, p_resultado_id bigint, p_confirmacion boolean, p_firmadas boolean, p_observaciones text",
-      "migracion": "20261114000004_vistas_y_funciones.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "aprobar_semana",
-      "parametros": "p_anio int, p_semana int, p_decision text, p_aprobado_por text, p_fecha_aprobacion date, p_comentarios text",
-      "migracion": "20261128000007_etapas_cambio.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "crear_perfil_nuevo_usuario",
-      "parametros": "",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "sincronizar_correo_perfil",
-      "parametros": "",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "mi_rol",
-      "parametros": "",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "exigir_rol",
-      "parametros": "p_roles text[]",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "actualizar_cambio",
-      "parametros": "p_id bigint, p_actividad text, p_clasificacion_id bigint, p_resultado_id bigint, p_confirmacion boolean, p_firmadas boolean, p_observaciones text",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "eliminar_cambio",
-      "parametros": "p_id bigint, p_motivo text",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "listar_aprobadores",
-      "parametros": "",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "admin_guardar_usuario",
-      "parametros": "p_id uuid, p_nombre text, p_rol text, p_activo boolean",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "admin_eliminar_usuario",
-      "parametros": "p_id uuid",
-      "migracion": "20261121000006_autenticacion_roles.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "avanzar_etapa",
-      "parametros": "p_id bigint, p_fecha date, p_firmadas boolean, p_resultado_id bigint, p_confirmacion boolean, p_observaciones text",
-      "migracion": "20261128000007_etapas_cambio.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "buscar_empleado",
-      "parametros": "p_codigo text",
-      "migracion": "20261129000008_buscar_empleado.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "admin_guardar_area",
-      "parametros": "p_id bigint, p_nomenclatura text, p_nombre text, p_activa boolean",
-      "migracion": "20261130000010_catalogo_areas_ejecutores.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "admin_guardar_ejecutor",
-      "parametros": "p_id bigint, p_codigo text, p_nombre text, p_area_id bigint, p_cargo text, p_grupo text, p_activo boolean",
-      "migracion": "20261130000010_catalogo_areas_ejecutores.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "ip_peticion",
-      "parametros": "",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "registrar_auditoria",
-      "parametros": "p_accion text, p_tabla text, p_registro text, p_antes jsonb, p_despues jsonb",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "limpiar_nombre_archivo",
-      "parametros": "p_nombre text",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": false
-    },
-    {
-      "nombre": "subir_adjunto",
-      "parametros": "p_cambio_id bigint, p_nombre text, p_contenido_base64 text",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "descargar_adjunto",
-      "parametros": "p_id bigint",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "eliminar_adjunto",
-      "parametros": "p_id bigint",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "comentar_cambio",
-      "parametros": "p_cambio_id bigint, p_texto text",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "asignar_etiquetas",
-      "parametros": "p_cambio_id bigint, p_etiquetas bigint[]",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "version_privacidad",
-      "parametros": "",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "privacidad_pendiente",
-      "parametros": "",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    },
-    {
-      "nombre": "aceptar_privacidad",
-      "parametros": "",
-      "migracion": "20261205000011_auditoria_adjuntos.sql",
-      "expuesta_en_api": true
-    }
-  ],
-  "politicas_rls": [
-    {
-      "nombre": "catalogo_areas_lectura",
-      "tabla": "areas",
-      "migracion": "20261114000005_seguridad.sql"
-    },
-    {
-      "nombre": "catalogo_clasificaciones_lectura",
-      "tabla": "clasificaciones",
-      "migracion": "20261114000005_seguridad.sql"
-    },
-    {
-      "nombre": "catalogo_ambitos_lectura",
-      "tabla": "ambitos_rfc",
-      "migracion": "20261114000005_seguridad.sql"
-    },
-    {
-      "nombre": "catalogo_resultados_lectura",
-      "tabla": "resultados_cambio",
-      "migracion": "20261114000005_seguridad.sql"
-    },
-    {
-      "nombre": "perfiles_lectura",
-      "tabla": "perfiles",
-      "migracion": "20261121000006_autenticacion_roles.sql"
-    },
-    {
-      "nombre": "tipos_adjunto_lectura",
-      "tabla": "tipos_adjunto",
-      "migracion": "20261205000011_auditoria_adjuntos.sql"
-    },
-    {
-      "nombre": "etiquetas_lectura",
-      "tabla": "etiquetas",
-      "migracion": "20261205000011_auditoria_adjuntos.sql"
-    }
-  ]
+    "proyecto": "ChangePlanner TI",
+    "roles_app": [
+        "Visualizador",
+        "Aprobador",
+        "Administrador"
+    ],
+    "generado_at": "2026-12-06T06:43:07Z",
+    "control_acceso": "servidor",
+    "verificacion_path": "supabase/migrations/20261121000006_autenticacion_roles.sql"
 }
