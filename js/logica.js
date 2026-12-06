@@ -252,6 +252,72 @@
     return celdas;
   }
 
+  // ---- Bitácora de auditoría (semana 8) ----
+  const LIMITE_AUDITORIA = 200;
+
+  // Ruta de PostgREST para v_auditoria. Cada valor va codificado como parámetro: no se arma SQL.
+  function rutaAuditoria(f) {
+    const p = ["select=id,fecha,usuario_correo,rol,accion,tabla,registro_id,datos_anteriores,datos_nuevos,ip"];
+    if (f.tabla) p.push("tabla=eq." + encodeURIComponent(f.tabla));
+    if (f.accion) p.push("accion=eq." + encodeURIComponent(f.accion));
+    const u = limpiarTexto(f.usuario || "").replace(/[*,()]/g, "");
+    if (u) p.push("usuario_correo=ilike." + encodeURIComponent("*" + u + "*"));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f.desde || "")) p.push("fecha=gte." + f.desde);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f.hasta || "")) p.push("fecha=lt." + fechaIso(new Date(Number(f.hasta.slice(0, 4)), Number(f.hasta.slice(5, 7)) - 1, Number(f.hasta.slice(8, 10)) + 1)));
+    p.push("order=fecha.desc,id.desc", "limit=" + LIMITE_AUDITORIA);
+    return "v_auditoria?" + p.join("&");
+  }
+
+  // Nombres de los campos que cambiaron entre el antes y el después (sin fechas técnicas)
+  function camposCambiados(antes, despues) {
+    if (!antes || !despues) return [];
+    const ignorar = new Set(["updated_at", "created_at"]);
+    const claves = new Set([...Object.keys(antes), ...Object.keys(despues)]);
+    return [...claves].filter((k) => !ignorar.has(k) && JSON.stringify(antes[k]) !== JSON.stringify(despues[k])).sort();
+  }
+
+  // ---- Archivos adjuntos (semana 8) ----
+  // Primer filtro en el navegador para dar un mensaje rápido. La validación que manda está en
+  // subir_adjunto (migración 11): extensión, firma del contenido, tamaño, macros y JavaScript.
+  const ADJUNTO_TAMANO_MAX = 2 * 1024 * 1024;
+  const ADJUNTO_MAX_POR_CAMBIO = 5;
+  const ADJUNTO_EXTENSIONES = ["pdf", "png", "jpg", "jpeg", "xlsx", "docx"];
+  const ADJUNTO_FIRMAS = {
+    pdf: [0x25, 0x50, 0x44, 0x46], png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+    jpg: [0xff, 0xd8, 0xff], jpeg: [0xff, 0xd8, 0xff],
+    xlsx: [0x50, 0x4b, 0x03, 0x04], docx: [0x50, 0x4b, 0x03, 0x04]
+  };
+
+  function extensionArchivo(nombre) {
+    const m = /\.([A-Za-z0-9]+)$/.exec(String(nombre || "").trim());
+    return m ? m[1].toLowerCase() : "";
+  }
+
+  // Devuelve null si el archivo puede intentarse subir, o el mensaje del problema.
+  // primerosBytes: Uint8Array/array con al menos los primeros 8 bytes (opcional).
+  function validarArchivo(nombre, tamano, primerosBytes, yaAdjuntos) {
+    const ext = extensionArchivo(nombre);
+    if (!ext || !ADJUNTO_EXTENSIONES.includes(ext)) {
+      return "Tipo de archivo no permitido. Formatos aceptados: PDF, PNG, JPG, XLSX y DOCX.";
+    }
+    if (!tamano) return "El archivo está vacío.";
+    if (tamano > ADJUNTO_TAMANO_MAX) return "El archivo supera el máximo de 2 MB.";
+    if ((yaAdjuntos || 0) >= ADJUNTO_MAX_POR_CAMBIO) return "Un cambio admite como máximo 5 archivos adjuntos.";
+    if (primerosBytes) {
+      const firma = ADJUNTO_FIRMAS[ext];
+      const coincide = firma.every((b, i) => primerosBytes[i] === b);
+      if (!coincide) return "El contenido no corresponde a un archivo " + ext.toUpperCase() + " (la extensión no coincide).";
+    }
+    return null;
+  }
+
+  function textoTamano(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(".", ",") + " KB";
+    return (n / 1024 / 1024).toFixed(1).replace(".", ",") + " MB";
+  }
+
   return {
     MENSAJES_RESTRICCION, traducirError,
     fechaIso, semanaIso, valorSemana, parseSemana,
@@ -260,6 +326,8 @@
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,
     textoCelda,
-    RESULTADOS_FINALES, porcentaje, resumenTablero, sumarPor, serieSemanal, cambiosPorDia, diasDelMes
+    RESULTADOS_FINALES, porcentaje, resumenTablero, sumarPor, serieSemanal, cambiosPorDia, diasDelMes,
+    ADJUNTO_TAMANO_MAX, ADJUNTO_MAX_POR_CAMBIO, ADJUNTO_EXTENSIONES, extensionArchivo, validarArchivo, textoTamano,
+    LIMITE_AUDITORIA, rutaAuditoria, camposCambiados
   };
 });

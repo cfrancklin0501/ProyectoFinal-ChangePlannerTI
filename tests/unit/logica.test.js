@@ -282,3 +282,62 @@ describe("tablero de inicio: indicadores, series y calendario", () => {
     assert.equal(L.diasDelMes(2028, 2).filter(Boolean).length, 29);  // bisiesto
   });
 });
+
+describe("validarArchivo: primer filtro de la carga de archivos (la base valida de nuevo)", () => {
+  const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  test("acepta un PNG con su firma", () => {
+    assert.equal(L.validarArchivo("evidencia.PNG", 1200, PNG, 0), null);
+  });
+  test("la extensión se toma del final (doble extensión)", () => {
+    assert.equal(L.extensionArchivo("foto.png.exe"), "exe");
+    assert.match(L.validarArchivo("foto.png.exe", 10, null, 0), /no permitido/);
+  });
+  test("rechaza tipos fuera de la lista", () => {
+    for (const n of ["pagina.html", "script.js", "macro.xlsm", "sin-extension"]) {
+      assert.match(L.validarArchivo(n, 10, null, 0), /no permitido/, n);
+    }
+  });
+  test("rechaza vacío, más de 2 MB y más de 5 por cambio", () => {
+    assert.equal(L.validarArchivo("a.pdf", 0, null, 0), "El archivo está vacío.");
+    assert.equal(L.validarArchivo("a.pdf", L.ADJUNTO_TAMANO_MAX + 1, null, 0), "El archivo supera el máximo de 2 MB.");
+    assert.match(L.validarArchivo("a.pdf", 10, null, 5), /máximo 5/);
+  });
+  test("rechaza un archivo cuyo contenido no coincide con la extensión", () => {
+    const html = [...Buffer.from("<script>")];
+    assert.equal(L.validarArchivo("disfrazado.png", 8, html, 0),
+      "El contenido no corresponde a un archivo PNG (la extensión no coincide).");
+  });
+  test("textoTamano", () => {
+    assert.equal(L.textoTamano(512), "512 B");
+    assert.equal(L.textoTamano(1536), "1,5 KB");
+    assert.equal(L.textoTamano(2 * 1024 * 1024), "2,0 MB");
+  });
+});
+
+describe("Bitácora de auditoría: filtros como parámetros de PostgREST", () => {
+  test("sin filtros pide los 200 más recientes", () => {
+    const r = L.rutaAuditoria({});
+    assert.match(r, /^v_auditoria\?select=/);
+    assert.match(r, /order=fecha\.desc,id\.desc&limit=200$/);
+  });
+  test("combina tabla, acción, usuario y fechas (hasta incluye el día completo)", () => {
+    const r = L.rutaAuditoria({ tabla: "cambios", accion: "DELETE", usuario: "admin", desde: "2026-12-01", hasta: "2026-12-31" });
+    assert.ok(r.includes("tabla=eq.cambios"));
+    assert.ok(r.includes("accion=eq.DELETE"));
+    assert.ok(r.includes("usuario_correo=ilike." + encodeURIComponent("*admin*")));
+    assert.ok(r.includes("fecha=gte.2026-12-01"));
+    assert.ok(r.includes("fecha=lt.2027-01-01"));
+  });
+  test("un texto con sintaxis de PostgREST no rompe la consulta", () => {
+    const r = L.rutaAuditoria({ usuario: "x),or=(rol.eq.Admin" });
+    assert.ok(!r.includes("or=("));
+    assert.ok(!/[()]/.test(decodeURIComponent(r.split("usuario_correo=ilike.")[1].split("&")[0])));
+  });
+  test("ignora fechas mal formadas", () => {
+    assert.ok(!L.rutaAuditoria({ desde: "1;drop" }).includes("fecha="));
+  });
+  test("camposCambiados lista solo lo que cambió", () => {
+    assert.deepEqual(L.camposCambiados({ a: 1, b: "x", updated_at: 1 }, { a: 2, b: "x", updated_at: 2 }), ["a"]);
+    assert.deepEqual(L.camposCambiados(null, { a: 1 }), []);
+  });
+});
