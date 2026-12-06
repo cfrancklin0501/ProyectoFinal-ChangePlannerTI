@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
+  <title>Bitácora de auditoría · ChangePlanner TI</title>
+  <link rel="stylesheet" href="Estilos.css">
+</head>
+<body>
+
+<header>
+  <h1>ChangePlanner TI</h1>
+  <p>Control de cambios en la infraestructura de TI</p>
+  <nav aria-label="Menú principal"></nav>
+</header>
+
+<main hidden>
+  <section id="auditoria">
+    <h2>Bitácora de auditoría</h2>
+    <p class="ayuda">Quién hizo qué y cuándo: altas, ediciones, eliminaciones y descargas de archivos.
+      La bitácora solo se agrega; nadie puede editarla ni borrarla (migración 11).</p>
+
+    <form id="form-filtros" class="filtros" role="search" aria-label="Filtrar la bitácora">
+      <p><label for="f-tabla">Qué</label><br>
+        <select id="f-tabla" name="tabla">
+          <option value="">Todo</option>
+          <option value="cambios">Cambios</option>
+          <option value="cambios_eliminados">Cambios eliminados</option>
+          <option value="aprobaciones_semanales">Aprobaciones semanales</option>
+          <option value="adjuntos">Archivos adjuntos</option>
+          <option value="comentarios">Comentarios</option>
+          <option value="cambio_etiquetas">Etiquetas de cambios</option>
+          <option value="perfiles">Usuarios y roles</option>
+          <option value="areas">Áreas</option>
+          <option value="empleados">Ejecutores</option>
+          <option value="consentimientos_privacidad">Aceptación de privacidad</option>
+        </select></p>
+      <p><label for="f-accion">Acción</label><br>
+        <select id="f-accion" name="accion">
+          <option value="">Todas</option>
+          <option value="INSERT">Alta</option>
+          <option value="UPDATE">Edición</option>
+          <option value="DELETE">Eliminación</option>
+          <option value="DESCARGA">Descarga</option>
+        </select></p>
+      <p><label for="f-usuario">Usuario (correo)</label><br>
+        <input type="search" id="f-usuario" name="usuario" maxlength="80" autocomplete="off"></p>
+      <p><label for="f-desde">Desde</label><br><input type="date" id="f-desde" name="desde"></p>
+      <p><label for="f-hasta">Hasta</label><br><input type="date" id="f-hasta" name="hasta"></p>
+      <p class="filtros-botones">
+        <button type="submit">Buscar</button>
+        <button type="button" id="btn-limpiar">Limpiar filtros</button>
+      </p>
+    </form>
+
+    <p id="conteo" class="conteo" aria-live="polite"></p>
+    <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
+    <table id="tabla-auditoria">
+      <thead>
+        <tr>
+          <th scope="col">Fecha y hora</th>
+          <th scope="col">Usuario</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Acción</th>
+          <th scope="col">Qué</th>
+          <th scope="col">Registro</th>
+          <th scope="col">Campos que cambiaron</th>
+          <th scope="col">IP</th>
+        </tr>
+      </thead>
+      <tbody><tr><td colspan="8">Cargando…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auditoria.js"></script>
+</body>
+</html>
