@@ -82,7 +82,7 @@ El navegador hace un primer filtro igual (`validarArchivo` en [logica.js](../js/
 **Lo que corregí:**
 - **Bitácora de auditoría** (`auditoria`): triggers en `cambios`, `cambios_eliminados`, `perfiles` (roles y desactivaciones), `aprobaciones_semanales`, `areas`, `empleados`, `adjuntos`, `comentarios`, `cambio_etiquetas` y `consentimientos_privacidad`. Guarda quién (id, correo, rol), cuándo, desde qué IP, la acción y los datos antes y después (sin el binario de los archivos). Es **de solo agregar**: no tiene permisos de escritura por la API y un trigger rechaza `update`, `delete` y `truncate` incluso desde el SQL Editor. El Administrador la consulta en [Auditoria.html](../Auditoria.html).
 - El pipeline revisa en cada push que no haya claves secretas (`sb_secret_`, JWT de `service_role`, llaves privadas) y que `npm audit` no tenga vulnerabilidades críticas; Dependabot revisa dependencias y acciones cada semana ([dependabot.yml](../.github/dependabot.yml)).
-- `minimum_password_length = 8` y `password_requirements = letters_digits` en [supabase/config.jsonc](../supabase/config.jsonc). En producción hay que poner lo mismo en *Authentication → Policies* (ver *Pendientes*).
+- `minimum_password_length = 8` y `password_requirements = letters_digits` en [supabase/config.jsonc](../supabase/config.jsonc). En producción hay que poner lo mismo en *Authentication → Sign In / Providers → Email* (ver *Pendientes*).
 
 ---
 
@@ -95,7 +95,7 @@ El navegador hace un primer filtro igual (`validarArchivo` en [logica.js](../js/
 Solo hay una dependencia de desarrollo (`@playwright/test`); el sitio no carga ninguna librería externa. `npm audit` al 5 de diciembre de 2026: **0 vulnerabilidades**.
 
 ## Pendientes (configuración en paneles, no en el código)
-- [ ] Supabase → *Authentication → Policies*: largo mínimo 8 y letras + números; activar *Leaked password protection* si el plan lo permite.
+- [ ] Supabase → *Authentication → Sign In / Providers → Email*: *Minimum password length* = 8 y *Password requirements* = letras y números; activar *Leaked password protection* si el plan lo permite.
 - [ ] Supabase → *Authentication → URL Configuration*: cambiar *Site URL* y *Redirect URLs* al dominio de Netlify.
 - [ ] Ejecutar la migración 11 en el SQL Editor de producción.
 - [ ] Comprobar las cabeceras en producción con `curl -I https://<sitio>.netlify.app/` o en securityheaders.com.
