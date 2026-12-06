@@ -1,6 +1,6 @@
 # Bitácora · Semana 8 · App protegida
 
-**Fecha de cierre:** `[COMPLETAR: fecha]`
+**Fecha de cierre:** 6 de diciembre de 2026
 
 ## Objetivo de la semana
 Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encontrado, validar todas las entradas en el servidor, agregar una carga de archivos segura, sacar los secretos del repo, publicar con cabeceras de seguridad, tener una bitácora de auditoría y una política de privacidad, y dejar el producto auditado hasta hoy (21 tablas, 3 roles, flujos completos con sus pruebas).
@@ -19,7 +19,8 @@ Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encon
 - **Token de propiedad en la app:** `<meta name="ownership-token" content="LEARN-CAP-9CCE709E">` en todas las páginas y [/verificacion.txt](../../verificacion.txt).
 - **Esquema exportado:** [docs/db-export.json](../db-export.json) generado desde las migraciones con `npm run db:export`; el pipeline falla si queda desactualizado.
 - **Pipeline:** además de las tres capas de pruebas, revisa que no haya secretos y que `npm audit` no tenga vulnerabilidades críticas. Dependabot semanal.
-- **Pruebas nuevas:** 33 pgTAP ([06_seguridad.sql](../../supabase/tests/06_seguridad.sql)), 11 unitarias (63 en total, en verde) y 5 E2E ([seguridad.spec.mjs](../../tests/e2e/seguridad.spec.mjs)).
+- **Pruebas nuevas:** 33 pgTAP ([06_seguridad.sql](../../supabase/tests/06_seguridad.sql)), 11 unitarias (63 en total) y 7 E2E ([seguridad.spec.mjs](../../tests/e2e/seguridad.spec.mjs)). Todas en verde en el pipeline.
+- **Dos pull requests:** [#14](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/14) con todo lo anterior y [#20](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/20) para quedarse en GitHub Pages (CSP en `<meta>`, protección contra iframes, sin Netlify).
 
 ## Producto hasta hoy
 | Parte | Pantalla | Archivo de código | Pruebas |
@@ -41,13 +42,13 @@ Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encon
 ## Uso de IA
 | Para qué | Herramienta | Qué hizo la IA | Qué hice yo / cómo lo verifiqué |
 |---|---|---|---|
-| Revisión de amenazas | Claude | Revisó migraciones, scripts y configuración y propuso las 5 amenazas con lo encontrado | `[COMPLETAR: revisé cada hallazgo y confirmé que aplica a mi app]` |
-| Migración 11 y pruebas pgTAP | Claude | Escribió la bitácora, la validación de archivos y 33 pruebas | `[COMPLETAR: corrida en verde del pipeline]` · `[COMPLETAR: ejecuté la migración 11 en Supabase]` |
-| Pantallas y E2E | Claude | Escribió el detalle del cambio, la página de auditoría, la política y las pruebas de Playwright | `[COMPLETAR: probé subir, descargar y ver la bitácora en producción]` |
-| Cabeceras de seguridad | Claude | Revisó con `curl -I` qué cabeceras envía GitHub Pages (solo HSTS), puso la CSP en `<meta>` y la protección contra iframes | `[COMPLETAR: revisé en producción que la consola no muestre bloqueos de la CSP]` |
+| Revisión de amenazas | Claude | Revisó migraciones, scripts y configuración y propuso las 5 amenazas con lo encontrado | Revisé los hallazgos contra mi app. Cambié una decisión: descarté Netlify y, después de ver con `curl -I` que GitHub Pages solo envía HSTS, dejé la CSP en `<meta>` y documenté la limitación |
+| Migración 11 y pruebas pgTAP | Claude | Escribió la bitácora, la validación de archivos y 33 pruebas | La migración y las 33 pruebas pasaron en el pipeline ([corrida del PR #14](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/47615159657)). Ejecuté la migración 11 en Supabase y confirmé en *Database → Policies* que las tablas nuevas tienen RLS y no tienen políticas abiertas |
+| Pantallas y E2E | Claude | Escribió el detalle del cambio, la página de auditoría, la política y las pruebas de Playwright | Las E2E de subir, descargar, comentar y ver la bitácora pasaron en el pipeline ([#14](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/47615159657), [#20](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/47616618491)) |
+| Cabeceras de seguridad | Claude | Revisó con `curl -I` qué cabeceras envía GitHub Pages (solo HSTS), puso la CSP en `<meta>` y la protección contra iframes | Comprobé en producción que el login trae la CSP en su código y que la respuesta tiene `Strict-Transport-Security`; la E2E de CSP recorre todas las páginas sin bloqueos |
 | Exportación del esquema | Claude | Escribió `scripts/exportar-db.mjs` | Revisé que `docs/db-export.json` tenga las 21 tablas con sus columnas y relaciones |
 
-**Lo que aprendí usando IA:** `[COMPLETAR]`
+**Lo que aprendí usando IA:** la IA propone soluciones completas (como cambiar de hosting), pero la decisión es mía y hay que comprobar los supuestos: con `curl -I` vi qué cabeceras envía de verdad GitHub Pages y ajusté el plan. Como las pruebas de base de datos y de navegador no se podían correr en mi máquina, la verificación real fue el pipeline: no mezclé nada sin los tres trabajos en verde.
 
 ## Decisiones y por qué
 - **Seguir en GitHub Pages:** se evaluó Netlify para tener todas las cabeceras HTTP, pero se descartó en esta entrega. Pages ya da HTTPS con HSTS; la CSP en `<meta>` la aplica el navegador igual, y el clickjacking se cubre desde `js/auth.js`. Queda como limitación que `nosniff` y `X-Frame-Options` no se pueden enviar.
@@ -59,15 +60,17 @@ Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encon
 ## Problemas y aprendizajes
 - Al activar la CSP, los atributos `style="--i:N"` del tablero se iban a bloquear; se cambiaron por `data-orden` y reglas en el CSS. La prueba E2E de CSP recorre todas las páginas para detectar algo así.
 - `historial_cambios` se borraba en cascada con el cambio y no cubría roles ni aprobaciones: por eso la bitácora nueva no tiene llave foránea hacia lo que audita.
-- `[COMPLETAR: lo que pase al correr el pipeline]`
+- El pipeline pasó a la primera en los dos pull requests, incluida la migración 11, que no se había podido probar localmente (no había Docker).
+- GitHub Pages solo envía `Strict-Transport-Security` y no permite cabeceras propias. La CSP va en `<meta>` (el navegador la aplica igual), pero `X-Content-Type-Options` y `X-Frame-Options` no se pueden enviar desde un `<meta>`: queda documentado como limitación en [seguridad.md](../seguridad.md).
+- En el panel de Supabase, *Database → Policies* son las políticas RLS; la contraseña mínima está en *Authentication → Sign In / Providers → Email*. Se corrigió la documentación.
 
-## Evidencias (completar)
+## Evidencias
 - `docs/seguridad.md` y `docs/db-export.json` (21 tablas) en el repositorio.
-- Pipeline en verde con las pruebas de seguridad: `[COMPLETAR: enlace a la corrida]`
-- Seguridad en producción: `[COMPLETAR: captura de curl -I con Strict-Transport-Security y de la CSP en el código fuente de la página]`
-- Token en la app: `[COMPLETAR: URL]/verificacion.txt`
-- Pull request mezclado: `[COMPLETAR]`
-- Etiqueta y release: `semana-8`
+- Pipeline en verde con las pruebas de seguridad: [corrida del PR #14](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/47615159657) (*Unitarias*, *Integración (PostgreSQL + pgTAP)* y *Extremo a extremo (Playwright)*) y [corrida del PR #20](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/47616618491).
+- Seguridad en producción: `curl -I https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/` responde `Strict-Transport-Security: max-age=31556952`, y [login.html](https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/login.html) trae `<meta http-equiv="Content-Security-Policy" ...>`.
+- Token en la app: [https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/verificacion.txt](https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/verificacion.txt) → `LEARN-CAP-9CCE709E`, y `<meta name="ownership-token">` en todas las páginas.
+- Pull requests mezclados: [#14 app protegida](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/14) · [#20 seguridad en GitHub Pages](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/20)
+- Etiqueta y release: [`semana-8`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/releases/tag/semana-8)
 
 ## Próximos pasos
 - Segunda ronda de pruebas con un Aprobador, midiendo el tiempo de revisar y aprobar la semana.
