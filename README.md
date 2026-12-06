@@ -37,7 +37,7 @@ Usuarios.html              Usuarios y roles (Administrador)
 Auditoria.html             Bitácora de auditoría (Administrador)
 privacidad.html            Política de privacidad (pública)
 verificacion.txt           Token de propiedad
-scripts/                   Exportar el esquema a docs/db-export.json (npm run db:export)
+supabase/exportar-db.sql   Consulta que exporta la base real a docs/db-export.json
 Estilos.css                Estilos compartidos
 js/                        config.js, auth.js, api.js y un script por página
 supabase/migrations/       Esquema versionado (ejecutar en orden)
