@@ -30,10 +30,15 @@ index.html                 Inicio: tablero gerencial animado (todos los roles)
 login.html                 Iniciar sesión, crear cuenta, recuperar contraseña
 restablecer.html           Nueva contraseña (enlace del correo de recuperación)
 RegistrarCambio.html       Registrar cambio (Administrador)
-CambiosRegistrados.html    Buscar y ver cambios (Aprobador; Administrador edita y elimina)
+CambiosRegistrados.html    Buscar y ver cambios; detalle con evidencias, comentarios y etiquetas
 CambiosSemanal.html        Resumen semanal y aprobación de gerencia
 Catalogos.html             Áreas que ejecutan cambios y usuarios que los ejecutan (Administrador)
 Usuarios.html              Usuarios y roles (Administrador)
+Auditoria.html             Bitácora de auditoría (Administrador)
+privacidad.html            Política de privacidad (pública)
+verificacion.txt           Token de propiedad
+_headers, netlify.toml     Cabeceras de seguridad y publicación en Netlify
+scripts/                   Preparar el sitio para Netlify y exportar el esquema (npm run db:export)
 Estilos.css                Estilos compartidos
 js/                        config.js, auth.js, api.js y un script por página
 supabase/migrations/       Esquema versionado (ejecutar en orden)
@@ -46,18 +51,21 @@ docs/                      Documentación
 ```
 
 ## Puesta en marcha
-1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 10).
+1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 11).
 2. (Solo desarrollo) Ejecuta `supabase/seed.sql` para cargar datos de ejemplo.
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).
 5. Copia la **URL del proyecto** y la **clave pública** (anon / publishable) en `js/config.js`. Nunca uses la clave `service_role` ni la contraseña de la base.
-6. Publica los archivos estáticos en tu hosting con HTTPS.
+6. Publica en **Netlify**: conecta el repositorio; `netlify.toml` ya trae el comando (`node scripts/preparar-sitio.mjs`) y la carpeta (`sitio`), y `_headers` las cabeceras de seguridad. GitHub Pages no sirve para esto porque no permite cabeceras propias.
+7. En Supabase → *Authentication → Policies* pon contraseña mínima de 8 caracteres con letras y números.
 
 ## Documentación
 - [Visión del proyecto](docs/vision.md)
 - [Mapa de historias](docs/mapa-historias.md) · [Backlog](docs/backlog-historias.md) · [Plan](docs/plan.md)
 - [Modelo de datos](docs/modelo-datos.md)
 - [Permisos](docs/permisos.md)
+- [Seguridad: 5 amenazas revisadas](docs/seguridad.md) · [Esquema exportado (21 tablas)](docs/db-export.json)
+- [Política de privacidad](privacidad.html)
 - [Arquitectura](docs/arquitectura.md) · [Decisiones](docs/decisiones/)
 - [Estrategia de pruebas](docs/pruebas.md) · [Pruebas con usuarios](docs/pruebas-usuarios.md) · [Issues de la prueba](docs/issues-semana-5.md)
 - Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md) · [semana 7](docs/bitacora/semana-7.md)
