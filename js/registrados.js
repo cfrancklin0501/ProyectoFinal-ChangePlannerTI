@@ -22,7 +22,7 @@
   let consultaActual = 0; // descarta respuestas viejas si el usuario escribe rápido
   let catalogos = null;
 
-  const totalColumnas = () => COLUMNAS_CAMBIOS.length + (esAdmin ? 1 : 0);
+  const totalColumnas = () => COLUMNAS_CAMBIOS.length + 1;
 
   function filaVacia(texto) {
     const tr = document.createElement("tr");
@@ -84,11 +84,12 @@
           td.textContent = textoCelda(col.campo, fila[col.campo]); // textContent: evita inyección de HTML
           tr.append(td);
         }
+        const td = document.createElement("td");
+        td.className = "acciones";
+        td.append(botonAccion("Detalle", "btn-detalle", () => abrirDetalle(fila)));
         if (esAdmin) {
-          const td = document.createElement("td");
-          td.className = "acciones";
           if (fila.estado === "Aprobado") {
-            td.textContent = "Aprobado: no editable";
+            td.append(" Aprobado: no editable");
           } else {
             if (fila.etapa !== "Ejecutado") {
               td.append(botonAccion("Actualizar etapa", "btn-etapa", () => abrirEtapa(fila)));
@@ -98,8 +99,8 @@
               botonAccion("Eliminar", "btn-peligro", () => abrirEliminar(fila))
             );
           }
-          tr.append(td);
         }
+        tr.append(td);
         return tr;
       });
       cuerpo.replaceChildren(...trs);
@@ -256,6 +257,198 @@
       boton.disabled = false;
     }
   });
+
+  // ---- Detalle: evidencias, etiquetas y comentarios (semana 8) ----
+  // Todo pasa por funciones de la base que comprueban el rol: subir_adjunto valida tipo, firma,
+  // tamaño, macros y JavaScript; descargar_adjunto deja la descarga en la bitácora de auditoría.
+  const { validarArchivo, textoTamano } = window.LOGICA;
+  const dlgDetalle = document.getElementById("dlg-detalle");
+  const listaAdjuntos = document.getElementById("lista-adjuntos");
+  const fAdjunto = document.getElementById("form-adjunto");
+  const msgAdjuntos = document.getElementById("adjuntos-mensaje");
+  const cajaEtiquetas = document.getElementById("etiquetas");
+  const listaComentarios = document.getElementById("lista-comentarios");
+  const fComentario = document.getElementById("form-comentario");
+  const msgComentarios = document.getElementById("comentarios-mensaje");
+  let cambioDetalle = null;
+  let totalAdjuntos = 0;
+  let todasEtiquetas = null;
+
+  const fechaHora = (iso) => new Date(iso).toLocaleString("es-HN", { dateStyle: "medium", timeStyle: "short" });
+
+  function itemVacio(lista, texto) {
+    const li = document.createElement("li");
+    li.className = "vacio";
+    li.textContent = texto;
+    lista.replaceChildren(li);
+  }
+
+  async function cargarAdjuntos() {
+    const filas = await listar("v_adjuntos?select=id,nombre,extension,tamano,subido_por,fecha&cambio_id=eq." +
+      cambioDetalle.id + "&order=fecha");
+    totalAdjuntos = filas.length;
+    if (!filas.length) { itemVacio(listaAdjuntos, "Este cambio no tiene archivos."); return; }
+    listaAdjuntos.replaceChildren(...filas.map((a) => {
+      const li = document.createElement("li");
+      const nombre = document.createElement("span");
+      nombre.className = "adjunto-nombre";
+      nombre.textContent = a.nombre; // textContent: el nombre nunca se interpreta como HTML
+      const meta = document.createElement("small");
+      meta.textContent = " · " + a.extension.toUpperCase() + " · " + textoTamano(a.tamano) + " · " + a.subido_por + " · " + fechaHora(a.fecha);
+      li.append(nombre, meta, " ", botonAccion("Descargar", "", () => descargar(a)));
+      if (esAdmin) li.append(botonAccion("Quitar", "btn-peligro", () => quitarAdjunto(a)));
+      return li;
+    }));
+  }
+
+  async function descargar(a) {
+    try {
+      const filas = await rpc("descargar_adjunto", { p_id: a.id });
+      const f = filas && filas[0];
+      if (!f) throw new Error("El archivo no existe.");
+      const binario = atob(f.contenido_base64);
+      const bytes = new Uint8Array(binario.length);
+      for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+      // Siempre como descarga (nunca se abre dentro de la app) y con el tipo que fijó el servidor
+      const url = URL.createObjectURL(new Blob([bytes], { type: f.mime }));
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = f.nombre;
+      document.body.append(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      mostrarMensaje(msgAdjuntos, e.message, "error");
+    }
+  }
+
+  async function quitarAdjunto(a) {
+    if (!window.confirm("¿Quitar el archivo «" + a.nombre + "» de este cambio?")) return;
+    try {
+      await rpc("eliminar_adjunto", { p_id: a.id });
+      await cargarAdjuntos();
+      mostrarMensaje(msgAdjuntos, "Archivo quitado.", "ok");
+    } catch (e) {
+      mostrarMensaje(msgAdjuntos, e.message, "error");
+    }
+  }
+
+  function leerArchivo(archivo) {
+    return new Promise((resolver, rechazar) => {
+      const lector = new FileReader();
+      lector.onload = () => resolver(new Uint8Array(lector.result));
+      lector.onerror = () => rechazar(new Error("No se pudo leer el archivo."));
+      lector.readAsArrayBuffer(archivo);
+    });
+  }
+
+  function aBase64(bytes) {
+    let texto = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      texto += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(texto);
+  }
+
+  fAdjunto.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const archivo = fAdjunto.elements.archivo.files[0];
+    if (!archivo) return;
+    const boton = document.getElementById("btn-subir");
+    boton.disabled = true;
+    try {
+      let problema = validarArchivo(archivo.name, archivo.size, null, totalAdjuntos);
+      if (problema) throw new Error(problema);
+      const bytes = await leerArchivo(archivo);
+      problema = validarArchivo(archivo.name, bytes.length, bytes.subarray(0, 8), totalAdjuntos);
+      if (problema) throw new Error(problema);
+      mostrarMensaje(msgAdjuntos, "Subiendo «" + archivo.name + "»…", "info");
+      await rpc("subir_adjunto", { p_cambio_id: cambioDetalle.id, p_nombre: archivo.name, p_contenido_base64: aBase64(bytes) });
+      fAdjunto.reset();
+      await cargarAdjuntos();
+      mostrarMensaje(msgAdjuntos, "Archivo adjuntado.", "ok");
+    } catch (e) {
+      mostrarMensaje(msgAdjuntos, e.message, "error");
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  async function cargarEtiquetas() {
+    if (!todasEtiquetas) todasEtiquetas = await listar("etiquetas?select=id,nombre&order=nombre");
+    const puestas = await listar("v_cambio_etiquetas?select=etiqueta_id&cambio_id=eq." + cambioDetalle.id);
+    const marcadas = new Set(puestas.map((x) => x.etiqueta_id));
+    cajaEtiquetas.replaceChildren(...todasEtiquetas.map((e) => {
+      const label = document.createElement("label");
+      label.className = "etiqueta";
+      const caja = document.createElement("input");
+      caja.type = "checkbox";
+      caja.value = e.id;
+      caja.checked = marcadas.has(e.id);
+      caja.disabled = !esAdmin;
+      label.append(caja, " " + e.nombre);
+      return label;
+    }));
+  }
+
+  document.getElementById("btn-etiquetas").addEventListener("click", async () => {
+    const ids = [...cajaEtiquetas.querySelectorAll("input:checked")].map((c) => Number(c.value));
+    try {
+      await rpc("asignar_etiquetas", { p_cambio_id: cambioDetalle.id, p_etiquetas: ids });
+      mostrarMensaje(msgComentarios, "Etiquetas guardadas.", "ok");
+    } catch (e) {
+      mostrarMensaje(msgComentarios, e.message, "error");
+    }
+  });
+
+  async function cargarComentarios() {
+    const filas = await listar("v_comentarios?select=autor,texto,fecha&cambio_id=eq." + cambioDetalle.id + "&order=fecha");
+    if (!filas.length) { itemVacio(listaComentarios, "Todavía no hay comentarios."); return; }
+    listaComentarios.replaceChildren(...filas.map((c) => {
+      const li = document.createElement("li");
+      const quien = document.createElement("strong");
+      quien.textContent = c.autor;
+      const cuando = document.createElement("small");
+      cuando.textContent = " · " + fechaHora(c.fecha);
+      const texto = document.createElement("p");
+      texto.textContent = c.texto;
+      li.append(quien, cuando, texto);
+      return li;
+    }));
+  }
+
+  fComentario.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (!fComentario.reportValidity()) return;
+    try {
+      await rpc("comentar_cambio", { p_cambio_id: cambioDetalle.id, p_texto: fComentario.elements.comentario.value });
+      fComentario.reset();
+      await cargarComentarios();
+      mostrarMensaje(msgComentarios, "Comentario agregado.", "ok");
+    } catch (e) {
+      mostrarMensaje(msgComentarios, e.message, "error");
+    }
+  });
+
+  async function abrirDetalle(fila) {
+    cambioDetalle = fila;
+    document.getElementById("detalle-resumen").textContent =
+      "Cambio #" + fila.id + " · " + (fila.rfc || fila.id_solicitud || "sin código") + " · " + fila.usuario + " · " + fila.area;
+    for (const el of dlgDetalle.querySelectorAll(".solo-admin")) el.hidden = !esAdmin;
+    fAdjunto.reset();
+    fComentario.reset();
+    ocultarMensaje(msgAdjuntos);
+    ocultarMensaje(msgComentarios);
+    itemVacio(listaAdjuntos, "Cargando…");
+    itemVacio(listaComentarios, "Cargando…");
+    dlgDetalle.showModal();
+    try {
+      await Promise.all([cargarAdjuntos(), cargarEtiquetas(), cargarComentarios()]);
+    } catch (e) {
+      mostrarMensaje(msgAdjuntos, e.message, "error");
+    }
+  }
 
   // ---- Eliminación (Administrador) ----
   const dlgEliminar = document.getElementById("dlg-eliminar");

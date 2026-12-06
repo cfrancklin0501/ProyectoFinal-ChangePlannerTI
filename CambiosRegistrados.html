@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
   <title>Cambios registrados · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
 </head>
@@ -72,7 +73,7 @@
           <th scope="col">Firmadas</th>
           <th scope="col">Observaciones</th>
           <th scope="col">Aprobación semanal</th>
-          <th scope="col" class="solo-admin" hidden>Acciones</th>
+          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -125,6 +126,45 @@
       <button type="submit" id="et-guardar">Guardar etapa</button>
       <button type="button" class="btn-cerrar">Cancelar</button>
     </form>
+  </dialog>
+
+  <!-- Detalle del cambio (semana 8): evidencias, comentarios y etiquetas.
+       Aprobador: descarga y comenta. Administrador: además sube, elimina archivos y etiqueta. -->
+  <dialog id="dlg-detalle" class="dialogo-ancho" aria-labelledby="dlg-detalle-titulo">
+    <h3 id="dlg-detalle-titulo">Detalle del cambio</h3>
+    <p class="ayuda" id="detalle-resumen"></p>
+
+    <section aria-labelledby="titulo-adjuntos">
+      <h4 id="titulo-adjuntos">Evidencias adjuntas</h4>
+      <ul id="lista-adjuntos" class="lista-adjuntos"></ul>
+      <form id="form-adjunto" class="solo-admin" hidden>
+        <p><label for="archivo">Agregar archivo</label><br>
+          <input type="file" id="archivo" name="archivo" required
+                 accept=".pdf,.png,.jpg,.jpeg,.xlsx,.docx,application/pdf,image/png,image/jpeg"><br>
+          <span class="ayuda">PDF, PNG, JPG, XLSX o DOCX · máximo 2 MB · hasta 5 por cambio. Sin macros ni scripts.</span></p>
+        <button type="submit" id="btn-subir">Subir archivo</button>
+      </form>
+      <p id="adjuntos-mensaje" class="mensaje" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section aria-labelledby="titulo-etiquetas">
+      <h4 id="titulo-etiquetas">Etiquetas</h4>
+      <div id="etiquetas" class="etiquetas"></div>
+      <button type="button" id="btn-etiquetas" class="solo-admin btn-mini" hidden>Guardar etiquetas</button>
+    </section>
+
+    <section aria-labelledby="titulo-comentarios">
+      <h4 id="titulo-comentarios">Comentarios</h4>
+      <ul id="lista-comentarios" class="lista-comentarios"></ul>
+      <form id="form-comentario">
+        <p><label for="comentario">Nuevo comentario</label><br>
+          <textarea id="comentario" name="comentario" rows="2" required minlength="3" maxlength="1000"></textarea></p>
+        <button type="submit">Comentar</button>
+      </form>
+      <p id="comentarios-mensaje" class="mensaje" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <p><button type="button" class="btn-cerrar">Cerrar</button></p>
   </dialog>
 
   <!-- Eliminar cambio (solo Administrador) -->
