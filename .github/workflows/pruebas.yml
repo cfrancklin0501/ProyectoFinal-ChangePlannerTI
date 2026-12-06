@@ -28,6 +28,18 @@ jobs:
         run: for f in js/*.js; do node --check "$f"; done
       - name: Pruebas unitarias
         run: npm run test:unit
+      - name: docs/db-export.json al día con las migraciones
+        run: |
+          npm run db:export
+          git diff --exit-code docs/db-export.json || (echo "::error::Ejecuta npm run db:export y sube docs/db-export.json" && exit 1)
+      - name: Sin secretos en el repositorio
+        # Solo se permite la clave pública (sb_publishable_ / anon). Una service_role o una clave secreta rompe el pipeline.
+        run: |
+          if git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|service_role\"?\s*[:=]\s*\"ey|SUPABASE_SERVICE_ROLE_KEY\s*=\s*ey|-----BEGIN (RSA |EC )?PRIVATE KEY" -- . ':!*.md'; then
+            echo "::error::Hay un secreto en el repositorio"; exit 1
+          fi
+      - name: Dependencias sin vulnerabilidades críticas
+        run: npm audit --audit-level=critical
 
   base-de-datos:
     name: Integración (PostgreSQL + pgTAP)
