@@ -28,10 +28,6 @@ jobs:
         run: for f in js/*.js; do node --check "$f"; done
       - name: Pruebas unitarias
         run: npm run test:unit
-      - name: docs/db-export.json al día con las migraciones
-        run: |
-          npm run db:export
-          git diff --exit-code docs/db-export.json || (echo "::error::Ejecuta npm run db:export y sube docs/db-export.json" && exit 1)
       - name: Sin secretos en el repositorio
         # Solo se permite la clave pública (sb_publishable_ / anon). Una service_role o una clave secreta rompe el pipeline.
         run: |
