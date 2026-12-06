@@ -136,7 +136,6 @@ ProyectoFinal-ChangePlannerTI/
 ├── Auditoria.html             Bitácora de auditoría (Administrador, semana 8)
 ├── privacidad.html            Política de privacidad (pública, semana 8)
 ├── verificacion.txt           Token de propiedad
-├── scripts/                   exportar-db.mjs (genera docs/db-export.json)
 ├── Estilos.css                Estilos compartidos (incluye impresión y pantallas pequeñas)
 ├── js/
 │   ├── config.js              URL y clave pública de Supabase
@@ -146,6 +145,7 @@ ProyectoFinal-ChangePlannerTI/
 ├── supabase/
 │   ├── migrations/            Esquema versionado: AAAAMMDDNNNNNN_descripcion.sql (se ejecutan en orden)
 │   ├── seed.sql               Datos de ejemplo para desarrollo
+│   ├── exportar-db.sql        Exporta la base real a docs/db-export.json
 │   └── cuentas-demo.sql       Roles de las cuentas de demostración
 └── docs/
     ├── vision.md · plan.md · mapa-historias.md · backlog-historias.md

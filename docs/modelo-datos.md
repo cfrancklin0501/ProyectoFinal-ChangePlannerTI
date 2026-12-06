@@ -2,7 +2,7 @@
 
 Base de datos: **PostgreSQL en Supabase**. Las migraciones versionadas están en [`supabase/migrations/`](../supabase/migrations) y los datos de ejemplo en [`supabase/seed.sql`](../supabase/seed.sql).
 
-El diagrama muestra el **producto completo (26 tablas)**. Están implementadas **21**: las 12 del núcleo (semana 3), `perfiles` y `cambios_eliminados` (semana 4, autenticación y roles) y, en la semana 8 ([migración 11](../supabase/migrations/20261205000011_auditoria_adjuntos.sql)), `auditoria`, `tipos_adjunto`, `adjuntos`, `comentarios`, `etiquetas`, `cambio_etiquetas` y `consentimientos_privacidad`. El detalle de columnas, llaves y relaciones de las 21 está en [db-export.json](db-export.json) (se genera con `npm run db:export`). Las que siguen solo con identificador en el diagrama son el camino de las próximas semanas.
+El diagrama muestra el **producto completo (26 tablas)**. Están implementadas **21**: las 12 del núcleo (semana 3), `perfiles` y `cambios_eliminados` (semana 4, autenticación y roles) y, en la semana 8 ([migración 11](../supabase/migrations/20261205000011_auditoria_adjuntos.sql)), `auditoria`, `tipos_adjunto`, `adjuntos`, `comentarios`, `etiquetas`, `cambio_etiquetas` y `consentimientos_privacidad`. El detalle de las 21 (filas, columnas, llave primaria, índices, relaciones y políticas RLS) está en [db-export.json](db-export.json), exportado de la base de producción con [supabase/exportar-db.sql](../supabase/exportar-db.sql). Las que siguen solo con identificador en el diagrama son el camino de las próximas semanas.
 
 ## Diagrama (producto completo)
 
