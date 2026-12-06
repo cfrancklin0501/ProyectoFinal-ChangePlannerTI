@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 3.4.0 # fija: "latest" consulta la API de GitHub y puede fallar por limite de peticiones
       - name: Levantar Supabase local con las migraciones y la semilla
@@ -71,7 +71,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 3.4.0 # fija: "latest" consulta la API de GitHub y puede fallar por limite de peticiones
       - name: Levantar Supabase local (base, Auth y API)
