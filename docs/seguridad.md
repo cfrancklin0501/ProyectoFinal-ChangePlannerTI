@@ -2,13 +2,13 @@
 
 Revisión de seguridad de la semana 8: las **5 amenazas** que más le importan a esta app, qué encontré al revisar el código y qué corregí. La regla de siempre sigue valiendo: **la página ayuda, la base decide** ([arquitectura](arquitectura.md), decisiones [0002](decisiones/0002-permisos-en-la-base-de-datos.md) y [0003](decisiones/0003-etapas-del-cambio-en-el-servidor.md)). Todo lo que el navegador valida se vuelve a validar en PostgreSQL.
 
-**Superficie de ataque:** un sitio estático (HTML, CSS y JS sin compilar) publicado en Netlify, que habla con la API REST de Supabase (PostgREST + Supabase Auth) con la **clave pública** y el **token del usuario**. Cualquiera puede saltarse la página y llamar a la API a mano, así que cada control importante está en la base.
+**Superficie de ataque:** un sitio estático (HTML, CSS y JS sin compilar) publicado en GitHub Pages, que habla con la API REST de Supabase (PostgREST + Supabase Auth) con la **clave pública** y el **token del usuario**. Cualquiera puede saltarse la página y llamar a la API a mano, así que cada control importante está en la base.
 
 | # | Amenaza | Riesgo en esta app | Estado |
 |---|---|---|---|
 | 1 | Control de acceso roto (escalada de rol, ver datos ajenos) | Alto: hay 3 roles y datos de cambios de infraestructura | Revisado · ya protegido desde la semana 4, ampliado a las tablas nuevas |
 | 2 | Inyección (SQL y filtros de PostgREST) | Alto: búsqueda con texto libre y filtros | Revisado · sin hallazgos; nueva consulta de la bitácora parametrizada |
-| 3 | XSS y clickjacking | Medio-alto: el token de sesión vive en `localStorage` | **Corregido:** cabeceras de seguridad y CSP estricta |
+| 3 | XSS y clickjacking | Medio-alto: el token de sesión vive en `localStorage` | **Corregido:** CSP estricta en cada página, HSTS y protección contra iframes |
 | 4 | Carga de archivos maliciosos | Alto: nueva función de evidencias | **Nuevo control:** validación completa en el servidor |
 | 5 | Secretos expuestos y falta de trazabilidad | Alto: sin bitácora no se puede investigar un incidente | **Corregido:** bitácora de auditoría inmutable, revisión de secretos en el pipeline |
 
@@ -44,15 +44,18 @@ Revisión de seguridad de la semana 8: las **5 amenazas** que más le importan a
 
 **Lo que encontré:**
 - Todo lo que viene de la base se pinta con `textContent` o `new Option(...)`, nunca con `innerHTML` (el único `innerHTML` de [semanal.js](../js/semanal.js) es `= ""` para vaciar una tabla).
-- **No había ninguna cabecera de seguridad:** GitHub Pages no permite definirlas. Sin CSP, un solo descuido con `innerHTML` bastaba para ejecutar código; sin `X-Frame-Options` la app podía enmarcarse.
+- GitHub Pages solo envía `Strict-Transport-Security` (comprobado con `curl -I`) y **no permite agregar cabeceras propias**. No había CSP: un solo descuido con `innerHTML` bastaba para ejecutar código. Y la app podía cargarse dentro de un `<iframe>` de otro sitio.
 - [index.html](../index.html) usaba atributos `style="--i:N"`, que una CSP estricta bloquea.
 
 **Lo que corregí:**
-- El sitio pasa a **Netlify** con el archivo [_headers](../_headers):
-  - `Content-Security-Policy`: solo scripts, estilos e imágenes del propio sitio; `connect-src` solo hacia el proyecto de Supabase; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`.
-  - `Strict-Transport-Security` (HTTPS obligatorio por un año), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (sin cámara, micrófono ni ubicación) y `Cross-Origin-Opener-Policy`.
+- Se mantiene **GitHub Pages**. Lo que la app tiene hoy:
+  - **`Strict-Transport-Security`** (cabecera HTTP que envía GitHub Pages): el navegador solo usa HTTPS.
+  - **`Content-Security-Policy`** en un `<meta http-equiv>` al inicio de cada página (el navegador la aplica igual que la cabecera): solo scripts, estilos e imágenes del propio sitio; `connect-src` solo hacia el proyecto de Supabase; `object-src 'none'`, `base-uri 'self'` y `form-action 'self'`.
+  - **`Referrer-Policy`** en un `<meta name="referrer">`.
+  - **Clickjacking:** `frame-ancestors` y `X-Frame-Options` no funcionan desde un `<meta>`, así que [js/auth.js](../js/auth.js) detecta si la página está dentro de un `<iframe>`, se oculta e intenta salir de él.
 - Los `style="--i:N"` pasaron a `data-orden="N"` con reglas en [Estilos.css](../Estilos.css).
-- El servidor de pruebas ([tests/e2e/servidor.mjs](../tests/e2e/servidor.mjs)) lee el mismo `_headers`, así las pruebas E2E corren con la misma CSP que producción, y [seguridad.spec.mjs](../tests/e2e/seguridad.spec.mjs) recorre todas las páginas y falla si la CSP bloquea algo.
+- Las pruebas E2E usan la misma CSP que producción (el servidor de pruebas [tests/e2e/servidor.mjs](../tests/e2e/servidor.mjs) solo cambia la URL de Supabase por la local). [seguridad.spec.mjs](../tests/e2e/seguridad.spec.mjs) comprueba que cada página trae su CSP, que la app no se deja usar en un iframe y que la CSP no bloquea nada en ninguna página.
+- **Limitación conocida:** `X-Content-Type-Options: nosniff` y `X-Frame-Options` solo pueden ser cabeceras HTTP, y GitHub Pages no las permite. Para tenerlas habría que publicar en un hosting que acepte cabeceras propias (Netlify, Cloudflare Pages); se descartó para esta entrega.
 
 ## 4. Carga de archivos maliciosos
 
@@ -66,7 +69,7 @@ Revisión de seguridad de la semana 8: las **5 amenazas** que más le importan a
 5. **Tamaño:** máximo 2 MB (se corta antes de decodificar), no vacío, y máximo 5 archivos por cambio.
 6. **Nombre seguro:** se quita la ruta y todo carácter fuera de letras, números, espacio y `._()-`; máximo 100 caracteres.
 7. **Duplicados:** huella SHA-256; el mismo archivo no se adjunta dos veces al mismo cambio.
-8. **Descarga segura:** el archivo nunca se abre dentro de la app; se descarga con el MIME de la lista blanca y `nosniff`. Cada descarga queda en la bitácora.
+8. **Descarga segura:** el archivo nunca se abre dentro de la app; se descarga con el nombre limpio y el MIME de la lista blanca que fija el servidor. Cada descarga queda en la bitácora.
 
 El navegador hace un primer filtro igual (`validarArchivo` en [logica.js](../js/logica.js)) solo para dar un mensaje rápido. Pruebas: 13 casos en [06_seguridad.sql](../supabase/tests/06_seguridad.sql), unitarias en [logica.test.js](../tests/unit/logica.test.js) y el recorrido en [seguridad.spec.mjs](../tests/e2e/seguridad.spec.mjs).
 
@@ -96,6 +99,5 @@ Solo hay una dependencia de desarrollo (`@playwright/test`); el sitio no carga n
 
 ## Pendientes (configuración en paneles, no en el código)
 - [ ] Supabase → *Authentication → Sign In / Providers → Email*: *Minimum password length* = 8 y *Password requirements* = letras y números; activar *Leaked password protection* si el plan lo permite.
-- [ ] Supabase → *Authentication → URL Configuration*: cambiar *Site URL* y *Redirect URLs* al dominio de Netlify.
 - [ ] Ejecutar la migración 11 en el SQL Editor de producción.
-- [ ] Comprobar las cabeceras en producción con `curl -I https://<sitio>.netlify.app/` o en securityheaders.com.
+- [ ] Comprobar en producción: `curl -I https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/` (HSTS) y, en el navegador, que la consola no muestre bloqueos de la CSP.
