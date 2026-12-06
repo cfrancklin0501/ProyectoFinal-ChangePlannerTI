@@ -1,0 +1,11 @@
+# Revisa cada semana si hay versiones nuevas (o con parches de seguridad) de las dependencias.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

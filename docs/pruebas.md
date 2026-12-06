@@ -60,6 +60,12 @@ Administrador inicia sesión → registra un cambio → lo encuentra buscando po
 - Unitarias: `resumenTablero` (ejecutados, tasas y avance de aprobación; sin datos devuelve `null` y se muestra «–»), `sumarPor`, `serieSemanal` ordenada por semana ISO aunque cruce de año, `cambiosPorDia` y `diasDelMes` (empieza en lunes, años bisiestos).
 - E2E ([`tablero.spec.mjs`](../tests/e2e/tablero.spec.mjs)): al terminar de cargar desaparece el cargador y se ven las tarjetas; el calendario cambia de mes; el indicador de cambios registrados termina de contar en el mismo número que la fila Total de la tabla dinámica; con «reducir movimiento» el tablero aparece sin animar.
 
+### Seguridad (semana 8, [seguridad.md](seguridad.md))
+- Integración ([`06_seguridad.sql`](../supabase/tests/06_seguridad.sql), 33 pruebas): todas las tablas con RLS; la bitácora registra quién y con qué rol, guarda el antes y el después, no se edita ni se borra y solo la lee el Administrador; carga de archivos (nombre limpio, SHA-256, duplicados, extensión fuera de la lista, doble extensión, HTML disfrazado de PNG, PDF con JavaScript, Excel con macros, vacío, más de 2 MB) y permisos por rol; cada descarga queda auditada sin copiar el binario; comentarios, etiquetas y aceptación de la política de privacidad.
+- Unitarias: `validarArchivo`, `rutaAuditoria` (incluido un intento de inyectar sintaxis de PostgREST) y `camposCambiados`.
+- E2E ([`seguridad.spec.mjs`](../tests/e2e/seguridad.spec.mjs)): cabeceras y token; política de privacidad pública y aceptada una vez; el Administrador adjunta, descarga y comenta y lo ve en la bitácora; el Aprobador no sube ni entra a la auditoría; la CSP no bloquea nada en ninguna página. El servidor de pruebas aplica el mismo `_headers` que producción.
+- Pipeline: `docs/db-export.json` al día con las migraciones, sin secretos en el repositorio y `npm audit --audit-level=critical`.
+
 ### R4 · Lógica del navegador ([`logica.test.js`](../tests/unit/logica.test.js))
 Semana ISO en los bordes del año (53 de 2026, 1 de 2025), `fechaIso` en hora local, `parseSemana` rechaza valores inválidos, `limpiarTexto` neutraliza `* % " ( ) ,`, la ruta de búsqueda combina filtros con AND, mensajes de "sin resultados" y conteo, y la traducción de errores de la API.
 

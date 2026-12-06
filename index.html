@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
   <title>Inicio · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
 </head>
@@ -43,15 +44,15 @@
 
     <!-- Indicadores principales (los números cuentan hacia arriba al cargar) -->
     <ul class="kpis" aria-label="Indicadores">
-      <li class="tarjeta" style="--i:0"><span>Cambios registrados</span><strong id="kpi-total">0</strong><small>En el período elegido</small></li>
-      <li class="tarjeta" style="--i:1"><span>Total ejecutado</span><strong id="kpi-ejecutado">0</strong><small>Exitosos, fallidos y revertidos</small></li>
-      <li class="tarjeta kpi-exito" style="--i:2"><span>Tasa de éxito</span><strong id="kpi-exito">–</strong><small id="kpi-exito-det"></small></li>
-      <li class="tarjeta kpi-fallo" style="--i:3"><span>% fallido</span><strong id="kpi-fallo">–</strong><small id="kpi-fallo-det"></small></li>
-      <li class="tarjeta" style="--i:4"><span>Pendientes</span><strong id="kpi-pendiente">0</strong><small>Sin resultado final</small></li>
+      <li class="tarjeta" data-orden="0"><span>Cambios registrados</span><strong id="kpi-total">0</strong><small>En el período elegido</small></li>
+      <li class="tarjeta" data-orden="1"><span>Total ejecutado</span><strong id="kpi-ejecutado">0</strong><small>Exitosos, fallidos y revertidos</small></li>
+      <li class="tarjeta kpi-exito" data-orden="2"><span>Tasa de éxito</span><strong id="kpi-exito">–</strong><small id="kpi-exito-det"></small></li>
+      <li class="tarjeta kpi-fallo" data-orden="3"><span>% fallido</span><strong id="kpi-fallo">–</strong><small id="kpi-fallo-det"></small></li>
+      <li class="tarjeta" data-orden="4"><span>Pendientes</span><strong id="kpi-pendiente">0</strong><small>Sin resultado final</small></li>
     </ul>
 
     <div class="tablero-fila fila-calendario">
-      <article class="tarjeta" style="--i:5" aria-labelledby="t-calendario">
+      <article class="tarjeta" data-orden="5" aria-labelledby="t-calendario">
         <h3 id="t-calendario">Calendario de cambios</h3>
         <div class="cal-nav">
           <button type="button" id="cal-anterior" aria-label="Mes anterior">‹</button>
@@ -62,7 +63,7 @@
         <p class="cal-escala" aria-hidden="true">Menos <i class="nivel-1"></i><i class="nivel-2"></i><i class="nivel-3"></i><i class="nivel-4"></i> Más</p>
       </article>
 
-      <article class="tarjeta" style="--i:6" aria-labelledby="t-tendencia">
+      <article class="tarjeta" data-orden="6" aria-labelledby="t-tendencia">
         <h3 id="t-tendencia">Cambios por semana</h3>
         <div class="leyenda" aria-hidden="true">
           <span><i class="serie-total"></i>Registrados</span>
@@ -73,19 +74,19 @@
     </div>
 
     <div class="tablero-fila fila-detalle">
-      <article class="tarjeta tarjeta-areas" style="--i:7" aria-labelledby="t-areas">
+      <article class="tarjeta tarjeta-areas" data-orden="7" aria-labelledby="t-areas">
         <h3 id="t-areas">Cambios por área y resultado</h3>
         <div id="leyenda" class="leyenda" aria-hidden="true"></div>
         <div id="grafico" class="grafico" role="img" aria-label="Gráfico de barras: cambios por área según su resultado. Los mismos datos están en la tabla dinámica."></div>
         <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
       </article>
 
-      <article class="tarjeta" style="--i:8" aria-labelledby="t-clasificacion">
+      <article class="tarjeta" data-orden="8" aria-labelledby="t-clasificacion">
         <h3 id="t-clasificacion">Por clasificación</h3>
         <ul id="clasificacion" class="progresos"></ul>
       </article>
 
-      <article class="tarjeta tarjeta-anillo" style="--i:9" aria-labelledby="t-aprobacion">
+      <article class="tarjeta tarjeta-anillo" data-orden="9" aria-labelledby="t-aprobacion">
         <h3 id="t-aprobacion">Avance de aprobación</h3>
         <svg class="anillo" viewBox="0 0 120 120" role="img" aria-labelledby="anillo-texto">
           <circle class="anillo-pista" cx="60" cy="60" r="52"></circle>
@@ -96,7 +97,7 @@
       </article>
     </div>
 
-    <article class="tarjeta" style="--i:10" aria-labelledby="t-pivote">
+    <article class="tarjeta" data-orden="10" aria-labelledby="t-pivote">
       <h3 id="t-pivote">Tabla dinámica</h3>
       <p>
         <label for="pivote-columnas">Columnas</label>

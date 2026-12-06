@@ -117,7 +117,9 @@ sequenceDiagram
 | 3 | Resumen semanal y aprobación de gerencia | Aprobador | 3–4 | En producción |
 | 4 | Cuentas: registro, inicio de sesión, recuperación de contraseña | Todos | 4 | En producción |
 | 5 | Gestión de usuarios y roles | Administrador | 4 | En producción |
-| 6 | Autocompletar empleado por código (H3) | Administrador | 7 | Planeado |
+| 6 | Autocompletar empleado por código (H3) | Administrador | 7 | En producción |
+| 7 | **Evidencias de un cambio**: subir archivos con validación, descargar, comentar y etiquetar ([CambiosRegistrados.html](../CambiosRegistrados.html) · [js/registrados.js](../js/registrados.js)) | Administrador sube; Aprobador descarga y comenta | 8 | En producción tras ejecutar la migración 11 |
+| 8 | **Bitácora de auditoría** ([Auditoria.html](../Auditoria.html) · [js/auditoria.js](../js/auditoria.js)) | Administrador | 8 | En producción tras ejecutar la migración 11 |
 
 ## 5. Estructura de carpetas
 
@@ -130,6 +132,12 @@ ProyectoFinal-ChangePlannerTI/
 ├── CambiosRegistrados.html    Buscar y ver cambios; actualizar etapa, editar, eliminar (Administrador)
 ├── CambiosSemanal.html        Resumen semanal, aprobación, CSV e impresión
 ├── Usuarios.html              Usuarios y roles (Administrador)
+├── Catalogos.html             Áreas y ejecutores (Administrador)
+├── Auditoria.html             Bitácora de auditoría (Administrador, semana 8)
+├── privacidad.html            Política de privacidad (pública, semana 8)
+├── verificacion.txt           Token de propiedad
+├── _headers · netlify.toml    Cabeceras de seguridad y publicación en Netlify (semana 8)
+├── scripts/                   preparar-sitio.mjs (copia lo publicable a sitio/) y exportar-db.mjs (docs/db-export.json)
 ├── Estilos.css                Estilos compartidos (incluye impresión y pantallas pequeñas)
 ├── js/
 │   ├── config.js              URL y clave pública de Supabase
@@ -142,7 +150,7 @@ ProyectoFinal-ChangePlannerTI/
 │   └── cuentas-demo.sql       Roles de las cuentas de demostración
 └── docs/
     ├── vision.md · plan.md · mapa-historias.md · backlog-historias.md
-    ├── modelo-datos.md · permisos.md · arquitectura.md
+    ├── modelo-datos.md · db-export.json · permisos.md · arquitectura.md · seguridad.md · pruebas.md
     ├── pruebas-usuarios.md · issues-semana-5.md
     ├── decisiones/            Registro de decisiones (contexto, decisión, alternativas, consecuencias)
     └── bitacora/              Una bitácora por semana
@@ -157,6 +165,6 @@ ProyectoFinal-ChangePlannerTI/
 ## 6. Despliegue
 
 1. Los cambios entran a `main` por pull request.
-2. GitHub Pages publica `main` (raíz) automáticamente con HTTPS.
+2. Netlify publica `main` automáticamente con HTTPS (semana 8): ejecuta `scripts/preparar-sitio.mjs`, que copia solo las páginas, `Estilos.css`, `js/`, `verificacion.txt` y `_headers` a `sitio/`, y aplica las cabeceras de seguridad de `_headers` ([seguridad.md](seguridad.md)). Hasta la semana 7 se usaba GitHub Pages, que no permite cabeceras propias.
 3. Las migraciones nuevas se ejecutan en el **SQL Editor** de Supabase, en orden (ver README).
 4. Cada semana se crea la etiqueta y el release `semana-N`.

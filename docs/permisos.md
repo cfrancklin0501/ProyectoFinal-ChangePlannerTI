@@ -35,6 +35,14 @@ Separación de funciones: el Administrador registra los cambios y el Aprobador l
 | Eliminar usuario | ❌ | ❌ | ❌ | ✅ (no a sí mismo) | `admin_eliminar_usuario` |
 | Agregar, editar y desactivar áreas que ejecutan cambios | ❌ | ❌ | ❌ | ✅ | `admin_guardar_area` |
 | Agregar, editar y desactivar usuarios que ejecutan cambios (y ver su lista) | ❌ | ❌ | ❌ | ✅ | `admin_guardar_ejecutor`, vista `v_ejecutores` |
+| Ver la lista de evidencias de un cambio y descargarlas (semana 8) | ❌ | ❌ | ✅ | ✅ | vista `v_adjuntos`, función `descargar_adjunto` → `exigir_rol('Aprobador','Administrador')` |
+| Subir y quitar evidencias (PDF, PNG, JPG, XLSX, DOCX; máx. 2 MB) | ❌ | ❌ | ❌ | ✅ | `subir_adjunto`, `eliminar_adjunto` → `exigir_rol('Administrador')` |
+| Comentar un cambio y leer comentarios | ❌ | ❌ | ✅ | ✅ | `comentar_cambio`, vista `v_comentarios` |
+| Poner o quitar etiquetas a un cambio | ❌ | ❌ | ❌ | ✅ | `asignar_etiquetas` (el Aprobador solo las ve en `v_cambio_etiquetas`) |
+| Consultar la bitácora de auditoría | ❌ | ❌ | ❌ | ✅ | vista `v_auditoria` (filtro `mi_rol() = 'Administrador'`) |
+| Modificar o borrar la bitácora de auditoría | ❌ | ❌ | ❌ | ❌ | sin permisos por la API + trigger `auditoria_inmutable` |
+| Aceptar la política de privacidad | ❌ | ✅ | ✅ | ✅ | `aceptar_privacidad` (guarda `auth.uid()`, no se puede aceptar por otro) |
+| Leer `privacidad.html` | ✅ | ✅ | ✅ | ✅ | página pública |
 
 Páginas que muestra el menú a cada rol (solo comodidad; la seguridad es la tabla de arriba):
 
@@ -46,6 +54,9 @@ Páginas que muestra el menú a cada rol (solo comodidad; la seguridad es la tab
 | `RegistrarCambio.html` Registrar cambio | ❌ | ❌ | ✅ |
 | `Catalogos.html` Áreas y ejecutores | ❌ | ❌ | ✅ |
 | `Usuarios.html` Usuarios | ❌ | ❌ | ✅ |
+| `Auditoria.html` Bitácora de auditoría | ❌ | ❌ | ✅ |
+| Detalle del cambio (evidencias, comentarios, etiquetas) en *Cambios registrados* | ❌ | ✅ (descarga y comenta) | ✅ (además sube, quita y etiqueta) |
+| `privacidad.html` Política de privacidad (sin sesión) | ✅ | ✅ | ✅ |
 
 ## Cómo se verifica en el servidor
 
@@ -58,7 +69,7 @@ Todo está en [`supabase/migrations/20261121000006_autenticacion_roles.sql`](../
 5. **Las vistas filtran por rol.** Como las vistas se ejecutan con permisos de su dueño, cada una lleva el filtro de `mi_rol()` dentro: un Visualizador que consulte `v_cambios_detalle` recibe 0 filas.
 6. **El trigger `cambios_permisos`** protege la tabla `cambios` por cualquier camino: insertar, modificar o borrar exige Administrador. La única excepción es el cambio de la columna `estado` que hace `aprobar_semana` (que a su vez exige Aprobador).
 7. **"Aprobado por" es el usuario real.** `aprobar_semana` rechaza la decisión si el nombre elegido no es el del usuario que inició sesión y guarda su id en `aprobaciones_semanales.aprobado_por_id`.
-8. **Auditoría.** `historial_cambios.ejecutado_por` guarda el correo del usuario; los cambios eliminados quedan copiados en `cambios_eliminados` con motivo y responsable.
+8. **Auditoría.** `historial_cambios.ejecutado_por` guarda el correo del usuario; los cambios eliminados quedan copiados en `cambios_eliminados` con motivo y responsable. Desde la semana 8 la tabla `auditoria` ([migración 11](../supabase/migrations/20261205000011_auditoria_adjuntos.sql)) registra con triggers toda alta, edición, eliminación y descarga en las tablas importantes (incluidos los cambios de rol), con usuario, rol, IP y datos antes/después, y no se puede modificar ni borrar.
 9. **Reglas de seguridad propias:** un Administrador no puede quitarse su rol, desactivarse ni eliminarse, y siempre debe quedar al menos un Administrador activo.
 
 ## Pruebas de permisos realizadas

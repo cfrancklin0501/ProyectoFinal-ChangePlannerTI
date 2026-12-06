@@ -1,0 +1,10 @@
+# Publicación en Netlify (semana 8). GitHub Pages no permite cabeceras HTTP propias;
+# Netlify sí: las cabeceras de seguridad están en el archivo _headers.
+[build]
+  command = "node scripts/preparar-sitio.mjs"
+  publish = "sitio"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # npm solo se usa para las pruebas; no hace falta descargar navegadores al publicar
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
