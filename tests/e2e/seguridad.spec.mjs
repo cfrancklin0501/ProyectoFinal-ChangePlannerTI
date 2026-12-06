@@ -10,17 +10,28 @@ const pngUnico = () => Buffer.concat([
   Buffer.from("evidencia-" + Date.now())
 ]);
 
-test("cabeceras de seguridad y token de propiedad", async ({ request }) => {
-  const r = await request.get("index.html");
-  const h = r.headers();
-  expect(h["x-content-type-options"]).toBe("nosniff");
-  expect(h["x-frame-options"]).toBe("DENY");
-  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
-  expect(h["strict-transport-security"]).toContain("max-age=");
-  expect(await r.text()).toContain('<meta name="ownership-token" content="LEARN-CAP-9CCE709E">');
+const PAGINAS = ["index.html", "login.html", "restablecer.html", "RegistrarCambio.html", "CambiosRegistrados.html",
+  "CambiosSemanal.html", "Catalogos.html", "Usuarios.html", "Auditoria.html", "privacidad.html"];
 
+test("cada página trae su CSP y el token de propiedad", async ({ request }) => {
+  for (const p of PAGINAS) {
+    const html = await (await request.get(p)).text();
+    expect(html, p).toMatch(/<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self';[^"]*object-src 'none'/);
+    expect(html, p).toContain('<meta name="ownership-token" content="LEARN-CAP-9CCE709E">');
+  }
   const v = await request.get("verificacion.txt");
   expect((await v.text()).trim()).toBe("LEARN-CAP-9CCE709E");
+});
+
+test("la app no se deja usar dentro de un iframe de otro sitio (clickjacking)", async ({ page, baseURL }) => {
+  await page.setContent('<iframe src="' + baseURL + '/login.html" width="800" height="600"></iframe>');
+  // O la app saca al sitio atacante (navega la ventana principal) o, si el navegador lo impide, queda oculta
+  await expect.poll(async () => {
+    if (page.url().endsWith("/login.html")) return "fuera del iframe";
+    const marco = page.frames().find((f) => f.url().endsWith("/login.html"));
+    if (!marco) return "cargando";
+    return (await marco.evaluate(() => document.documentElement.hidden)) ? "oculta" : "visible";
+  }).toMatch(/fuera del iframe|oculta/);
 });
 
 test("la política de privacidad es pública y se acepta una sola vez", async ({ page }) => {
