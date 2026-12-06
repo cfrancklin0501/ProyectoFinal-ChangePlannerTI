@@ -136,8 +136,7 @@ ProyectoFinal-ChangePlannerTI/
 ├── Auditoria.html             Bitácora de auditoría (Administrador, semana 8)
 ├── privacidad.html            Política de privacidad (pública, semana 8)
 ├── verificacion.txt           Token de propiedad
-├── _headers · netlify.toml    Cabeceras de seguridad y publicación en Netlify (semana 8)
-├── scripts/                   preparar-sitio.mjs (copia lo publicable a sitio/) y exportar-db.mjs (docs/db-export.json)
+├── scripts/                   exportar-db.mjs (genera docs/db-export.json)
 ├── Estilos.css                Estilos compartidos (incluye impresión y pantallas pequeñas)
 ├── js/
 │   ├── config.js              URL y clave pública de Supabase
@@ -165,6 +164,6 @@ ProyectoFinal-ChangePlannerTI/
 ## 6. Despliegue
 
 1. Los cambios entran a `main` por pull request.
-2. Netlify publica `main` automáticamente con HTTPS (semana 8): ejecuta `scripts/preparar-sitio.mjs`, que copia solo las páginas, `Estilos.css`, `js/`, `verificacion.txt` y `_headers` a `sitio/`, y aplica las cabeceras de seguridad de `_headers` ([seguridad.md](seguridad.md)). Hasta la semana 7 se usaba GitHub Pages, que no permite cabeceras propias.
+2. GitHub Pages publica `main` (raíz) automáticamente con HTTPS y envía `Strict-Transport-Security`. Como Pages no permite cabeceras propias, la CSP va en un `<meta>` de cada página y la protección contra iframes en `js/auth.js` ([seguridad.md](seguridad.md)).
 3. Las migraciones nuevas se ejecutan en el **SQL Editor** de Supabase, en orden (ver README).
 4. Cada semana se crea la etiqueta y el release `semana-N`.

@@ -7,6 +7,13 @@
 (function () {
   "use strict";
 
+  // Contra clickjacking: GitHub Pages no permite enviar X-Frame-Options ni frame-ancestors
+  // (en un <meta> no funcionan), así que si otra página nos mete en un <iframe>, la app sale de él.
+  if (window.top !== window.self) {
+    document.documentElement.hidden = true;
+    try { window.top.location.replace(window.location.href); } catch (e) { /* el navegador lo bloqueó: sigue oculta */ }
+  }
+
   const CLAVE_SESION = "cp_sesion";
 
   // Páginas del menú y roles que las ven

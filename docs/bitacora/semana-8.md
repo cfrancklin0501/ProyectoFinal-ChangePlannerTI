@@ -15,7 +15,7 @@ Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encon
   - *Detalle del cambio* en [CambiosRegistrados.html](../../CambiosRegistrados.html) ([js/registrados.js](../../js/registrados.js)): evidencias, etiquetas y comentarios.
   - [Auditoria.html](../../Auditoria.html) ([js/auditoria.js](../../js/auditoria.js)): bitácora con filtros, solo Administrador.
   - [privacidad.html](../../privacidad.html): política pública; aceptación al crear cuenta y aviso al iniciar sesión ([js/auth.js](../../js/auth.js)).
-- **Cabeceras de seguridad y Netlify:** [_headers](../../_headers) con CSP, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y `Permissions-Policy`; [netlify.toml](../../netlify.toml) publica solo lo necesario. Quité los `style="..."` en línea del tablero para que la CSP no los bloquee.
+- **Seguridad del navegador en GitHub Pages:** Pages envía `Strict-Transport-Security`; agregué la CSP y la `Referrer-Policy` en un `<meta>` de cada página y una protección contra iframes en [js/auth.js](../../js/auth.js). Quité los `style="..."` en línea del tablero para que la CSP no los bloquee.
 - **Token de propiedad en la app:** `<meta name="ownership-token" content="LEARN-CAP-9CCE709E">` en todas las páginas y [/verificacion.txt](../../verificacion.txt).
 - **Esquema exportado:** [docs/db-export.json](../db-export.json) generado desde las migraciones con `npm run db:export`; el pipeline falla si queda desactualizado.
 - **Pipeline:** además de las tres capas de pruebas, revisa que no haya secretos y que `npm audit` no tenga vulnerabilidades críticas. Dependabot semanal.
@@ -44,13 +44,13 @@ Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encon
 | Revisión de amenazas | Claude | Revisó migraciones, scripts y configuración y propuso las 5 amenazas con lo encontrado | `[COMPLETAR: revisé cada hallazgo y confirmé que aplica a mi app]` |
 | Migración 11 y pruebas pgTAP | Claude | Escribió la bitácora, la validación de archivos y 33 pruebas | `[COMPLETAR: corrida en verde del pipeline]` · `[COMPLETAR: ejecuté la migración 11 en Supabase]` |
 | Pantallas y E2E | Claude | Escribió el detalle del cambio, la página de auditoría, la política y las pruebas de Playwright | `[COMPLETAR: probé subir, descargar y ver la bitácora en producción]` |
-| Cabeceras y Netlify | Claude | Propuso Netlify porque GitHub Pages no permite cabeceras, y escribió `_headers` y `netlify.toml` | `[COMPLETAR: conecté el repo en Netlify y revisé las cabeceras con curl -I]` |
+| Cabeceras de seguridad | Claude | Revisó con `curl -I` qué cabeceras envía GitHub Pages (solo HSTS), puso la CSP en `<meta>` y la protección contra iframes | `[COMPLETAR: revisé en producción que la consola no muestre bloqueos de la CSP]` |
 | Exportación del esquema | Claude | Escribió `scripts/exportar-db.mjs` | Revisé que `docs/db-export.json` tenga las 21 tablas con sus columnas y relaciones |
 
 **Lo que aprendí usando IA:** `[COMPLETAR]`
 
 ## Decisiones y por qué
-- **Netlify en lugar de GitHub Pages:** las cabeceras de seguridad son HTTP; Pages no permite definirlas. Con `_headers` la configuración queda versionada y las pruebas E2E usan el mismo archivo.
+- **Seguir en GitHub Pages:** se evaluó Netlify para tener todas las cabeceras HTTP, pero se descartó en esta entrega. Pages ya da HTTPS con HSTS; la CSP en `<meta>` la aplica el navegador igual, y el clickjacking se cubre desde `js/auth.js`. Queda como limitación que `nosniff` y `X-Frame-Options` no se pueden enviar.
 - **Archivos en PostgreSQL (`bytea`) y no en Supabase Storage:** con 2 MB por archivo y 5 por cambio el volumen es pequeño, toda la validación (firma, macros, tamaño, rol) queda en una sola función probada con pgTAP, y la bitácora registra la subida en la misma transacción. Si el volumen crece, se pasa a Storage.
 - **El tipo lo decide el servidor:** se ignora el MIME que manda el navegador; se usan la extensión y los primeros bytes.
 - **Bitácora con triggers y no desde cada función:** así se registra por cualquier camino (funciones, SQL Editor, triggers), y un trigger la hace inmutable.
@@ -59,12 +59,12 @@ Proteger la app: revisar las 5 amenazas que más le importan y corregir lo encon
 ## Problemas y aprendizajes
 - Al activar la CSP, los atributos `style="--i:N"` del tablero se iban a bloquear; se cambiaron por `data-orden` y reglas en el CSS. La prueba E2E de CSP recorre todas las páginas para detectar algo así.
 - `historial_cambios` se borraba en cascada con el cambio y no cubría roles ni aprobaciones: por eso la bitácora nueva no tiene llave foránea hacia lo que audita.
-- `[COMPLETAR: lo que pase al correr el pipeline y al publicar en Netlify]`
+- `[COMPLETAR: lo que pase al correr el pipeline]`
 
 ## Evidencias (completar)
 - `docs/seguridad.md` y `docs/db-export.json` (21 tablas) en el repositorio.
 - Pipeline en verde con las pruebas de seguridad: `[COMPLETAR: enlace a la corrida]`
-- Cabeceras en producción: `[COMPLETAR: captura de curl -I o securityheaders.com]`
+- Seguridad en producción: `[COMPLETAR: captura de curl -I con Strict-Transport-Security y de la CSP en el código fuente de la página]`
 - Token en la app: `[COMPLETAR: URL]/verificacion.txt`
 - Pull request mezclado: `[COMPLETAR]`
 - Etiqueta y release: `semana-8`

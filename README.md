@@ -37,8 +37,7 @@ Usuarios.html              Usuarios y roles (Administrador)
 Auditoria.html             Bitácora de auditoría (Administrador)
 privacidad.html            Política de privacidad (pública)
 verificacion.txt           Token de propiedad
-_headers, netlify.toml     Cabeceras de seguridad y publicación en Netlify
-scripts/                   Preparar el sitio para Netlify y exportar el esquema (npm run db:export)
+scripts/                   Exportar el esquema a docs/db-export.json (npm run db:export)
 Estilos.css                Estilos compartidos
 js/                        config.js, auth.js, api.js y un script por página
 supabase/migrations/       Esquema versionado (ejecutar en orden)
@@ -56,8 +55,8 @@ docs/                      Documentación
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).
 5. Copia la **URL del proyecto** y la **clave pública** (anon / publishable) en `js/config.js`. Nunca uses la clave `service_role` ni la contraseña de la base.
-6. Publica en **Netlify**: conecta el repositorio; `netlify.toml` ya trae el comando (`node scripts/preparar-sitio.mjs`) y la carpeta (`sitio`), y `_headers` las cabeceras de seguridad. GitHub Pages no sirve para esto porque no permite cabeceras propias.
-7. En Supabase → *Authentication → Policies* pon contraseña mínima de 8 caracteres con letras y números.
+6. Publica en **GitHub Pages** (rama `main`, raíz) con *Enforce HTTPS*. Pages envía `Strict-Transport-Security`; la política de seguridad de contenido (CSP) va en un `<meta>` de cada página ([docs/seguridad.md](docs/seguridad.md)).
+7. En Supabase → *Authentication → Sign In / Providers → Email* pon *Minimum password length* = 8 y *Password requirements* = letras y números (no es *Database → Policies*, que son las políticas RLS).
 
 ## Documentación
 - [Visión del proyecto](docs/vision.md)
