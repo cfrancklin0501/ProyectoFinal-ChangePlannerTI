@@ -10,6 +10,6 @@
     "servir": "node tests/e2e/servidor.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0"
+    "@playwright/test": "^1.65.2"
   }
 }
