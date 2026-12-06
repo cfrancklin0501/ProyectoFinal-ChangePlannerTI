@@ -54,7 +54,7 @@ docs/                      Documentación
 2. (Solo desarrollo) Ejecuta `supabase/seed.sql` para cargar datos de ejemplo.
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).
-5. Copia la **URL del proyecto** y la **clave pública** (anon / publishable) en `js/config.js`. Nunca uses la clave `service_role` ni la contraseña de la base.
+5. Copia la **URL del proyecto** y el identificador **publishable** del panel de Supabase en `js/config.js`. Ningún dato privado del proyecto va en el repositorio ([docs/seguridad.md](docs/seguridad.md), amenaza 5).
 6. Publica en **GitHub Pages** (rama `main`, raíz) con *Enforce HTTPS*. Pages envía `Strict-Transport-Security`; la política de seguridad de contenido (CSP) va en un `<meta>` de cada página ([docs/seguridad.md](docs/seguridad.md)).
 7. En Supabase → *Authentication → Sign In / Providers → Email* pon *Minimum password length* = 8 y *Password requirements* = letras y números (no es *Database → Policies*, que son las políticas RLS).
 
