@@ -16,7 +16,8 @@
     { href: "CambiosRegistrados.html", texto: "Cambios registrados", roles: ["Aprobador", "Administrador"] },
     { href: "CambiosSemanal.html",     texto: "Resumen semanal",    roles: ["Visualizador", "Aprobador", "Administrador"] },
     { href: "Catalogos.html",          texto: "Áreas y ejecutores", roles: ["Administrador"] },
-    { href: "Usuarios.html",           texto: "Usuarios",           roles: ["Administrador"] }
+    { href: "Usuarios.html",           texto: "Usuarios",           roles: ["Administrador"] },
+    { href: "Auditoria.html",          texto: "Auditoría",          roles: ["Administrador"] }
   ];
 
   const MENSAJES_AUTH = {
@@ -274,6 +275,67 @@
     }
   }
 
+  // Pie con la política de privacidad (todas las páginas con sesión)
+  function pintarPie() {
+    if (document.querySelector("footer.pie")) return;
+    const pie = document.createElement("footer");
+    pie.className = "pie";
+    const a = document.createElement("a");
+    a.href = "privacidad.html";
+    a.textContent = "Política de privacidad";
+    pie.append("ChangePlanner TI · ", a);
+    document.body.append(pie);
+  }
+
+  // Llama a una función de la base con el token del usuario (sin depender de api.js)
+  async function rpcSesion(nombre, argumentos) {
+    const c = config();
+    const token = await obtenerToken();
+    if (!token) return null;
+    const resp = await fetch(c.SUPABASE_URL + "/rest/v1/rpc/" + nombre, {
+      method: "POST",
+      headers: { apikey: c.SUPABASE_ANON_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(argumentos || {})
+    });
+    if (!resp.ok) throw new Error("No se pudo completar la operación (" + resp.status + ").");
+    const texto = await resp.text();
+    return texto ? JSON.parse(texto) : null;
+  }
+
+  // Si el usuario no aceptó la versión vigente de la política de privacidad, se le muestra un aviso.
+  // La aceptación queda en consentimientos_privacidad y en la bitácora de auditoría (migración 11).
+  async function avisoPrivacidad() {
+    let pendiente = false;
+    try { pendiente = await rpcSesion("privacidad_pendiente"); } catch (e) { return; }
+    if (!pendiente || document.getElementById("aviso-privacidad")) return;
+    const aviso = document.createElement("section");
+    aviso.id = "aviso-privacidad";
+    aviso.className = "aviso-privacidad";
+    aviso.setAttribute("aria-label", "Política de privacidad");
+    const p = document.createElement("p");
+    const a = document.createElement("a");
+    a.href = "privacidad.html";
+    a.textContent = "política de privacidad";
+    p.append("Registramos tu nombre, correo, rol y las acciones que haces en la app para controlar los cambios de TI. Lee la ", a, ".");
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.id = "btn-aceptar-privacidad";
+    boton.textContent = "Entendido, acepto";
+    boton.addEventListener("click", async () => {
+      boton.disabled = true;
+      try {
+        await rpcSesion("aceptar_privacidad");
+        aviso.remove();
+      } catch (e) {
+        boton.disabled = false;
+        p.textContent = e.message;
+      }
+    });
+    aviso.append(p, boton);
+    const header = document.querySelector("header");
+    if (header) header.after(aviso);
+  }
+
   function mostrarSinPermiso(texto) {
     const main = document.querySelector("main");
     const seccion = document.createElement("section");
@@ -308,6 +370,8 @@
       return null;
     }
     pintarMenu(perfil);
+    pintarPie();
+    avisoPrivacidad();
     if (rolesPermitidos && !rolesPermitidos.includes(perfil.rol)) {
       mostrarSinPermiso("Tu rol (" + perfil.rol + ") no tiene acceso a esta página.");
       return null;

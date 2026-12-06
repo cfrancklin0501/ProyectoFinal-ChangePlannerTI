@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
   <title>Iniciar sesión · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
 </head>
@@ -46,6 +47,8 @@
         <span class="ayuda">Mínimo 8 caracteres, con letras y números.</span></p>
       <p><label for="registro-confirmar">Repite la contraseña</label><br>
         <input type="password" id="registro-confirmar" name="confirmar" required minlength="8" autocomplete="new-password"></p>
+      <p><label><input type="checkbox" id="registro-privacidad" name="privacidad" required>
+        Leí y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a></label></p>
       <button type="submit">Crear cuenta</button>
     </form>
 
@@ -59,6 +62,8 @@
     </form>
   </section>
 </main>
+
+<footer class="pie">ChangePlanner TI · <a href="privacidad.html">Política de privacidad</a></footer>
 
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>

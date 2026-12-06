@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
+  <title>Política de privacidad · ChangePlanner TI</title>
+  <link rel="stylesheet" href="Estilos.css">
+</head>
+<body class="pagina-acceso">
+
+<header>
+  <h1>ChangePlanner TI</h1>
+  <p>Control de cambios en la infraestructura de TI</p>
+</header>
+
+<main>
+  <article id="privacidad" class="documento">
+    <h2>Política de privacidad</h2>
+    <p class="ayuda">Versión 2026-12 · vigente desde el 5 de diciembre de 2026</p>
+
+    <h3>1. Quién es responsable</h3>
+    <p>ChangePlanner TI es una herramienta interna del área de TI para registrar los cambios en la infraestructura,
+      generar el resumen semanal y dejar constancia de su aprobación. El responsable de los datos es el área de TI
+      que administra la aplicación.</p>
+
+    <h3>2. Qué datos guardamos</h3>
+    <ul>
+      <li><strong>Tu cuenta:</strong> nombre completo, correo, rol (Visualizador, Aprobador o Administrador) y si está activa. La contraseña la guarda Supabase Auth cifrada; la aplicación nunca la ve.</li>
+      <li><strong>Datos de trabajo:</strong> los cambios registrados (código y nombre de quien los ejecuta, área, RFC, actividad, etapas, resultado), comentarios, etiquetas, aprobaciones semanales y archivos adjuntos de evidencia.</li>
+      <li><strong>Bitácora de auditoría:</strong> qué acción hiciste (alta, edición, eliminación, descarga), sobre qué registro, el valor anterior y el nuevo, la fecha y hora y la dirección IP desde la que se hizo.</li>
+      <li><strong>En tu navegador:</strong> solo la sesión (token de acceso) en <code>localStorage</code>, para no pedirte la contraseña en cada página. No usamos cookies de publicidad ni herramientas de analítica.</li>
+    </ul>
+
+    <h3>3. Para qué los usamos</h3>
+    <ul>
+      <li>Darte acceso según tu rol y comprobar ese rol en el servidor en cada operación.</li>
+      <li>Llevar el control de los cambios de TI y su aprobación por gerencia.</li>
+      <li>Investigar incidentes y responder a auditorías internas (bitácora).</li>
+    </ul>
+    <p>No vendemos ni compartimos tus datos con terceros, ni los usamos para otros fines.</p>
+
+    <h3>4. Quién los ve</h3>
+    <ul>
+      <li><strong>Visualizador:</strong> el tablero y el resumen semanal (datos agregados).</li>
+      <li><strong>Aprobador:</strong> además, el detalle de los cambios, sus archivos y comentarios.</li>
+      <li><strong>Administrador:</strong> todo lo anterior, la lista de usuarios y la bitácora de auditoría.</li>
+    </ul>
+    <p>Los datos se guardan en Supabase (PostgreSQL), con acceso cifrado (HTTPS) y reglas de seguridad por fila
+      que impiden leer o escribir sin el rol correcto.</p>
+
+    <h3>5. Cuánto tiempo</h3>
+    <p>Los cambios, aprobaciones y la bitácora se conservan mientras sean necesarios para el control de cambios y
+      las auditorías del área (como referencia, cinco años). Si se elimina tu cuenta, tu perfil se borra; la bitácora
+      conserva tu correo en los registros de lo que hiciste, porque es evidencia de auditoría.</p>
+
+    <h3>6. Tus derechos</h3>
+    <p>Puedes pedir al Administrador de la aplicación ver, corregir o eliminar tus datos de cuenta. Tu nombre lo puede
+      corregir un Administrador en <em>Usuarios</em>, y tu contraseña la cambias tú con «¿Olvidaste tu contraseña?».</p>
+
+    <h3>7. Cambios a esta política</h3>
+    <p>Si la política cambia, la aplicación te pedirá aceptarla otra vez al iniciar sesión. Guardamos qué versión
+      aceptaste y cuándo.</p>
+
+    <p><a href="index.html">Volver a la aplicación</a></p>
+  </article>
+</main>
+
+<footer class="pie">ChangePlanner TI · Token de propiedad LEARN-CAP-9CCE709E</footer>
+</body>
+</html>
