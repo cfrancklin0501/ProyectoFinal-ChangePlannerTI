@@ -432,6 +432,4 @@ playwright-report/
 supabase/.temp/
 supabase/.branches/
 
-# Carpeta generada por scripts/preparar-sitio.mjs (Netlify)
-sitio/
 .tmp/
