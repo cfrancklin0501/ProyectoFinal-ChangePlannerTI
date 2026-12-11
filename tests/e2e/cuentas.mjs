@@ -10,6 +10,6 @@ export async function iniciarSesion(page, cuenta, volver) {
   await page.goto("login.html" + (volver ? "?volver=" + encodeURIComponent(volver) : ""));
   await page.locator("#entrar-correo").fill(cuenta.correo);
   await page.locator("#entrar-contrasena").fill(cuenta.contrasena);
-  await page.locator("#form-entrar").getByRole("button").first().click();
+  await page.locator('#form-entrar button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.endsWith("/login.html"));
 }

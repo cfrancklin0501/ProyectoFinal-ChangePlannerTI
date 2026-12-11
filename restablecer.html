@@ -11,80 +11,56 @@
 </head>
 <body class="pagina-acceso">
 
-<header>
-  <h1>ChangePlanner TI</h1>
-  <p>Control de cambios en la infraestructura de TI</p>
-</header>
-
 <main>
-  <section id="acceso">
-    <h2>Crear una contraseña nueva</h2>
-    <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
+  <section id="acceso" aria-labelledby="acceso-titulo">
 
-    <form id="form-restablecer">
-      <p><label for="contrasena">Contraseña nueva</label><br>
-        <input type="password" id="contrasena" name="contrasena" required minlength="8" autocomplete="new-password"><br>
-        <span class="ayuda">Mínimo 8 caracteres, con letras y números.</span></p>
-      <p><label for="confirmar">Repite la contraseña</label><br>
-        <input type="password" id="confirmar" name="confirmar" required minlength="8" autocomplete="new-password"></p>
-      <button type="submit">Guardar contraseña</button>
-    </form>
+    <div class="acceso-cabecera">
+      <svg class="acceso-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect x="16" y="2" width="30" height="30" rx="8" fill="#FFB91D"/>
+        <rect x="2" y="16" width="30" height="30" rx="8" fill="#01C2D4"/>
+        <path d="M9 25h16M9 31h16M9 37h10" stroke="#013864" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h1 id="acceso-titulo">ChangePlanner TI</h1>
+      <p>Control de cambios en la infraestructura de TI</p>
+    </div>
 
-    <p><a href="login.html">Volver a iniciar sesión</a></p>
+    <div class="acceso-cuerpo">
+      <h2>Crear una contraseña nueva</h2>
+      <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
+
+      <form id="form-restablecer">
+        <div class="campo">
+          <label for="contrasena">Contraseña nueva</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="contrasena" name="contrasena" required minlength="8" autocomplete="new-password" aria-describedby="contrasena-ayuda">
+            <button type="button" class="ver-contrasena" aria-controls="contrasena" aria-pressed="false" aria-label="Mostrar contraseña">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="ayuda" id="contrasena-ayuda">Mínimo 8 caracteres, con letras y números.</span>
+          <p class="aviso-mayus" hidden>⚠ Las mayúsculas están activadas.</p>
+        </div>
+        <div class="campo">
+          <label for="confirmar">Repite la contraseña</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="confirmar" name="confirmar" required minlength="8" autocomplete="new-password">
+          </div>
+        </div>
+        <button type="submit" class="boton-acceso">Guardar contraseña</button>
+      </form>
+
+      <p class="acceso-alterno"><a href="login.html">← Volver a iniciar sesión</a></p>
+    </div>
   </section>
 </main>
 
+<footer class="pie">© 2026 ChangePlanner TI · <a href="privacidad.html">Política de privacidad</a></footer>
+
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
-<script>
-// restablecer.html · llega desde el enlace del correo de recuperación (la sesión temporal viene en el #hash)
-(function () {
-  "use strict";
-  const AUTH = window.AUTH;
-  const form = document.getElementById("form-restablecer");
-  const msg = document.getElementById("mensaje");
-  const boton = form.querySelector('button[type="submit"]');
-
-  function mostrar(texto, tipo) {
-    msg.textContent = texto;
-    msg.className = "mensaje " + (tipo || "info");
-    msg.hidden = false;
-  }
-
-  const r = AUTH.leerSesionDeUrl();
-  if (r && r.error) {
-    mostrar(r.error, "error");
-    boton.disabled = true;
-  } else if (!AUTH.leerSesion()) {
-    mostrar("Abre esta página desde el enlace que te enviamos por correo. Si expiró, pide uno nuevo en «¿Olvidaste tu contraseña?».", "error");
-    boton.disabled = true;
-  }
-
-  form.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const e = form.elements;
-    if (e.contrasena.value !== e.confirmar.value) { mostrar("Las contraseñas no coinciden.", "error"); return; }
-    if (!/[A-Za-z]/.test(e.contrasena.value) || !/\d/.test(e.contrasena.value)) {
-      mostrar("La contraseña debe tener letras y números.", "error");
-      return;
-    }
-    boton.disabled = true;
-    mostrar("Guardando…", "info");
-    try {
-      await AUTH.cambiarContrasena(e.contrasena.value);
-      form.reset();
-      form.hidden = true;
-      mostrar("Contraseña actualizada. Ya puedes usar la aplicación.", "ok");
-      const a = document.createElement("a");
-      a.href = "index.html";
-      a.textContent = "Ir al inicio";
-      msg.after(a);
-    } catch (err) {
-      mostrar(err.message, "error");
-      boton.disabled = false;
-    }
-  });
-})();
-</script>
+<script src="js/acceso.js"></script>
+<script src="js/restablecer.js"></script>
 </body>
 </html>
