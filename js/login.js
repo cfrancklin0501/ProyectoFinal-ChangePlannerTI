@@ -16,23 +16,47 @@
     return /^[A-Za-z0-9_-]+\.html$/.test(v) && v !== "login.html" ? v : "index.html";
   }
 
-  // ---- Pestañas ----
-  const pestanas = [
+  // ---- Pestañas (Iniciar sesión / Crear cuenta) y panel de recuperación ----
+  // "tab-recuperar" no es una pestaña visible: se abre con el enlace «¿Olvidaste tu contraseña?».
+  const paneles = [
     ["tab-entrar", "form-entrar"],
     ["tab-registro", "form-registro"],
     ["tab-recuperar", "form-recuperar"]
   ];
+  const pestanasVisibles = document.querySelector(".pestanas");
   function activar(idTab) {
-    for (const [tab, form] of pestanas) {
+    for (const [tab, form] of paneles) {
       const activa = tab === idTab;
-      document.getElementById(tab).setAttribute("aria-selected", String(activa));
+      const boton = document.getElementById(tab);
+      if (boton) boton.setAttribute("aria-selected", String(activa));
       document.getElementById(form).hidden = !activa;
     }
+    pestanasVisibles.hidden = idTab === "tab-recuperar";
     msg.hidden = true;
+    const primerCampo = document.querySelector("#" + paneles.find(([t]) => t === idTab)[1] + " input");
+    if (primerCampo) primerCampo.focus();
   }
-  for (const [tab] of pestanas) {
-    document.getElementById(tab).addEventListener("click", () => activar(tab));
+  for (const [tab] of paneles) {
+    const boton = document.getElementById(tab);
+    if (boton) boton.addEventListener("click", () => activar(tab));
   }
+  document.getElementById("ir-recuperar").addEventListener("click", () => {
+    // Si ya escribió su correo, se copia al formulario de recuperación
+    document.getElementById("recuperar-correo").value = document.getElementById("entrar-correo").value;
+    activar("tab-recuperar");
+  });
+  for (const enlace of document.querySelectorAll("[data-ir]")) {
+    enlace.addEventListener("click", () => activar(enlace.dataset.ir));
+  }
+
+  // Al fallar el inicio de sesión se marcan los campos; se limpia al volver a escribir
+  const camposEntrar = ["entrar-correo", "entrar-contrasena"].map((id) => document.getElementById(id));
+  function marcarError(activo) {
+    for (const c of camposEntrar) {
+      if (activo) c.setAttribute("aria-invalid", "true"); else c.removeAttribute("aria-invalid");
+    }
+  }
+  for (const c of camposEntrar) c.addEventListener("input", () => marcarError(false));
 
   async function conBoton(form, accion) {
     const boton = form.querySelector('button[type="submit"]');
@@ -44,9 +68,17 @@
   const fEntrar = document.getElementById("form-entrar");
   fEntrar.addEventListener("submit", (ev) => {
     ev.preventDefault();
+    const boton = fEntrar.querySelector('button[type="submit"]');
     conBoton(fEntrar, async () => {
       mostrar("Verificando…", "info");
-      await AUTH.iniciarSesion(fEntrar.elements.correo.value, fEntrar.elements.contrasena.value);
+      boton.textContent = "Ingresando…";
+      try {
+        await AUTH.iniciarSesion(fEntrar.elements.correo.value, fEntrar.elements.contrasena.value);
+      } catch (e) {
+        marcarError(true);
+        boton.textContent = "Iniciar sesión";
+        throw e;
+      }
       window.location.replace(destino());
     });
   });

@@ -11,64 +11,121 @@
 </head>
 <body class="pagina-acceso">
 
-<header>
-  <h1>ChangePlanner TI</h1>
-  <p>Control de cambios en la infraestructura de TI</p>
-</header>
-
 <main>
-  <section id="acceso">
-    <div class="pestanas" role="tablist" aria-label="Opciones de acceso">
-      <button type="button" role="tab" id="tab-entrar" aria-controls="form-entrar" aria-selected="true">Iniciar sesión</button>
-      <button type="button" role="tab" id="tab-registro" aria-controls="form-registro" aria-selected="false">Crear cuenta</button>
-      <button type="button" role="tab" id="tab-recuperar" aria-controls="form-recuperar" aria-selected="false">¿Olvidaste tu contraseña?</button>
+  <section id="acceso" aria-labelledby="acceso-titulo">
+
+    <!-- Cabecera de la tarjeta: logo y nombre del portal -->
+    <div class="acceso-cabecera">
+      <svg class="acceso-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect x="16" y="2" width="30" height="30" rx="8" fill="#FFB91D"/>
+        <rect x="2" y="16" width="30" height="30" rx="8" fill="#01C2D4"/>
+        <path d="M9 25h16M9 31h16M9 37h10" stroke="#013864" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h1 id="acceso-titulo">ChangePlanner TI</h1>
+      <p>Control de cambios en la infraestructura de TI</p>
     </div>
 
-    <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
+    <div class="acceso-cuerpo">
+      <div class="pestanas" role="tablist" aria-label="Opciones de acceso">
+        <button type="button" role="tab" id="tab-entrar" aria-controls="form-entrar" aria-selected="true">Iniciar sesión</button>
+        <button type="button" role="tab" id="tab-registro" aria-controls="form-registro" aria-selected="false">Crear cuenta</button>
+      </div>
 
-    <!-- Iniciar sesión -->
-    <form id="form-entrar" role="tabpanel" aria-labelledby="tab-entrar">
-      <h2>Iniciar sesión</h2>
-      <p><label for="entrar-correo">Correo</label><br>
-        <input type="email" id="entrar-correo" name="correo" required autocomplete="username"></p>
-      <p><label for="entrar-contrasena">Contraseña</label><br>
-        <input type="password" id="entrar-contrasena" name="contrasena" required autocomplete="current-password"></p>
-      <button type="submit">Entrar</button>
-    </form>
+      <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
-    <!-- Registro: toda cuenta nueva queda como Visualizador -->
-    <form id="form-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
-      <h2>Crear cuenta</h2>
-      <p class="ayuda">Las cuentas nuevas tienen el rol <strong>Visualizador</strong>. Un administrador puede darte otro rol.</p>
-      <p><label for="registro-nombre">Nombre completo</label><br>
-        <input type="text" id="registro-nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="name"></p>
-      <p><label for="registro-correo">Correo</label><br>
-        <input type="email" id="registro-correo" name="correo" required autocomplete="email"></p>
-      <p><label for="registro-contrasena">Contraseña</label><br>
-        <input type="password" id="registro-contrasena" name="contrasena" required minlength="8" autocomplete="new-password"><br>
-        <span class="ayuda">Mínimo 8 caracteres, con letras y números.</span></p>
-      <p><label for="registro-confirmar">Repite la contraseña</label><br>
-        <input type="password" id="registro-confirmar" name="confirmar" required minlength="8" autocomplete="new-password"></p>
-      <p><label><input type="checkbox" id="registro-privacidad" name="privacidad" required>
-        Leí y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a></label></p>
-      <button type="submit">Crear cuenta</button>
-    </form>
+      <!-- Iniciar sesión -->
+      <form id="form-entrar" role="tabpanel" aria-labelledby="tab-entrar">
+        <h2 class="solo-lectores">Iniciar sesión</h2>
+        <div class="campo">
+          <label for="entrar-correo">Correo corporativo</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <input type="email" id="entrar-correo" name="correo" required autocomplete="username" placeholder="nombre@empresa.com">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="entrar-contrasena">Contraseña</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="entrar-contrasena" name="contrasena" required autocomplete="current-password">
+            <button type="button" class="ver-contrasena" aria-controls="entrar-contrasena" aria-pressed="false" aria-label="Mostrar contraseña">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="aviso-mayus" hidden>⚠ Las mayúsculas están activadas.</p>
+        </div>
+        <p class="acceso-enlaces">
+          <button type="button" class="enlace" id="ir-recuperar">¿Olvidaste tu contraseña?</button>
+        </p>
+        <button type="submit" class="boton-acceso">Iniciar sesión</button>
+        <p class="acceso-alterno">¿No tienes cuenta? <button type="button" class="enlace" data-ir="tab-registro">Crear cuenta</button></p>
+      </form>
 
-    <!-- Recuperación de contraseña: envía un enlace a restablecer.html -->
-    <form id="form-recuperar" role="tabpanel" aria-labelledby="tab-recuperar" hidden>
-      <h2>Recuperar contraseña</h2>
-      <p class="ayuda">Te enviaremos un enlace para crear una contraseña nueva.</p>
-      <p><label for="recuperar-correo">Correo</label><br>
-        <input type="email" id="recuperar-correo" name="correo" required autocomplete="email"></p>
-      <button type="submit">Enviar enlace</button>
-    </form>
+      <!-- Registro: toda cuenta nueva queda como Visualizador -->
+      <form id="form-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
+        <h2 class="solo-lectores">Crear cuenta</h2>
+        <p class="ayuda">Las cuentas nuevas tienen el rol <strong>Visualizador</strong>. Un administrador puede darte otro rol.</p>
+        <div class="campo">
+          <label for="registro-nombre">Nombre completo</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <input type="text" id="registro-nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="name">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="registro-correo">Correo corporativo</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <input type="email" id="registro-correo" name="correo" required autocomplete="email" placeholder="nombre@empresa.com">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="registro-contrasena">Contraseña</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="registro-contrasena" name="contrasena" required minlength="8" autocomplete="new-password" aria-describedby="registro-ayuda">
+            <button type="button" class="ver-contrasena" aria-controls="registro-contrasena" aria-pressed="false" aria-label="Mostrar contraseña">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="ayuda" id="registro-ayuda">Mínimo 8 caracteres, con letras y números.</span>
+        </div>
+        <div class="campo">
+          <label for="registro-confirmar">Repite la contraseña</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="registro-confirmar" name="confirmar" required minlength="8" autocomplete="new-password">
+          </div>
+        </div>
+        <p class="casilla"><label><input type="checkbox" id="registro-privacidad" name="privacidad" required>
+          Leí y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a></label></p>
+        <button type="submit" class="boton-acceso">Crear cuenta</button>
+        <p class="acceso-alterno">¿Ya tienes cuenta? <button type="button" class="enlace" data-ir="tab-entrar">Iniciar sesión</button></p>
+      </form>
+
+      <!-- Recuperación de contraseña: envía un enlace a restablecer.html -->
+      <form id="form-recuperar" aria-labelledby="recuperar-titulo" hidden>
+        <h2 id="recuperar-titulo">Recuperar contraseña</h2>
+        <p class="ayuda">Te enviaremos un enlace para crear una contraseña nueva.</p>
+        <div class="campo">
+          <label for="recuperar-correo">Correo corporativo</label>
+          <div class="control">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <input type="email" id="recuperar-correo" name="correo" required autocomplete="email" placeholder="nombre@empresa.com">
+          </div>
+        </div>
+        <button type="submit" class="boton-acceso">Enviar enlace</button>
+        <p class="acceso-alterno"><button type="button" class="enlace" data-ir="tab-entrar">← Volver a iniciar sesión</button></p>
+      </form>
+    </div>
   </section>
 </main>
 
-<footer class="pie">ChangePlanner TI · <a href="privacidad.html">Política de privacidad</a></footer>
+<footer class="pie">© 2026 ChangePlanner TI · <a href="privacidad.html">Política de privacidad</a></footer>
 
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/acceso.js"></script>
 <script src="js/login.js"></script>
 </body>
 </html>
