@@ -86,6 +86,27 @@
     return ruta;
   }
 
+  // ---- Cierre de sesión por inactividad (semana 9) ----
+  // Tras 1 hora sin uso se cierra la sesión; 10 minutos antes se avisa y se pregunta si se quiere seguir.
+  const INACTIVIDAD = { cerrarMs: 60 * 60 * 1000, avisoMs: 50 * 60 * 1000 };
+
+  // fase: «activo», «aviso» (faltan 10 min o menos) o «cerrar». restante: ms hasta el cierre.
+  function estadoInactividad(ultima, ahora, limites) {
+    const l = limites || INACTIVIDAD;
+    const u = Number(ultima);
+    if (!u || !Number.isFinite(u)) return { fase: "activo", restante: l.cerrarMs };
+    const pasado = Math.max(0, Number(ahora) - u);
+    const restante = Math.max(0, l.cerrarMs - pasado);
+    const fase = pasado >= l.cerrarMs ? "cerrar" : pasado >= l.avisoMs ? "aviso" : "activo";
+    return { fase, restante };
+  }
+
+  // 599000 → «9:59»; redondea hacia arriba para no mostrar 0:00 antes de tiempo
+  function cuentaRegresiva(ms) {
+    const s = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
   // ---- Usuarios locales con acceso por pantallas (semana 9, migración 13) ----
   // Las cuentas locales entran con un usuario; por dentro usan el correo <usuario>@local.invalid (dominio que no existe).
   const DOMINIO_LOCAL = "local.invalid";
@@ -758,6 +779,7 @@
     fechaIso, semanaIso, valorSemana, parseSemana,
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
     LIMITE_CONSULTA, rutaConsultaRegistro, motivoNoModificable, valoresDesdeCambio,
+    INACTIVIDAD, estadoInactividad, cuentaRegresiva,
     DOMINIO_LOCAL, PANTALLAS, correoDeIngreso, esCorreoLocal, normalizarUsuarioLocal, validarUsuarioLocal,
     validarContrasenaLocal, puedeUsar, primeraPagina, resumenPantallas,
     necesitaEstatus, rutaMci, semanaDe, tituloMci, pivoteMci, escalaMci, archivoMci,

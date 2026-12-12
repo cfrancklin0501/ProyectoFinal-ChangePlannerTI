@@ -150,5 +150,8 @@
   } else if (AUTH.leerSesion()) {
     // Ya hay sesión abierta
     window.location.replace(destino());
+  } else if (new URLSearchParams(window.location.search).get("motivo") === "inactividad") {
+    // Semana 9: la sesión se cerró sola tras 1 hora sin uso
+    mostrar("Tu sesión se cerró por seguridad después de 1 hora sin actividad. Inicia sesión de nuevo para continuar donde estabas.", "info");
   }
 })();
