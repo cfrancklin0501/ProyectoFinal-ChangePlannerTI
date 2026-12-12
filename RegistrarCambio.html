@@ -37,9 +37,35 @@
       <strong>Etapa 1 de 3 · Registro.</strong> Ingresa la solicitud. La aprobación en sesión (etapa 2) y el resultado de la
       ejecución (etapa 3) se documentan después en <a href="CambiosRegistrados.html">Cambios registrados</a> → <em>Actualizar etapa</em>.
     </p>
+    <!-- Semana 9: consultar un cambio ya ingresado y cargarlo en el formulario para modificarlo -->
+    <div class="panel-consulta" id="panel-consulta">
+      <div class="panel-consulta-texto">
+        <p class="ceja">Consultar o modificar</p>
+        <p class="ayuda">Busca un cambio ya ingresado por su número (#1042), RFC, ID de solicitud, ID-RFC-BI o usuario, y ábrelo en el formulario para corregirlo.</p>
+      </div>
+      <form id="form-consulta" class="buscador" role="search">
+        <svg class="buscador-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label for="consulta-texto" class="solo-lectores">Buscar un cambio ingresado</label>
+        <input type="search" id="consulta-texto" maxlength="60" autocomplete="off" placeholder="#1042, RFC-2026-0421, SOL-…, usuario">
+        <button type="submit" id="btn-consultar" class="btn-secundario">Consultar</button>
+      </form>
+      <p id="consulta-estado" class="ayuda" aria-live="polite" hidden></p>
+      <ul id="consulta-resultados" class="consulta-resultados" hidden></ul>
+    </div>
+
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
-    <form id="form-cambio">
+    <form id="form-cambio" class="form-registro">
+      <!-- Se muestra al cargar un cambio existente para modificarlo -->
+      <div id="modo-edicion" class="modo-edicion" hidden>
+        <div>
+          <p class="ceja">Modificando</p>
+          <p id="modo-edicion-titulo" class="modo-edicion-titulo"></p>
+          <p id="modo-edicion-detalle" class="ayuda"></p>
+        </div>
+        <button type="button" id="btn-salir-edicion" class="btn-texto">Cancelar y registrar uno nuevo</button>
+      </div>
+
       <!-- Datos de quien realiza el cambio y qué área -->
       <fieldset>
         <legend>Datos del solicitante</legend>
@@ -70,19 +96,21 @@
           <select id="rfcTipo" name="rfcTipo"></select></p>
         <p><label for="idRfcBi">ID-RFC-BI</label><br>
           <input type="text" id="idRfcBi" name="idRfcBi" maxlength="40"></p>
-        <p><label for="actividad">Actividad</label><br>
-          <textarea id="actividad" name="actividad" rows="3" cols="50" required minlength="10" maxlength="1000"></textarea></p>
         <p><label for="clasificacion">Clasificación</label><br>
           <select id="clasificacion" name="clasificacion" required>
             <option value="">Cargando…</option>
           </select></p>
-        <p><label for="observaciones">Observaciones</label><br>
+        <p class="campo-ancho"><label for="actividad">Actividad</label><br>
+          <textarea id="actividad" name="actividad" rows="3" cols="50" required minlength="10" maxlength="1000"></textarea></p>
+        <p class="campo-ancho"><label for="observaciones">Observaciones</label><br>
           <textarea id="observaciones" name="observaciones" rows="3" cols="50" maxlength="1000"></textarea><br>
           <span id="ayuda-observaciones" class="ayuda" hidden>Los cambios de emergencia requieren una justificación (mínimo 10 caracteres).</span></p>
       </fieldset>
 
-      <!-- Botón que registra el cambio -->
-      <button type="submit" disabled>Registrar cambio</button>
+      <!-- Botón que registra el cambio (en modo modificación dice «Guardar cambios») -->
+      <div class="form-acciones">
+        <button type="submit" disabled>Registrar cambio</button>
+      </div>
     </form>
   </section>
 </main>

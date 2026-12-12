@@ -86,6 +86,49 @@
     return ruta;
   }
 
+  // ---- Consultar un cambio desde Registrar cambio (semana 9) ----
+  const LIMITE_CONSULTA = 10;
+
+  // Busca por número de cambio («#123» o «123») o por parte de un código o del usuario.
+  // Devuelve la ruta de la vista v_cambios_detalle o null si no hay nada que buscar.
+  function rutaConsultaRegistro(entrada) {
+    const texto = limpiarTexto(entrada).replace(/^#\s*/, "");
+    if (!texto) return null;
+    const columnas = ["rfc", "id_solicitud", "id_rfc_bi", "usuario", "codigo_empleado"];
+    const partes = columnas.map((c) => c + '.ilike."*' + texto + '*"');
+    if (/^\d{1,12}$/.test(texto)) partes.unshift("id.eq." + texto);
+    return "v_cambios_detalle?select=*&order=fecha_ingreso.desc,id.desc&limit=" + LIMITE_CONSULTA +
+      "&or=" + encodeURIComponent("(" + partes.join(",") + ")");
+  }
+
+  // Un cambio de una semana aprobada por gerencia no se modifica (la base también lo impide).
+  function motivoNoModificable(fila) {
+    if (!fila) return "No se encontró el cambio.";
+    if (fila.estado === "Aprobado") return "El cambio #" + fila.id + " está en una semana aprobada por gerencia y no se puede modificar.";
+    return "";
+  }
+
+  // Lleva una fila de v_cambios_detalle a los valores del formulario de Registrar cambio.
+  // La vista trae la nomenclatura del área y el nombre del ámbito; el formulario usa sus ids.
+  function valoresDesdeCambio(fila, areas, ambitos) {
+    const area = (areas || []).find((a) => a.codigo === fila.id_area);
+    const ambito = (ambitos || []).find((a) => a.nombre === fila.rfc_ambito);
+    return {
+      fechaIngreso: fila.fecha_ingreso || "",
+      codigoEmpleado: fila.codigo_empleado || "",
+      usuario: fila.usuario || "",
+      area: area ? String(area.id) : "",
+      idArea: fila.id_area || "",
+      idSolicitud: fila.id_solicitud || "",
+      rfc: fila.rfc || "",
+      rfcTipo: ambito ? String(ambito.id) : "",
+      idRfcBi: fila.id_rfc_bi || "",
+      actividad: fila.actividad || "",
+      clasificacion: fila.clasificacion_id ? String(fila.clasificacion_id) : "",
+      observaciones: fila.observaciones || ""
+    };
+  }
+
   function textoSinResultados(f) {
     if (!hayFiltros(f)) return "Aún no hay cambios registrados.";
     if (f.semana && (f.codigo || f.area || f.usuario || f.etapa)) {
@@ -584,6 +627,7 @@
     MENSAJES_RESTRICCION, traducirError,
     fechaIso, semanaIso, valorSemana, parseSemana,
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
+    LIMITE_CONSULTA, rutaConsultaRegistro, motivoNoModificable, valoresDesdeCambio,
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,

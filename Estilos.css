@@ -3528,3 +3528,98 @@ button.btn-editar-usuario:hover {
 /* Botones pequeños con borde (Editar en catálogos, Detalle…): legibles sobre fondo oscuro */
 [data-tema="noche"] button.btn-mini:not(.btn-peligro):not(.btn-etapa):not(.btn-editar-usuario) { color: var(--tinta); border-color: #3D5E85; background: #0E1C31; }
 [data-tema="noche"] button.btn-mini:not(.btn-peligro):not(.btn-etapa):not(.btn-editar-usuario):hover { border-color: var(--azul-innovacion); background: var(--hielo); }
+
+/* ==========================================================================
+   21. REGISTRAR CAMBIO · campos en columnas y «Consultar o modificar»
+   ========================================================================== */
+/* Los campos se reparten en columnas: sin huecos vacíos a la derecha en pantallas anchas */
+#form-cambio fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.2rem 1.25rem;
+  align-items: start;
+}
+#form-cambio fieldset > legend { grid-column: 1 / -1; }
+#form-cambio fieldset > p { margin: 0.35rem 0 0.65rem; min-width: 0; }
+#form-cambio fieldset > .campo-ancho { grid-column: 1 / -1; }
+#form-cambio fieldset input,
+#form-cambio fieldset select,
+#form-cambio fieldset textarea { max-width: none; }
+#form-cambio .form-acciones { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+
+/* Panel para buscar un cambio ya ingresado */
+.panel-consulta {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--niebla);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(1, 194, 212, 0.07), rgba(255, 185, 29, 0.05)),
+    var(--superficie);
+}
+.panel-consulta-texto .ceja { margin: 0; }
+.panel-consulta-texto .ayuda { margin: 0.2rem 0 0.75rem; max-width: 75ch; }
+.panel-consulta #consulta-estado { margin: 0.6rem 0 0; }
+
+.consulta-resultados {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.consulta-resultados[hidden] { display: none; }
+.consulta-resultado {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--niebla);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+.consulta-resultado .consulta-datos { flex: 1; min-width: 0; }
+.consulta-resultado .consulta-datos strong { color: var(--tinta); }
+.consulta-resultado .consulta-datos small {
+  display: block;
+  color: var(--pizarra);
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.consulta-resultado .consulta-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem; }
+.consulta-resultado .aviso-bloqueo { color: var(--pizarra); font-size: 0.82rem; }
+
+/* Aviso de que el formulario está modificando un cambio existente */
+.modo-edicion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--naranja);
+  border-left-width: 5px;
+  border-radius: 12px;
+  background: rgba(255, 185, 29, 0.1);
+}
+.modo-edicion[hidden] { display: none; }
+.modo-edicion .ceja { margin: 0; }
+.modo-edicion-titulo { margin: 0.1rem 0 0; font-weight: 700; color: var(--tinta); }
+.modo-edicion .ayuda { margin: 0.15rem 0 0; }
+#form-cambio.editando fieldset { border-color: rgba(255, 185, 29, 0.55); }
+
+@media (max-width: 700px) {
+  .consulta-resultado { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .consulta-resultado .consulta-datos small { white-space: normal; }
+  #form-cambio .form-acciones > button { flex: 1; }
+}
+
+[data-tema="noche"] .panel-consulta {
+  background: linear-gradient(135deg, rgba(1, 194, 212, 0.08), rgba(255, 185, 29, 0.04)), var(--superficie);
+}
+[data-tema="noche"] .modo-edicion { background: rgba(255, 185, 29, 0.08); }
