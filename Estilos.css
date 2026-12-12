@@ -3427,3 +3427,104 @@ button.btn-tema.flotante {
 @media print {
   button.btn-tema { display: none !important; }
 }
+
+
+/* ==========================================================================
+   20. USUARIOS · tabla de solo lectura y ventana «Editar usuario»
+   ========================================================================== */
+.tabla-usuarios { width: 100%; }
+.tabla-usuarios td { vertical-align: middle; }
+.tabla-usuarios .col-usuario .quien strong { display: block; }
+.tabla-usuarios .col-usuario .quien small { color: var(--pizarra); font-size: 0.8rem; }
+.tabla-usuarios .col-usuario { white-space: normal; }
+.tabla-usuarios .persona { display: flex; align-items: center; gap: 0.15rem; }
+.tabla-usuarios .persona .quien { min-width: 0; }
+.tabla-usuarios .persona .avatar { flex: none; }
+.tabla-usuarios .quien small.correo { overflow-wrap: anywhere; }
+.etiqueta-tu {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--azul-innovacion);
+  color: var(--azul-noche);
+  font-size: 0.68rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.tabla-usuarios .col-acciones { width: 1%; white-space: nowrap; }
+.tabla-usuarios .acciones { flex-wrap: nowrap; }
+.tabla-usuarios tbody tr.inactivo .avatar { filter: grayscale(1); opacity: 0.6; }
+
+/* Rol como insignia, con el color de la marca */
+.insignia.rol-administrador { background: rgba(255, 185, 29, 0.18); color: #8A5A00; }
+.insignia.rol-aprobador { background: rgba(1, 194, 212, 0.14); color: #00727F; }
+.insignia.rol-visualizador { background: var(--niebla); color: var(--pizarra); }
+
+/* Botón Editar: claro y amistoso, con ícono */
+button.btn-editar-usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1.5px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 600;
+}
+button.btn-editar-usuario svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+button.btn-editar-usuario:hover {
+  border-color: var(--azul-innovacion);
+  background: var(--hielo);
+  color: var(--tinta);
+  transform: translateY(-1px);
+}
+
+/* Bloque «Contraseña» dentro de la ventana */
+.dialogo-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0.25rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--borde);
+  border-radius: 12px;
+  background: var(--hielo);
+}
+.dialogo-seccion strong { color: var(--tinta); }
+.dialogo-seccion .ayuda { margin: 0.15rem 0 0; max-width: 34ch; }
+.dialogo-seccion button { margin: 0; }
+.campos-dialogo > .nota-dialogo { grid-column: 1 / -1; margin-top: -0.3rem; }
+.campos-dialogo select:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* Teléfonos: cada usuario como tarjeta */
+@media (max-width: 700px) {
+  .tabla-usuarios thead { display: none; }
+  .tabla-usuarios, .tabla-usuarios tbody, .tabla-usuarios tr, .tabla-usuarios td { display: block; width: auto; }
+  .tabla-usuarios tr {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--niebla);
+    border-radius: 14px;
+    background: var(--superficie);
+  }
+  .tabla-usuarios td { padding: 0.25rem 0; border: none; }
+  .tabla-usuarios td[data-etiqueta]::before {
+    content: attr(data-etiqueta) ": ";
+    color: var(--pizarra);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .tabla-usuarios .col-acciones { width: auto; padding-top: 0.5rem; }
+}
+
+/* Modo noche */
+[data-tema="noche"] .insignia.rol-administrador { color: var(--naranja); }
+[data-tema="noche"] .insignia.rol-aprobador { color: #7FE3EE; }
+[data-tema="noche"] button.btn-editar-usuario { background: #0E1C31; border-color: #3D5E85; }
+[data-tema="noche"] button.btn-editar-usuario:hover { background: var(--hielo); border-color: var(--azul-innovacion); }
+[data-tema="noche"] tbody tr.inactivo td { color: var(--pizarra); }
+/* Botones pequeños con borde (Editar en catálogos, Detalle…): legibles sobre fondo oscuro */
+[data-tema="noche"] button.btn-mini:not(.btn-peligro):not(.btn-etapa):not(.btn-editar-usuario) { color: var(--tinta); border-color: #3D5E85; background: #0E1C31; }
+[data-tema="noche"] button.btn-mini:not(.btn-peligro):not(.btn-etapa):not(.btn-editar-usuario):hover { border-color: var(--azul-innovacion); background: var(--hielo); }
