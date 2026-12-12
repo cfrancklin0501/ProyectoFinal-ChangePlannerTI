@@ -42,7 +42,7 @@ create index cambios_estatus_rfc_idx on public.cambios (estatus_rfc_id);
 -- Igual que en la migración 3, pero el Estatus RFC se puede actualizar también en un cambio ya aprobado
 -- (el seguimiento del RFC sigue después de la aprobación de gerencia).
 create or replace function public.trg_cambios_antes()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 declare
   v_sem semanas%rowtype;
 begin
@@ -66,7 +66,7 @@ begin
     new.updated_at := now();
   end if;
   return new;
-end $;
+end $$;
 
 -- Cambios que ya existían: el estatus que corresponde a su etapa y resultado
 update public.cambios c
