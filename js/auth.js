@@ -267,6 +267,7 @@
       caja.id = "sesion";
       caja.className = "sesion";
       const quien = document.createElement("span");
+      quien.className = "sesion-quien"; // se despliega al pasar el cursor sobre «Cerrar sesión»
       quien.textContent = perfil.nombre_completo + " · ";
       const rol = document.createElement("strong");
       rol.className = "rol";

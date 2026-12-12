@@ -3745,3 +3745,93 @@ button.btn-cerrar-consulta svg { width: 1rem; height: 1rem; fill: none; stroke: 
 button.btn-cerrar-consulta:not(:disabled):hover { background: var(--hielo); border-color: var(--azul-innovacion); transform: none; box-shadow: none; }
 [data-tema="noche"] .consulta-flotante { background: var(--superficie-2); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5); }
 @media (prefers-reduced-motion: reduce) { .consulta-flotante { animation: none; } .ayuda-burbuja { transition: none; } }
+
+/* ==========================================================================
+   23. AUDITORÍA (filtros parejos), SESIÓN QUE SE DESPLIEGA y CABECERA COMPACTA
+   ========================================================================== */
+/* Filtros de la bitácora: misma altura y ancho repartido */
+.filtros-auditoria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.5rem 1rem;
+  align-items: end;
+  margin: 0.5rem 0 1rem;
+}
+.filtros-auditoria p { margin: 0; min-width: 0; }
+.filtros-auditoria p > label,
+.filtros-auditoria .etiqueta-con-ayuda { display: inline-flex; align-items: center; min-height: 1.6rem; }
+.filtros-auditoria select,
+.filtros-auditoria input[type="search"],
+.filtros-auditoria input[type="date"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 2.8rem;
+  margin-top: 0.3rem;
+  padding: 0 0.85rem;
+  font-size: 1rem;
+}
+.filtros-auditoria .filtros-botones {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.filtros-auditoria .filtros-botones button { min-height: 2.8rem; padding: 0 1.4rem; }
+
+/* Ícono de información (variante del ícono de ayuda) */
+button.ayuda-icono.icono-info svg { fill: rgba(1, 194, 212, 0.14); stroke: #0093A3; }
+button.ayuda-icono.icono-info:not(:disabled):hover { background: rgba(1, 194, 212, 0.14); }
+[data-tema="noche"] button.ayuda-icono.icono-info svg { stroke: var(--azul-innovacion); }
+/* Burbuja que se abre hacia la derecha (cuando el ícono está pegado al borde izquierdo) */
+.ayuda-flotante.burbuja-derecha .ayuda-burbuja { left: -0.6rem; transform: translateY(4px); max-width: min(24rem, 80vw); }
+.ayuda-flotante.burbuja-derecha:hover .ayuda-burbuja,
+.ayuda-flotante.burbuja-derecha:focus-within .ayuda-burbuja { transform: none; }
+.ayuda-flotante.burbuja-derecha .ayuda-burbuja::after { left: 1.35rem; }
+
+/* «Cerrar sesión»: al pasar el cursor se despliega el nombre y el rol */
+@media (hover: hover) and (min-width: 701px) {
+  header.cabecera .sesion {
+    gap: 0;
+    padding: 0.35rem 0.4rem;
+    transition: top 0.3s var(--curva), padding 0.4s var(--curva), background 0.3s;
+  }
+  header.cabecera .sesion-quien {
+    display: inline-block;
+    max-width: 0;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: middle;
+    transition: max-width 0.45s var(--curva), opacity 0.3s, margin 0.4s var(--curva);
+  }
+  header.cabecera .sesion:hover,
+  header.cabecera .sesion:focus-within { padding-left: 0.9rem; background: rgba(255, 255, 255, 0.12); }
+  header.cabecera .sesion:hover .sesion-quien,
+  header.cabecera .sesion:focus-within .sesion-quien {
+    max-width: 30rem;
+    margin-right: 0.75rem;
+    opacity: 1;
+    transition: max-width 0.5s var(--curva), opacity 0.35s 0.1s, margin 0.4s var(--curva);
+  }
+}
+
+/* Al bajar: solo queda la fila del menú (más espacio para la información) */
+header.cabecera .cabecera-marca {
+  max-height: 10rem;
+  transition: max-height 0.35s var(--curva), opacity 0.25s;
+}
+header.cabecera.compacta { padding-top: 0.35rem; }
+header.cabecera.compacta .cabecera-marca { max-height: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+header.cabecera.compacta nav { margin-top: 0; padding-right: 11rem; }
+header.cabecera.compacta .sesion { top: 0.35rem; background: rgba(1, 26, 52, 0.92); }
+@media (max-width: 1240px) {
+  /* En pantallas medianas no cabe junto al menú: se oculta al bajar y vuelve al subir */
+  header.cabecera.compacta .sesion { display: none; }
+  header.cabecera.compacta nav { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  header.cabecera .cabecera-marca,
+  header.cabecera .sesion-quien { transition: none; }
+}

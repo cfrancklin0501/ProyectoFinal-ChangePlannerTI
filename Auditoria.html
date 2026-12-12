@@ -33,11 +33,14 @@
   <section id="auditoria">
     <p class="ceja">Seguridad TI · Trazabilidad</p>
     <h2>Bitácora de auditoría</h2>
-    <p class="ayuda">Quién hizo qué y cuándo: altas, ediciones, eliminaciones y descargas de archivos.
-      La bitácora solo se agrega; nadie puede editarla ni borrarla (migración 11).</p>
-
-    <form id="form-filtros" class="filtros" role="search" aria-label="Filtrar la bitácora">
-      <p><label for="f-tabla">Qué</label><br>
+    <form id="form-filtros" class="filtros filtros-auditoria" role="search" aria-label="Filtrar la bitácora">
+      <p><span class="etiqueta-con-ayuda"><label for="f-tabla">Qué</label>
+        <span class="ayuda-flotante burbuja-derecha">
+          <button type="button" class="ayuda-icono icono-info" aria-label="Qué muestra la bitácora" aria-describedby="ayuda-bitacora">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></svg>
+          </button>
+          <span id="ayuda-bitacora" class="ayuda-burbuja" role="tooltip">Aquí ves quién hizo cada acción y cuándo: altas, ediciones, eliminaciones y descargas de archivos. Los registros quedan guardados de forma permanente: nadie puede editarlos ni borrarlos.</span>
+        </span></span><br>
         <select id="f-tabla" name="tabla">
           <option value="">Todo</option>
           <option value="cambios">Cambios</option>
