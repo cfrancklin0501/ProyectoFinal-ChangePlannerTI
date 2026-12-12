@@ -43,14 +43,24 @@
         <p class="ceja">Consultar o modificar</p>
         <p class="ayuda">Busca un cambio ya ingresado por su número (#1042), RFC, ID de solicitud, ID-RFC-BI o usuario, y ábrelo en el formulario para corregirlo.</p>
       </div>
+      <div class="consulta-caja">
       <form id="form-consulta" class="buscador" role="search">
         <svg class="buscador-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <label for="consulta-texto" class="solo-lectores">Buscar un cambio ingresado</label>
         <input type="search" id="consulta-texto" maxlength="60" autocomplete="off" placeholder="#1042, RFC-2026-0421, SOL-…, usuario">
         <button type="submit" id="btn-consultar" class="btn-secundario">Consultar</button>
       </form>
-      <p id="consulta-estado" class="ayuda" aria-live="polite" hidden></p>
-      <ul id="consulta-resultados" class="consulta-resultados" hidden></ul>
+      <!-- Los resultados flotan sobre la página (no empujan el formulario); se cierran con Esc o al hacer clic fuera -->
+      <div id="consulta-flotante" class="consulta-flotante" role="region" aria-label="Resultados de la búsqueda" hidden>
+        <div class="consulta-flotante-cabecera">
+          <p id="consulta-estado" class="ayuda" aria-live="polite"></p>
+          <button type="button" id="btn-cerrar-consulta" class="btn-cerrar-consulta" aria-label="Cerrar resultados">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <ul id="consulta-resultados" class="consulta-resultados" hidden></ul>
+      </div>
+      </div>
     </div>
 
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
@@ -71,10 +81,16 @@
         <legend>Datos del solicitante</legend>
         <p><label for="fechaIngreso">Fecha de ingreso</label><br>
           <input type="date" id="fechaIngreso" name="fechaIngreso" required></p>
-        <p><label for="codigoEmpleado">Código empleado</label><br>
+        <p><span class="etiqueta-con-ayuda"><label for="codigoEmpleado">Código empleado</label>
+          <!-- La indicación se ve al pasar el cursor (o al enfocar el ícono); también muestra el resultado de la búsqueda -->
+          <span class="ayuda-flotante" id="caja-ayuda-empleado">
+            <button type="button" class="ayuda-icono" aria-label="Indicación del código de empleado" aria-describedby="ayuda-empleado">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4.2"/><path d="M12 17.1v.1"/></svg>
+            </button>
+            <span id="ayuda-empleado" class="ayuda-burbuja" role="tooltip" aria-live="polite">Escribe el código y sal del campo: si el empleado ya existe se completan su usuario y su área.</span>
+          </span></span><br>
           <input type="text" id="codigoEmpleado" name="codigoEmpleado" maxlength="30" autocomplete="off"
-                 aria-describedby="ayuda-empleado"><br>
-          <span id="ayuda-empleado" class="ayuda" aria-live="polite">Escribe el código y sal del campo: si el empleado ya existe se completan su usuario y su área.</span></p>
+                 aria-describedby="ayuda-empleado"></p>
         <p><label for="usuario">Usuario</label><br>
           <input type="text" id="usuario" name="usuario" required maxlength="60"></p>
         <p><label for="area">Área</label><br>

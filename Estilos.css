@@ -3559,7 +3559,7 @@ button.btn-editar-usuario:hover {
 }
 .panel-consulta-texto .ceja { margin: 0; }
 .panel-consulta-texto .ayuda { margin: 0.2rem 0 0.75rem; max-width: 75ch; }
-.panel-consulta #consulta-estado { margin: 0.6rem 0 0; }
+.panel-consulta #consulta-estado { margin: 0; }
 
 .consulta-resultados {
   list-style: none;
@@ -3623,3 +3623,125 @@ button.btn-editar-usuario:hover {
   background: linear-gradient(135deg, rgba(1, 194, 212, 0.08), rgba(255, 185, 29, 0.04)), var(--superficie);
 }
 [data-tema="noche"] .modo-edicion { background: rgba(255, 185, 29, 0.08); }
+
+/* ==========================================================================
+   22. AYUDA FLOTANTE (ícono de advertencia) y RESULTADOS DE BÚSQUEDA SUPERPUESTOS
+   ========================================================================== */
+.etiqueta-con-ayuda { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ayuda-flotante { position: relative; display: inline-flex; }
+button.ayuda-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: help;
+}
+button.ayuda-icono svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: rgba(255, 185, 29, 0.18);
+  stroke: #C98A00;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+button.ayuda-icono:hover,
+button.ayuda-icono:not(:disabled):hover { background: rgba(255, 185, 29, 0.14); transform: none; box-shadow: none; }
+button.ayuda-icono:hover svg { transform: scale(1.08); }
+button.ayuda-icono:focus-visible { outline: 3px solid var(--azul-innovacion); outline-offset: 2px; }
+.ayuda-flotante.ayuda-ok button.ayuda-icono svg { stroke: var(--exito); fill: var(--exito-suave); }
+.ayuda-flotante.ayuda-aviso button.ayuda-icono svg { stroke: #D9480F; fill: var(--aviso-suave); }
+
+.ayuda-burbuja {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.55rem);
+  z-index: 12;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--azul-noche);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 10px 28px rgba(15, 36, 64, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+  pointer-events: none;
+}
+.ayuda-burbuja::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--azul-noche);
+}
+.ayuda-flotante:hover .ayuda-burbuja,
+.ayuda-flotante:focus-within .ayuda-burbuja,
+.ayuda-flotante.abierta .ayuda-burbuja {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+[data-tema="noche"] .ayuda-burbuja { background: #E6F1F8; color: #0B1A2E; }
+[data-tema="noche"] .ayuda-burbuja::after { border-top-color: #E6F1F8; }
+[data-tema="noche"] button.ayuda-icono svg { stroke: var(--naranja); }
+
+/* Resultados de la búsqueda: flotan bajo el buscador sin empujar el formulario */
+.consulta-caja { position: relative; }
+.consulta-flotante {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-height: min(26rem, 60vh);
+  padding: 0.75rem;
+  border: 1px solid var(--niebla);
+  border-radius: 16px;
+  background: var(--superficie);
+  box-shadow: 0 18px 48px rgba(15, 36, 64, 0.22);
+  animation: aparecer-flotante 0.18s ease-out;
+}
+.consulta-flotante[hidden] { display: none; }
+@keyframes aparecer-flotante { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.consulta-flotante-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.25rem 0.5rem;
+}
+.consulta-flotante .consulta-resultados { margin: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 0.15rem; }
+button.btn-cerrar-consulta {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--niebla);
+  border-radius: 50%;
+  background: var(--superficie);
+  box-shadow: none;
+}
+button.btn-cerrar-consulta svg { width: 1rem; height: 1rem; fill: none; stroke: var(--pizarra); stroke-width: 2.2; stroke-linecap: round; }
+button.btn-cerrar-consulta:not(:disabled):hover { background: var(--hielo); border-color: var(--azul-innovacion); transform: none; box-shadow: none; }
+[data-tema="noche"] .consulta-flotante { background: var(--superficie-2); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5); }
+@media (prefers-reduced-motion: reduce) { .consulta-flotante { animation: none; } .ayuda-burbuja { transition: none; } }
