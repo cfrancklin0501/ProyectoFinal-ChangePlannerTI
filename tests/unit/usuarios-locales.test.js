@@ -65,11 +65,13 @@ describe("primeraPagina y resumenPantallas", () => {
   });
   test("resume las pantallas en el orden del menú", () => {
     assert.equal(L.resumenPantallas(["usuarios", "inicio"]), "2 pantallas: Inicio, Usuarios");
-    assert.equal(L.resumenPantallas(["aprobar"]), "1 pantalla: Aprobar semanas");
+    assert.equal(L.resumenPantallas(["semanal"]), "1 pantalla: MCI");
+    // «aprobar» ya no se muestra: la aprobación semanal salió de la pantalla (MCI)
+    assert.equal(L.resumenPantallas(["aprobar"]), "Sin pantallas");
     assert.equal(L.resumenPantallas([]), "Sin pantallas");
   });
-  test("las claves coinciden con las de la migración 13", () => {
+  test("las claves son de la migración 13 (sin «aprobar», que ya no tiene pantalla)", () => {
     assert.deepEqual(L.PANTALLAS.map((p) => p.clave),
-      ["inicio", "registrar", "registrados", "semanal", "aprobar", "catalogos", "usuarios", "auditoria"]);
+      ["inicio", "registrar", "registrados", "semanal", "catalogos", "usuarios", "auditoria"]);
   });
 });

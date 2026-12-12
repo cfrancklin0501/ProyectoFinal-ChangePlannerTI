@@ -49,7 +49,7 @@ Páginas que muestra el menú a cada rol (solo comodidad; la seguridad es la tab
 | Página | Visualizador | Aprobador | Administrador |
 |---|---|---|---|
 | `index.html` Inicio (tablero) | ✅ | ✅ | ✅ |
-| `CambiosSemanal.html` Resumen semanal | ✅ (solo lectura) | ✅ (aprueba) | ✅ (solo lectura + CSV) |
+| `CambiosSemanal.html` MCI | ✅ (ve y exporta imagen) | ✅ (ve y exporta imagen) | ✅ (ve y exporta imagen) |
 | `CambiosRegistrados.html` Cambios registrados | ❌ | ✅ (lectura) | ✅ (edita y elimina) |
 | `RegistrarCambio.html` Registrar cambio | ❌ | ❌ | ✅ |
 | `Catalogos.html` Áreas y ejecutores | ❌ | ❌ | ✅ |

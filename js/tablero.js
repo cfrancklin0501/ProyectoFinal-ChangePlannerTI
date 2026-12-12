@@ -474,9 +474,55 @@
     b.addEventListener("click", () => { periodo(b.dataset.periodo); cargar(); });
   }
 
+  // ---- Saludo según la hora y fecha de hoy (semana 9) ----
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  function saludar(perfil) {
+    const ahora = new Date();
+    const h = ahora.getHours();
+    const saludo = document.getElementById("saludo");
+    const nombre = document.createElement("span");
+    nombre.className = "saludo-nombre";
+    nombre.textContent = perfil.nombre_completo;
+    saludo.replaceChildren((h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", ", nombre);
+    let fecha = document.getElementById("saludo-fecha");
+    if (!fecha) {
+      fecha = document.createElement("p");
+      fecha.id = "saludo-fecha";
+      fecha.className = "saludo-fecha";
+      saludo.after(fecha);
+    }
+    const dia = DIAS[ahora.getDay()];
+    fecha.textContent = dia[0].toUpperCase() + dia.slice(1) + ", " + ahora.getDate() + " de " + MESES[ahora.getMonth()].toLowerCase() + " de " + ahora.getFullYear();
+  }
+
+  // ---- Tarjetas que se inclinan y brillan siguiendo el puntero (vidrio, semana 9) ----
+  // Solo con mouse y si el sistema no pide menos movimiento. Las variables CSS se fijan por CSSOM (la CSP lo permite).
+  function inclinarTarjetas() {
+    const puede = window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!puede) return;
+    for (const t of document.querySelectorAll("#tablero .tarjeta")) {
+      const maximo = t.closest(".kpis") ? 7 : 2.2; // las tarjetas grandes se inclinan menos
+      t.addEventListener("pointermove", (ev) => {
+        const r = t.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width;
+        const y = (ev.clientY - r.top) / r.height;
+        t.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+        t.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        t.style.setProperty("--ry", ((x - 0.5) * maximo).toFixed(2) + "deg");
+        t.style.setProperty("--rx", ((0.5 - y) * maximo).toFixed(2) + "deg");
+      });
+      t.addEventListener("pointerleave", () => {
+        t.style.setProperty("--rx", "0deg");
+        t.style.setProperty("--ry", "0deg");
+      });
+    }
+  }
+
   window.AUTH.proteger(null).then((perfil) => {
     if (!perfil) return;
-    document.getElementById("saludo").textContent = "Bienvenido, " + perfil.nombre_completo;
+    saludar(perfil);
+    inclinarTarjetas();
     pintarLeyenda();
     periodo("anio");
     cargar();

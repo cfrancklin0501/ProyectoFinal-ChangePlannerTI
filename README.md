@@ -31,7 +31,7 @@ login.html                 Iniciar sesión, crear cuenta, recuperar contraseña
 restablecer.html           Nueva contraseña (enlace del correo de recuperación)
 RegistrarCambio.html       Registrar cambio (Administrador)
 CambiosRegistrados.html    Buscar y ver cambios; detalle con evidencias, comentarios y etiquetas
-CambiosSemanal.html        Resumen semanal y aprobación de gerencia
+CambiosSemanal.html        MCI: tabla y gráfica de Estatus RFC por área (exportables como imagen)
 Catalogos.html             Áreas que ejecutan cambios y usuarios que los ejecutan (Administrador)
 Usuarios.html              Usuarios y roles (Administrador)
 Auditoria.html             Bitácora de auditoría (Administrador)
@@ -50,7 +50,7 @@ docs/                      Documentación
 ```
 
 ## Puesta en marcha
-1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 13).
+1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 14).
 2. (Solo desarrollo) Ejecuta `supabase/seed.sql` para cargar datos de ejemplo.
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).

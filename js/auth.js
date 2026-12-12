@@ -22,7 +22,7 @@
     { href: "index.html",              texto: "Inicio",              pantalla: "inicio",      roles: ["Visualizador", "Aprobador", "Administrador"] },
     { href: "RegistrarCambio.html",    texto: "Registrar cambio",    pantalla: "registrar",   roles: ["Administrador"] },
     { href: "CambiosRegistrados.html", texto: "Cambios registrados", pantalla: "registrados", roles: ["Aprobador", "Administrador"] },
-    { href: "CambiosSemanal.html",     texto: "Resumen semanal",     pantalla: "semanal",     roles: ["Visualizador", "Aprobador", "Administrador"] },
+    { href: "CambiosSemanal.html",     texto: "MCI",                 pantalla: "semanal",     roles: ["Visualizador", "Aprobador", "Administrador"] },
     { href: "Catalogos.html",          texto: "Áreas y ejecutores",  pantalla: "catalogos",   roles: ["Administrador"] },
     { href: "Usuarios.html",           texto: "Usuarios",            pantalla: "usuarios",    roles: ["Administrador"] },
     { href: "Auditoria.html",          texto: "Auditoría",           pantalla: "auditoria",   roles: ["Administrador"] }
@@ -326,36 +326,87 @@
 
   // Si el usuario no aceptó la versión vigente de la política de privacidad, se le muestra un aviso.
   // La aceptación queda en consentimientos_privacidad y en la bitácora de auditoría (migración 11).
+  // Ventana emergente con el detalle de la política (efecto hielo y fondo desenfocado). Hay que aceptarla para seguir.
   async function avisoPrivacidad() {
     let pendiente = false;
     try { pendiente = await rpcSesion("privacidad_pendiente"); } catch (e) { return; }
     if (!pendiente || document.getElementById("aviso-privacidad")) return;
-    const aviso = document.createElement("section");
-    aviso.id = "aviso-privacidad";
-    aviso.className = "aviso-privacidad";
-    aviso.setAttribute("aria-label", "Política de privacidad");
-    const p = document.createElement("p");
-    const a = document.createElement("a");
-    a.href = "privacidad.html";
-    a.textContent = "política de privacidad";
-    p.append("Registramos tu nombre, correo, rol y las acciones que haces en la app para controlar los cambios de TI. Lee la ", a, ".");
-    const boton = document.createElement("button");
+    const crear = (etiqueta, clase, texto) => {
+      const n = document.createElement(etiqueta);
+      if (clase) n.className = clase;
+      if (texto !== undefined) n.textContent = texto;
+      return n;
+    };
+    const dlg = crear("dialog", "dialogo-privacidad");
+    dlg.id = "aviso-privacidad";
+    dlg.setAttribute("aria-labelledby", "privacidad-titulo");
+    dlg.setAttribute("aria-describedby", "privacidad-intro");
+
+    const cab = crear("div", "privacidad-cabecera");
+    const icono = crear("span", "privacidad-icono");
+    icono.setAttribute("aria-hidden", "true");
+    const escudo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    escudo.setAttribute("viewBox", "0 0 24 24");
+    const trazo = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    trazo.setAttribute("d", "M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3zm-3 9 2 2 4-4");
+    escudo.append(trazo);
+    icono.append(escudo);
+    const titulos = crear("div");
+    titulos.append(crear("p", "ceja", "Antes de continuar"), crear("h2", "", "Política de privacidad"));
+    titulos.lastChild.id = "privacidad-titulo";
+    cab.append(icono, titulos);
+
+    const intro = crear("p", "privacidad-intro", "ChangePlanner TI guarda algunos datos tuyos para controlar los cambios en la infraestructura de TI. Esto es lo que debes saber:");
+    intro.id = "privacidad-intro";
+    const PUNTOS = [
+      ["Qué guardamos", "Tu nombre, correo o usuario, tu rol o pantallas, y los cambios que registras, comentas o adjuntas."],
+      ["Bitácora", "Cada acción (alta, edición, eliminación, descarga) queda registrada con fecha, hora y dirección IP."],
+      ["Para qué", "Darte acceso, llevar el control de los cambios y su reporte a gerencia, y responder auditorías internas."],
+      ["Quién lo ve", "Solo las personas con el rol o las pantallas que corresponden; el servidor lo comprueba en cada operación."],
+      ["Cuánto tiempo", "Mientras sea necesario para el control de cambios y las auditorías (como referencia, cinco años)."],
+      ["Tus derechos", "Puedes pedir al Administrador ver, corregir o eliminar tus datos de cuenta."]
+    ];
+    const lista = crear("ul", "privacidad-puntos");
+    PUNTOS.forEach(([titulo, texto], k) => {
+      const li = crear("li");
+      li.style.setProperty("--i", k);
+      li.append(crear("strong", "", titulo), crear("span", "", texto));
+      lista.append(li);
+    });
+    const enlace = crear("a", "", "Leer la política de privacidad completa");
+    enlace.href = "privacidad.html";
+    enlace.target = "_blank";
+    enlace.rel = "noopener";
+    const nota = crear("p", "privacidad-nota");
+    nota.append(enlace, ". No usamos cookies de publicidad ni analítica.");
+    const error = crear("p", "mensaje error");
+    error.hidden = true;
+    error.setAttribute("role", "alert");
+
+    const boton = crear("button", "", "Entendido, acepto");
     boton.type = "button";
     boton.id = "btn-aceptar-privacidad";
-    boton.textContent = "Entendido, acepto";
     boton.addEventListener("click", async () => {
       boton.disabled = true;
       try {
         await rpcSesion("aceptar_privacidad");
-        aviso.remove();
+        dlg.classList.add("cerrando");
+        setTimeout(() => { dlg.close(); dlg.remove(); }, 220);
       } catch (e) {
         boton.disabled = false;
-        p.textContent = e.message;
+        error.textContent = e.message;
+        error.hidden = false;
       }
     });
-    aviso.append(p, boton);
-    const header = document.querySelector("header");
-    if (header) header.after(aviso);
+    const pie = crear("div", "privacidad-pie");
+    pie.append(boton);
+
+    dlg.append(cab, intro, lista, nota, error, pie);
+    // Hay que aceptarla: Escape no la cierra
+    dlg.addEventListener("cancel", (ev) => ev.preventDefault());
+    document.body.append(dlg);
+    dlg.showModal();
+    boton.focus();
   }
 
   function mostrarSinPermiso(texto) {
