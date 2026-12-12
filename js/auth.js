@@ -15,6 +15,8 @@
   }
 
   const CLAVE_SESION = "cp_sesion";
+  // Última vez que se usó la app (ms). Compartida entre pestañas: usar una mantiene viva la sesión en todas.
+  const CLAVE_ACTIVIDAD = "cp_ultima_actividad";
 
   // Páginas del menú y roles que las ven
   // roles: cuentas con correo. pantalla: cuentas locales (migración 13), según las casillas marcadas.
@@ -63,8 +65,13 @@
   function guardarSesion(s) {
     enMemoria = s;
     try {
-      if (s) window.localStorage.setItem(CLAVE_SESION, JSON.stringify(s));
-      else window.localStorage.removeItem(CLAVE_SESION);
+      if (s) {
+        window.localStorage.setItem(CLAVE_SESION, JSON.stringify(s));
+        window.localStorage.setItem(CLAVE_ACTIVIDAD, String(Date.now())); // al entrar empieza a contar la hora
+      } else {
+        window.localStorage.removeItem(CLAVE_SESION);
+        window.localStorage.removeItem(CLAVE_ACTIVIDAD);
+      }
     } catch (e) { /* sin almacenamiento: queda en memoria */ }
   }
 
@@ -185,11 +192,17 @@
     await pedirAuth("user", { method: "PUT", body: JSON.stringify({ password: contrasena }) }, token);
   }
 
-  async function cerrarSesion() {
+  // motivo «inactividad»: el login lo explica y, al volver a entrar, regresa a la misma página
+  async function cerrarSesion(motivo) {
     const s = leerSesion();
     guardarSesion(null);
     if (s && s.access_token) {
       try { await pedirAuth("logout", { method: "POST" }, s.access_token); } catch (e) { /* ya no importa */ }
+    }
+    if (motivo === "inactividad") {
+      const pagina = window.location.pathname.split("/").pop() || "index.html";
+      window.location.replace("login.html?motivo=inactividad&volver=" + encodeURIComponent(pagina));
+      return;
     }
     window.location.replace("login.html");
   }
@@ -291,7 +304,7 @@
       salir.type = "button";
       salir.className = "btn-salir";
       salir.textContent = "Cerrar sesión";
-      salir.addEventListener("click", cerrarSesion);
+      salir.addEventListener("click", () => cerrarSesion());
       caja.append(quien, salir);
       header.prepend(caja);
     }
@@ -409,6 +422,142 @@
     boton.focus();
   }
 
+  // ---- Cierre de sesión por inactividad (semana 9) ----
+  // 1 hora sin usar la app (en ninguna pestaña) cierra la sesión. A los 50 minutos aparece una ventana de hielo
+  // con la cuenta regresiva para seguir o salir. Se revisa cada segundo y al volver a la pestaña o de la suspensión.
+  let vigilando = false;
+  let dlgInactividad = null;
+  let cerrandoPorInactividad = false;
+
+  function ultimaActividad() {
+    try { return Number(window.localStorage.getItem(CLAVE_ACTIVIDAD)) || 0; } catch (e) { return 0; }
+  }
+  function marcarActividad() {
+    try { window.localStorage.setItem(CLAVE_ACTIVIDAD, String(Date.now())); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function crearAvisoInactividad() {
+    const crear = (etiqueta, clase, texto) => {
+      const n = document.createElement(etiqueta);
+      if (clase) n.className = clase;
+      if (texto !== undefined) n.textContent = texto;
+      return n;
+    };
+    const dlg = crear("dialog", "dialogo-hielo dialogo-inactividad");
+    dlg.id = "aviso-inactividad";
+    dlg.setAttribute("aria-labelledby", "inactividad-titulo");
+    dlg.setAttribute("aria-describedby", "inactividad-texto");
+
+    const reloj = crear("div", "inactividad-reloj");
+    reloj.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 120 120");
+    const pista = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    pista.setAttribute("class", "inactividad-pista");
+    const arco = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    arco.setAttribute("class", "inactividad-arco");
+    for (const c of [pista, arco]) { c.setAttribute("cx", "60"); c.setAttribute("cy", "60"); c.setAttribute("r", "52"); }
+    svg.append(pista, arco);
+    const cuenta = crear("strong", "inactividad-cuenta", "10:00");
+    reloj.append(svg, cuenta);
+
+    const titulo = crear("h2", "", "¿Sigues ahí?");
+    titulo.id = "inactividad-titulo";
+    const texto = crear("p", "inactividad-texto");
+    texto.id = "inactividad-texto";
+    const restanteTexto = crear("strong", "", "10:00");
+    texto.append("No hemos detectado actividad. Por seguridad, tu sesión se cerrará en ", restanteTexto, " minutos.");
+    const vivo = crear("p", "solo-lectores");
+    vivo.setAttribute("aria-live", "polite");
+
+    const salir = crear("button", "btn-texto", "Cerrar sesión");
+    salir.type = "button";
+    salir.id = "btn-inactividad-salir";
+    salir.addEventListener("click", () => cerrarSesion());
+    const seguir = crear("button", "", "Seguir en la sesión");
+    seguir.type = "button";
+    seguir.id = "btn-inactividad-seguir";
+    seguir.addEventListener("click", () => { marcarActividad(); ocultarAvisoInactividad(); });
+    const pie = crear("div", "inactividad-pie");
+    pie.append(salir, seguir);
+
+    dlg.append(reloj, titulo, texto, vivo, pie);
+    // Escape también cuenta como «sigo aquí»
+    dlg.addEventListener("cancel", (ev) => { ev.preventDefault(); marcarActividad(); ocultarAvisoInactividad(); });
+    dlg.actualizar = (restante, total) => {
+      const t = window.LOGICA.cuentaRegresiva(restante);
+      cuenta.textContent = t;
+      restanteTexto.textContent = t;
+      arco.style.setProperty("--avance", String(Math.max(0, Math.min(1, restante / total))));
+      dlg.classList.toggle("urgente", restante <= 60 * 1000);
+      // Para lectores de pantalla, solo cada minuto (no cada segundo)
+      const minutos = Math.ceil(restante / 60000);
+      if (vivo.dataset.minutos !== String(minutos)) {
+        vivo.dataset.minutos = String(minutos);
+        vivo.textContent = "La sesión se cerrará en " + minutos + (minutos === 1 ? " minuto." : " minutos.");
+      }
+    };
+    document.body.append(dlg);
+    return dlg;
+  }
+
+  function mostrarAvisoInactividad(restante) {
+    if (!dlgInactividad) dlgInactividad = crearAvisoInactividad();
+    const total = window.LOGICA.INACTIVIDAD.cerrarMs - window.LOGICA.INACTIVIDAD.avisoMs;
+    dlgInactividad.actualizar(restante, total);
+    if (!dlgInactividad.open) {
+      // Si la ventana de privacidad está abierta, el aviso queda encima
+      dlgInactividad.classList.remove("cerrando");
+      dlgInactividad.showModal();
+      document.getElementById("btn-inactividad-seguir").focus();
+    }
+  }
+
+  function ocultarAvisoInactividad() {
+    if (!dlgInactividad || !dlgInactividad.open) return;
+    dlgInactividad.classList.add("cerrando");
+    setTimeout(() => { if (dlgInactividad.classList.contains("cerrando")) dlgInactividad.close(); }, 220);
+  }
+
+  function revisarInactividad() {
+    if (cerrandoPorInactividad || !window.LOGICA) return;
+    if (!leerSesion()) return; // se cerró en otra pestaña: lo maneja el evento storage
+    const e = window.LOGICA.estadoInactividad(ultimaActividad(), Date.now());
+    if (e.fase === "cerrar") {
+      cerrandoPorInactividad = true;
+      cerrarSesion("inactividad");
+    } else if (e.fase === "aviso") {
+      mostrarAvisoInactividad(e.restante);
+    } else {
+      ocultarAvisoInactividad();
+    }
+  }
+
+  function vigilarInactividad() {
+    if (vigilando || !window.LOGICA) return;
+    vigilando = true;
+    if (!ultimaActividad()) marcarActividad();
+    revisarInactividad();
+    // Cualquier uso de la página cuenta (se guarda como mucho cada 5 s). Con el aviso abierto hay que elegir un botón.
+    let guardado = 0;
+    const registrar = () => {
+      if (dlgInactividad && dlgInactividad.open) return;
+      const ahora = Date.now();
+      if (ahora - guardado < 5000) return;
+      guardado = ahora;
+      marcarActividad();
+    };
+    for (const ev of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"]) {
+      window.addEventListener(ev, registrar, { passive: true, capture: true });
+    }
+    window.setInterval(revisarInactividad, 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) revisarInactividad(); });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === CLAVE_SESION && !ev.newValue) { window.location.replace("login.html"); return; }
+      if (ev.key === CLAVE_ACTIVIDAD) revisarInactividad(); // se siguió en otra pestaña: se quita el aviso aquí
+    });
+  }
+
   function mostrarSinPermiso(texto) {
     const main = document.querySelector("main");
     const seccion = document.createElement("section");
@@ -445,6 +594,7 @@
     pintarMenu(perfil);
     pintarPie();
     avisoPrivacidad();
+    vigilarInactividad();
     if (perfil.tipo === "local") {
       // Cuenta local: entra solo a las pantallas marcadas. Si no tiene Inicio, va a la primera que sí tenga.
       const item = MENU.find((m) => m.href.toLowerCase() === paginaActual());

@@ -4274,3 +4274,92 @@ body.pagina-tablero::before {
 [data-tema="noche"] .pagina-tablero .kpis li.kpi-exito, .pagina-tablero .kpis li.kpi-exito { background: linear-gradient(135deg, rgba(1, 56, 100, 0.95) 0%, rgba(1, 92, 138, 0.92) 55%, rgba(1, 194, 212, 0.9) 100%); background-size: 180% 180%; border-color: rgba(255, 185, 29, 0.35); }
 .tablero-cabecera > div:first-child { flex: 1 1 28rem; }
 #saludo { font-size: clamp(1.45rem, 2.1vw, 1.9rem); margin-bottom: 0.3rem; }
+
+/* =====================================================================
+   30. AVISO DE INACTIVIDAD (hielo traslúcido) · semana 9
+   ===================================================================== */
+dialog.dialogo-inactividad {
+  width: min(27rem, calc(100vw - 2rem));
+  padding: 1.8rem 1.8rem 1.4rem;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  color: var(--texto);
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(1, 194, 212, 0.22), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(255, 185, 29, 0.12), transparent 65%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(232, 241, 246, 0.42));
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 30px 80px rgba(1, 56, 100, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  animation: hielo-entrada 0.5s var(--curva) both;
+}
+/* Escarcha que se mueve despacio dentro del cristal */
+dialog.dialogo-inactividad::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(62deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-48deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 36px);
+  animation: escarcha-cristales 9s linear infinite;
+}
+dialog.dialogo-inactividad > * { position: relative; }
+dialog.dialogo-inactividad::backdrop {
+  background: rgba(1, 26, 48, 0.32);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+  animation: aparecer 0.35s ease both;
+}
+dialog.dialogo-inactividad.cerrando { animation: hielo-salida 0.22s ease both; }
+.inactividad-reloj { position: relative; width: 8.5rem; height: 8.5rem; margin: 0 auto 0.9rem; }
+.inactividad-reloj svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.inactividad-pista { fill: rgba(255, 255, 255, 0.35); stroke: rgba(1, 56, 100, 0.12); stroke-width: 8; }
+.inactividad-arco {
+  fill: none;
+  stroke: var(--azul-innovacion);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 326.73;
+  stroke-dashoffset: calc(326.73 * (1 - var(--avance, 1)));
+  filter: drop-shadow(0 0 6px rgba(1, 194, 212, 0.6));
+  transition: stroke-dashoffset 1s linear, stroke 0.4s ease;
+}
+.inactividad-cuenta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--azul-oscuro);
+  letter-spacing: -0.02em;
+}
+.dialogo-inactividad h2 { margin: 0 0 0.4rem; color: var(--azul-oscuro); }
+.inactividad-texto { margin: 0 0 1.3rem; }
+.inactividad-texto strong { font-variant-numeric: tabular-nums; }
+.inactividad-pie { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.inactividad-pie button { margin: 0; }
+/* Último minuto: el anillo pasa a naranja y late */
+.dialogo-inactividad.urgente .inactividad-arco { stroke: var(--naranja); filter: drop-shadow(0 0 8px rgba(255, 185, 29, 0.7)); }
+.dialogo-inactividad.urgente .inactividad-reloj { animation: latido-suave 1.2s ease-in-out infinite; }
+[data-tema="noche"] dialog.dialogo-inactividad {
+  color: #E6EEF6;
+  border-color: rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(1, 194, 212, 0.25), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(255, 185, 29, 0.1), transparent 65%),
+    linear-gradient(160deg, rgba(22, 41, 67, 0.62), rgba(15, 36, 64, 0.45));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+[data-tema="noche"] .dialogo-inactividad h2, [data-tema="noche"] .inactividad-cuenta { color: #FFFFFF; }
+[data-tema="noche"] .inactividad-pista { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.1); }
+@media (prefers-reduced-motion: reduce) {
+  dialog.dialogo-inactividad, dialog.dialogo-inactividad::before, dialog.dialogo-inactividad::backdrop, .dialogo-inactividad.urgente .inactividad-reloj { animation: none !important; }
+  .inactividad-arco { transition: none; }
+}
+#btn-inactividad-seguir, #btn-aceptar-privacidad { background: var(--azul-oscuro); border-color: var(--azul-oscuro); color: #FFFFFF; box-shadow: 0 8px 20px rgba(1, 56, 100, 0.28); }
+#btn-inactividad-seguir:hover, #btn-aceptar-privacidad:hover { background: #015C8A; border-color: #015C8A; }
+[data-tema="noche"] #btn-inactividad-seguir, [data-tema="noche"] #btn-aceptar-privacidad { background: var(--naranja); border-color: var(--naranja); color: var(--azul-noche); }
