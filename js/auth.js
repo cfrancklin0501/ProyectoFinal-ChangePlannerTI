@@ -17,15 +17,23 @@
   const CLAVE_SESION = "cp_sesion";
 
   // Páginas del menú y roles que las ven
+  // roles: cuentas con correo. pantalla: cuentas locales (migración 13), según las casillas marcadas.
   const MENU = [
-    { href: "index.html",              texto: "Inicio",             roles: ["Visualizador", "Aprobador", "Administrador"] },
-    { href: "RegistrarCambio.html",    texto: "Registrar cambio",   roles: ["Administrador"] },
-    { href: "CambiosRegistrados.html", texto: "Cambios registrados", roles: ["Aprobador", "Administrador"] },
-    { href: "CambiosSemanal.html",     texto: "Resumen semanal",    roles: ["Visualizador", "Aprobador", "Administrador"] },
-    { href: "Catalogos.html",          texto: "Áreas y ejecutores", roles: ["Administrador"] },
-    { href: "Usuarios.html",           texto: "Usuarios",           roles: ["Administrador"] },
-    { href: "Auditoria.html",          texto: "Auditoría",          roles: ["Administrador"] }
+    { href: "index.html",              texto: "Inicio",              pantalla: "inicio",      roles: ["Visualizador", "Aprobador", "Administrador"] },
+    { href: "RegistrarCambio.html",    texto: "Registrar cambio",    pantalla: "registrar",   roles: ["Administrador"] },
+    { href: "CambiosRegistrados.html", texto: "Cambios registrados", pantalla: "registrados", roles: ["Aprobador", "Administrador"] },
+    { href: "CambiosSemanal.html",     texto: "Resumen semanal",     pantalla: "semanal",     roles: ["Visualizador", "Aprobador", "Administrador"] },
+    { href: "Catalogos.html",          texto: "Áreas y ejecutores",  pantalla: "catalogos",   roles: ["Administrador"] },
+    { href: "Usuarios.html",           texto: "Usuarios",            pantalla: "usuarios",    roles: ["Administrador"] },
+    { href: "Auditoria.html",          texto: "Auditoría",           pantalla: "auditoria",   roles: ["Administrador"] }
   ];
+
+  // ¿El perfil puede usar la pantalla? (js/logica.js, con pruebas unitarias)
+  function puede(perfil, pantalla, roles) {
+    if (window.LOGICA) return window.LOGICA.puedeUsar(perfil, pantalla, roles);
+    return perfil.tipo !== "local" && (!roles || roles.includes(perfil.rol));
+  }
+  const paginaActual = () => (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
 
   const MENSAJES_AUTH = {
     invalid_credentials: "Correo o contraseña incorrectos.",
@@ -132,10 +140,12 @@
   }
 
   // ---- Acciones de autenticación ----
+  // «correo» puede ser un correo o el usuario de una cuenta local (se convierte a su correo interno)
   async function iniciarSesion(correo, contrasena) {
+    const email = window.LOGICA ? window.LOGICA.correoDeIngreso(correo) : correo.trim();
     const d = await pedirAuth("token?grant_type=password", {
       method: "POST",
-      body: JSON.stringify({ email: correo.trim(), password: contrasena })
+      body: JSON.stringify({ email, password: contrasena })
     });
     const s = sesionDesdeRespuesta(d);
     guardarSesion(s);
@@ -159,6 +169,10 @@
   }
 
   async function recuperarContrasena(correo) {
+    const v = String(correo || "").trim();
+    if (!v.includes("@") || (window.LOGICA && window.LOGICA.esCorreoLocal(v))) {
+      throw new Error("Las cuentas locales no recuperan la contraseña por correo. Pide al administrador que te asigne una nueva.");
+    }
     await pedirAuth("recover?redirect_to=" + encodeURIComponent(urlPagina("restablecer.html")), {
       method: "POST",
       body: JSON.stringify({ email: correo.trim() })
@@ -233,7 +247,7 @@
     const token = await obtenerToken();
     if (!token) return null;
     const resp = await fetch(
-      c.SUPABASE_URL + "/rest/v1/perfiles?select=id,correo,nombre_completo,rol,activo&id=eq." + encodeURIComponent(s.user_id),
+      c.SUPABASE_URL + "/rest/v1/perfiles?select=id,correo,nombre_completo,rol,activo,tipo,usuario,pantallas&id=eq." + encodeURIComponent(s.user_id),
       { headers: { apikey: c.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } }
     );
     if (resp.status === 401) { guardarSesion(null); return null; }
@@ -249,11 +263,11 @@
 
   function pintarMenu(perfil) {
     const nav = document.querySelector("header nav");
-    const actual = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const actual = paginaActual();
     if (nav) {
       nav.replaceChildren();
       for (const item of MENU) {
-        if (!item.roles.includes(perfil.rol)) continue;
+        if (!puede(perfil, item.pantalla, item.roles)) continue;
         const a = document.createElement("a");
         a.href = item.href;
         a.textContent = item.texto;
@@ -271,7 +285,7 @@
       quien.textContent = perfil.nombre_completo + " · ";
       const rol = document.createElement("strong");
       rol.className = "rol";
-      rol.textContent = perfil.rol;
+      rol.textContent = perfil.tipo === "local" ? "Usuario local" : perfil.rol;
       quien.append(rol);
       const salir = document.createElement("button");
       salir.type = "button";
@@ -380,7 +394,16 @@
     pintarMenu(perfil);
     pintarPie();
     avisoPrivacidad();
-    if (rolesPermitidos && !rolesPermitidos.includes(perfil.rol)) {
+    if (perfil.tipo === "local") {
+      // Cuenta local: entra solo a las pantallas marcadas. Si no tiene Inicio, va a la primera que sí tenga.
+      const item = MENU.find((m) => m.href.toLowerCase() === paginaActual());
+      if (item && !puede(perfil, item.pantalla, item.roles)) {
+        const otra = window.LOGICA && window.LOGICA.primeraPagina(perfil, MENU);
+        if (item.pantalla === "inicio" && otra) { window.location.replace(otra); return null; }
+        mostrarSinPermiso("No tienes acceso a esta pantalla. Pide al administrador que la habilite.");
+        return null;
+      }
+    } else if (rolesPermitidos && !rolesPermitidos.includes(perfil.rol)) {
       mostrarSinPermiso("Tu rol (" + perfil.rol + ") no tiene acceso a esta página.");
       return null;
     }
@@ -390,7 +413,7 @@
   }
 
   window.AUTH = {
-    MENU,
+    MENU, puede,
     leerSesion, obtenerToken, contenidoJwt, leerSesionDeUrl, cargarPerfil,
     iniciarSesion, registrarse, recuperarContrasena, cambiarContrasena, cerrarSesion,
     proteger, irAlLogin

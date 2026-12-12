@@ -32,10 +32,11 @@
       <div>
         <p class="ceja">Administración · Accesos</p>
         <h2>Usuarios y roles</h2>
-        <p class="ayuda">Personas con acceso a ChangePlanner TI. Usa <strong>Editar</strong> para cambiar su nombre, rol o estado, o enviarle un enlace para cambiar la contraseña.</p>
+        <p class="ayuda">Personas con acceso a ChangePlanner TI. Las cuentas con correo tienen un rol; las <strong>cuentas locales</strong> entran con un usuario y solo ven las pantallas que marques.</p>
       </div>
       <div class="cabecera-acciones">
         <button type="button" id="btn-crear-usuario" class="btn-secundario btn-con-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Crear usuario</button>
+        <button type="button" id="btn-crear-local" class="btn-secundario btn-con-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Crear usuario local</button>
       </div>
     </div>
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
@@ -67,6 +68,44 @@
       <div class="dialogo-pie">
         <button type="button" id="btn-cancelar-nuevo" class="btn-texto">Cancelar</button>
         <button type="submit">Crear usuario</button>
+      </div>
+    </form>
+    </dialog>
+
+    <!-- Usuario local: crear y editar (semana 9, migración 13). Sin correo ni rol: casillas de pantallas. -->
+    <dialog id="dlg-local" class="dialogo-form" aria-labelledby="dlg-local-titulo">
+    <div class="dialogo-cabecera">
+      <p class="ceja">Administración · Cuenta local</p>
+      <h3 id="dlg-local-titulo">Crear usuario local</h3>
+    </div>
+    <form id="form-local">
+      <fieldset class="campos-dialogo">
+        <legend class="solo-lectores">Datos de la cuenta local</legend>
+        <p><label for="local-usuario">Usuario</label><br>
+          <input type="text" id="local-usuario" name="usuario" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="jperez"></p>
+        <p><label for="local-nombre">Nombre completo</label><br>
+          <input type="text" id="local-nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="off"></p>
+        <p><label for="local-contrasena" id="local-contrasena-etiqueta">Contraseña</label><br>
+          <input type="password" id="local-contrasena" name="contrasena" minlength="8" autocomplete="new-password"></p>
+        <p id="local-estado-campo" hidden><label for="local-estado">Estado</label><br>
+          <select id="local-estado" name="estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select></p>
+        <p class="ayuda nota-dialogo" id="local-nota">Entra en «Iniciar sesión» con este usuario (sin correo). Contraseña: mínimo 8 caracteres, con letras y números. Si la olvida, aquí le pones una nueva.</p>
+      </fieldset>
+      <fieldset class="casillas-pantallas" id="local-pantallas">
+        <legend>Pantallas a las que tendrá acceso</legend>
+        <div class="casillas-acciones">
+          <button type="button" class="btn-texto" id="btn-marcar-todas">Marcar todas</button>
+          <button type="button" class="btn-texto" id="btn-desmarcar-todas">Quitar todas</button>
+        </div>
+        <div class="casillas-lista" id="local-casillas"></div>
+      </fieldset>
+      <p id="msg-local" class="mensaje" role="status" aria-live="polite" hidden></p>
+      <div class="dialogo-pie">
+        <button type="button" id="btn-cancelar-local" class="btn-texto">Cancelar</button>
+        <button type="submit" id="btn-guardar-local">Crear usuario local</button>
       </div>
     </form>
     </dialog>
