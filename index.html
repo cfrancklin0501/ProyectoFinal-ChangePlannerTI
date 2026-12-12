@@ -11,9 +11,20 @@
 </head>
 <body class="pagina-tablero">
 
-<header>
-  <h1>ChangePlanner TI</h1>
-  <p>Control de cambios en la infraestructura de TI</p>
+<header class="cabecera">
+  <div class="cabecera-marca">
+    <svg class="marca-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="16" y="2" width="30" height="30" rx="8" fill="#FFB91D"/>
+      <rect x="2" y="16" width="30" height="30" rx="8" fill="#01C2D4"/>
+      <path d="M9 25h16M9 31h16M9 37h10" stroke="#013864" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="marca-textos">
+      <p class="cabecera-ceja">Seguridad TI</p>
+      <h1>ChangePlanner TI</h1>
+      <p class="cabecera-lema">Control de cambios en la infraestructura de TI</p>
+    </div>
+    <span class="clasificacion" title="Clasificación de la información: uso interno, no compartir fuera de la organización">DC-CONFIDENCIAL</span>
+  </div>
   <nav aria-label="Menú principal"></nav>
 </header>
 
@@ -48,7 +59,7 @@
     <ul class="kpis" aria-label="Indicadores">
       <li class="tarjeta" data-orden="0"><span>Cambios registrados</span><strong id="kpi-total">0</strong><small>En el período elegido</small></li>
       <li class="tarjeta" data-orden="1"><span>Total ejecutado</span><strong id="kpi-ejecutado">0</strong><small>Exitosos, fallidos y revertidos</small></li>
-      <li class="tarjeta kpi-exito" data-orden="2"><span>Tasa de éxito</span><strong id="kpi-exito">–</strong><small id="kpi-exito-det"></small></li>
+      <li class="tarjeta kpi-exito" data-orden="2"><span>Tasa de éxito</span><strong id="kpi-exito">–</strong><small id="kpi-exito-det"></small><em id="kpi-exito-meta" class="kpi-meta"></em></li>
       <li class="tarjeta kpi-fallo" data-orden="3"><span>% fallido</span><strong id="kpi-fallo">–</strong><small id="kpi-fallo-det"></small></li>
       <li class="tarjeta" data-orden="4"><span>Pendientes</span><strong id="kpi-pendiente">0</strong><small>Sin resultado final</small></li>
     </ul>
@@ -124,5 +135,6 @@
 <script src="js/logica.js"></script>
 <script src="js/api.js"></script>
 <script src="js/tablero.js"></script>
+<script src="js/animaciones.js"></script>
 </body>
 </html>

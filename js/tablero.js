@@ -6,6 +6,7 @@
   "use strict";
   const { listar, hoy, mostrarMensaje, ocultarMensaje } = window.CP;
   const L = window.LOGICA;
+  const META_EXITO_MCI = 97; // % de cambios exitosos sobre los ejecutados (MCI 1 propuesto para 2027)
 
   // Orden fijo y color por resultado, con la paleta de la marca (siempre con leyenda y etiqueta, nunca solos)
   const RESULTADOS = [
@@ -113,6 +114,15 @@
     const det = (n) => (r.ejecutado ? nf.format(n) + " de " + nf.format(r.ejecutado) + " ejecutados" : "Sin cambios ejecutados");
     document.getElementById("kpi-exito-det").textContent = det(r.exitos);
     document.getElementById("kpi-fallo-det").textContent = det(r.fallos);
+    // Meta MCI de Seguridad TI (presentación de estadísticas 2026, propuesta 2027): 97 % de éxito en cambios aplicados
+    const meta = document.getElementById("kpi-exito-meta");
+    meta.className = "kpi-meta";
+    meta.textContent = "";
+    if (r.tasaExito !== null) {
+      const cumple = r.tasaExito >= META_EXITO_MCI;
+      meta.classList.add(cumple ? "cumple" : "no-cumple");
+      meta.textContent = (cumple ? "Cumple" : "Bajo") + " la meta MCI de " + META_EXITO_MCI + " %";
+    }
   }
 
   // ---- Calendario del mes: intensidad según los cambios del día ----

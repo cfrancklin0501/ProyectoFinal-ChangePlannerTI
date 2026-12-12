@@ -11,14 +11,26 @@
 </head>
 <body>
 
-<header>
-  <h1>ChangePlanner TI</h1>
-  <p>Control de cambios en la infraestructura de TI</p>
+<header class="cabecera">
+  <div class="cabecera-marca">
+    <svg class="marca-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="16" y="2" width="30" height="30" rx="8" fill="#FFB91D"/>
+      <rect x="2" y="16" width="30" height="30" rx="8" fill="#01C2D4"/>
+      <path d="M9 25h16M9 31h16M9 37h10" stroke="#013864" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="marca-textos">
+      <p class="cabecera-ceja">Seguridad TI</p>
+      <h1>ChangePlanner TI</h1>
+      <p class="cabecera-lema">Control de cambios en la infraestructura de TI</p>
+    </div>
+    <span class="clasificacion" title="Clasificación de la información: uso interno, no compartir fuera de la organización">DC-CONFIDENCIAL</span>
+  </div>
   <nav aria-label="Menú principal"></nav>
 </header>
 
 <main hidden>
   <section id="registro">
+    <p class="ceja">Seguridad TI · Etapa 1 de 3</p>
     <h2>Registrar cambio</h2>
     <p class="etapas-ayuda">
       <strong>Etapa 1 de 3 · Registro.</strong> Ingresa la solicitud. La aprobación en sesión (etapa 2) y el resultado de la
@@ -79,5 +91,6 @@
 <script src="js/logica.js"></script>
 <script src="js/api.js"></script>
 <script src="js/registro.js"></script>
+<script src="js/animaciones.js"></script>
 </body>
 </html>

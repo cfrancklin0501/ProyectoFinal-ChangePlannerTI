@@ -9,26 +9,95 @@
   const { listar, rpc, semanaActual, parseSemana, mostrarMensaje, ocultarMensaje, textoCelda, COLUMNAS_CAMBIOS } = window.CP;
   const { LIMITE_CAMBIOS: LIMITE, limpiarTexto, hayFiltros, rutaConsulta, textoSinResultados, textoConteo, resultadoPideObservaciones } = window.LOGICA;
 
-  const cuerpo = document.querySelector("#cambios tbody");
+  const tabla = document.querySelector("#cambios table");
+  const cabecera = tabla.querySelector("thead");
+  const cuerpo = tabla.querySelector("tbody");
+  const marco = document.getElementById("marco-tabla");
   const msg = document.getElementById("mensaje");
   const inputSemana = document.getElementById("semana");
   const formFiltros = document.getElementById("form-filtros");
   const inputCodigo = document.getElementById("f-codigo");
   const selectArea = document.getElementById("f-area");
   const inputUsuario = document.getElementById("f-usuario");
-  const selectEtapa = document.getElementById("f-etapa");
+  const grupoEtapa = document.getElementById("f-etapa");
   const conteo = document.getElementById("conteo");
+  const chips = document.getElementById("filtros-activos");
   let esAdmin = false;
   let consultaActual = 0; // descarta respuestas viejas si el usuario escribe rápido
   let catalogos = null;
+  let ultimasFilas = [];
 
-  const totalColumnas = () => COLUMNAS_CAMBIOS.length + 1;
+  // ---- Columnas (rediseño semana 9) ----
+  // La tabla muestra lo esencial para encontrar un cambio; el resto se agrega desde «Columnas»
+  // (se recuerda en este navegador) y siempre está completo en la ficha que se abre en cada fila.
+  const titulo = (campo) => (COLUMNAS_CAMBIOS.find((c) => c.campo === campo) || { titulo: campo }).titulo;
+  const OPCIONALES = ["rfc_ambito", "fecha_sesion", "fecha_ejecucion", "confirmacion", "firmadas",
+    "aprobado_por", "fecha_aprobacion", "observaciones", "estado"];
+  const CLAVE_COLUMNAS = "cp_columnas_cambios";
+  const CLAVE_DENSIDAD = "cp_densidad_cambios";
+  const leerPreferencia = (clave, defecto) => {
+    try { const v = JSON.parse(window.localStorage.getItem(clave)); return v == null ? defecto : v; } catch (e) { return defecto; }
+  };
+  const guardarPreferencia = (clave, valor) => {
+    try { window.localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento: no se recuerda */ }
+  };
+  let extra = leerPreferencia(CLAVE_COLUMNAS, []).filter((c) => OPCIONALES.includes(c));
 
-  function filaVacia(texto) {
+  const ENCABEZADOS = () => ["", "Fecha de ingreso", "Código", "Solicitante", "Área", "Actividad", "Clasificación",
+    "Etapa", "Resultado", ...extra.map(titulo), "Acciones"];
+  const totalColumnas = () => ENCABEZADOS().length;
+
+  function pintarCabecera() {
     const tr = document.createElement("tr");
+    ENCABEZADOS().forEach((t, i) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      if (i === 0) { th.className = "col-ficha"; th.append(Object.assign(document.createElement("span"), { className: "solo-lectores", textContent: "Ficha" })); }
+      else th.textContent = t;
+      tr.append(th);
+    });
+    cabecera.replaceChildren(tr);
+  }
+
+  function pintarOpcionesColumnas() {
+    const caja = document.getElementById("opciones-columnas");
+    caja.replaceChildren(...OPCIONALES.map((campo) => {
+      const label = document.createElement("label");
+      label.className = "opcion-columna";
+      const c = document.createElement("input");
+      c.type = "checkbox";
+      c.value = campo;
+      c.checked = extra.includes(campo);
+      c.addEventListener("change", () => {
+        extra = OPCIONALES.filter((x) => x === campo ? c.checked : extra.includes(x));
+        guardarPreferencia(CLAVE_COLUMNAS, extra);
+        pintarCabecera();
+        pintarFilas(ultimasFilas);
+      });
+      label.append(c, " " + titulo(campo));
+      return label;
+    }));
+  }
+
+  function filaVacia(texto, tipo) {
+    const tr = document.createElement("tr");
+    tr.className = "fila-vacia";
     const td = document.createElement("td");
     td.colSpan = totalColumnas();
-    td.textContent = texto;
+    const caja = document.createElement("div");
+    caja.className = "estado-vacio " + (tipo || "");
+    const p = document.createElement("p");
+    p.textContent = texto;
+    caja.append(p);
+    if (tipo !== "error" && hayFiltros(leerFiltros())) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-texto";
+      b.textContent = "Quitar todos los filtros";
+      b.addEventListener("click", limpiarFiltros);
+      caja.append(b);
+    }
+    td.append(caja);
     tr.append(td);
     cuerpo.replaceChildren(tr);
   }
@@ -42,16 +111,217 @@
     return b;
   }
 
+  // Botón solo con ícono: el nombre accesible y el globo de ayuda dicen qué hace
+  const ICONOS = {
+    editar: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",
+    eliminar: "M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+  };
+  function botonIcono(nombre, clase, icono, alHacerClic) {
+    const b = botonAccion("", "btn-icono-fila " + clase, alHacerClic);
+    b.setAttribute("aria-label", nombre);
+    b.title = nombre;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ICONOS[icono]);
+    svg.append(path);
+    b.append(svg);
+    return b;
+  }
+
+  const el = (etiqueta, clase, texto) => {
+    const n = document.createElement(etiqueta);
+    if (clase) n.className = clase;
+    if (texto !== undefined && texto !== null) n.textContent = texto; // textContent: nunca HTML del usuario
+    return n;
+  };
+  const claseDe = (texto) => String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");
+  const fechaCorta = (iso) => {
+    if (!iso) return "—";
+    const [a, m, d] = String(iso).split("-").map(Number);
+    return new Date(a, m - 1, d).toLocaleDateString("es-HN", { day: "2-digit", month: "short", year: "numeric" });
+  };
+
+  // Etapa como pasos 1-2-3 (el texto de la etapa sigue visible para leerla y buscarla)
+  function celdaEtapa(etapa) {
+    const n = Math.max(0, ["Registrado", "Aprobado en sesión", "Ejecutado"].indexOf(etapa)) + 1;
+    const caja = el("div", "etapa-pasos etapa-" + n);
+    const pasos = el("span", "etapa-barras");
+    pasos.setAttribute("aria-hidden", "true");
+    for (let i = 1; i <= 3; i++) pasos.append(el("i", i <= n ? "lleno" : ""));
+    caja.append(pasos, el("span", "etapa-texto", etapa || "—"));
+    return caja;
+  }
+
+  function celdaValor(campo, valor) {
+    if (campo === "confirmacion" || campo === "firmadas") {
+      return el("span", "marca-si-no " + (valor ? "si" : "no"), textoCelda(campo, !!valor));
+    }
+    if (campo.startsWith("fecha")) return el("span", "fecha", valor ? fechaCorta(valor) : "—");
+    if (campo === "estado") return el("span", "insignia estado-" + claseDe(valor), valor || "—");
+    const t = textoCelda(campo, valor);
+    return el("span", t ? "" : "vacio", t || "—");
+  }
+
+  function filaCambio(fila, i) {
+    const tr = document.createElement("tr");
+    tr.className = "fila-cambio";
+    tr.style.setProperty("--i", String(Math.min(i, 20)));
+    tr.dataset.id = fila.id;
+
+    const tdFicha = el("td", "col-ficha");
+    const btnFicha = el("button", "btn-ficha");
+    btnFicha.type = "button";
+    btnFicha.setAttribute("aria-expanded", "false");
+    btnFicha.setAttribute("aria-label", "Ver ficha del cambio #" + fila.id);
+    btnFicha.title = "Ver ficha completa";
+    btnFicha.addEventListener("click", () => alternarFicha(tr, fila, btnFicha));
+    tdFicha.append(btnFicha);
+
+    const tdFecha = el("td", "col-fecha");
+    tdFecha.dataset.etiqueta = "Fecha de ingreso";
+    tdFecha.append(el("strong", "", fechaCorta(fila.fecha_ingreso)), el("small", "", "#" + fila.id));
+
+    const tdCodigo = el("td", "col-codigo");
+    tdCodigo.dataset.etiqueta = "Código";
+    tdCodigo.append(el("strong", "codigo", fila.rfc || fila.id_solicitud || "Sin código"));
+    const sub = [fila.rfc && fila.id_solicitud, fila.id_rfc_bi].filter(Boolean).join(" · ");
+    if (sub) tdCodigo.append(el("small", "", sub));
+
+    const tdUsuario = el("td", "col-usuario");
+    tdUsuario.dataset.etiqueta = "Solicitante";
+    const avatar = el("span", "avatar", String(fila.usuario || "?").slice(0, 2).toUpperCase());
+    avatar.setAttribute("aria-hidden", "true");
+    const quien = el("span", "quien");
+    quien.append(el("strong", "", fila.usuario || "—"), el("small", "", fila.codigo_empleado || "Sin código"));
+    tdUsuario.append(avatar, quien);
+
+    const tdArea = el("td", "col-area");
+    tdArea.dataset.etiqueta = "Área";
+    tdArea.append(el("strong", "", fila.area || "—"), el("small", "", fila.id_area || ""));
+
+    const tdActividad = el("td", "col-actividad");
+    tdActividad.dataset.etiqueta = "Actividad";
+    const act = el("p", "actividad-texto", fila.actividad || "—");
+    act.title = fila.actividad || "";
+    tdActividad.append(act);
+
+    const tdClas = el("td", "col-clasificacion");
+    tdClas.dataset.etiqueta = "Clasificación";
+    tdClas.append(el("span", "insignia clas-" + claseDe(fila.clasificacion), fila.clasificacion || "—"));
+
+    const tdEtapa = el("td", "col-etapa");
+    tdEtapa.dataset.etiqueta = "Etapa";
+    tdEtapa.append(celdaEtapa(fila.etapa));
+
+    const tdResultado = el("td", "col-resultado");
+    tdResultado.dataset.etiqueta = "Resultado";
+    tdResultado.append(el("span", "insignia res-" + claseDe(fila.resultado), fila.resultado || "Pendiente"));
+
+    tr.append(tdFicha, tdFecha, tdCodigo, tdUsuario, tdArea, tdActividad, tdClas, tdEtapa, tdResultado);
+    for (const campo of extra) {
+      const td = el("td", "col-extra");
+      td.dataset.etiqueta = titulo(campo);
+      td.append(celdaValor(campo, fila[campo]));
+      tr.append(td);
+    }
+
+    const td = el("td", "acciones");
+    td.dataset.etiqueta = "Acciones";
+    td.append(botonAccion("Detalle", "btn-detalle", () => abrirDetalle(fila)));
+    if (esAdmin) {
+      if (fila.estado === "Aprobado") {
+        const candado = el("span", "insignia bloqueado", "Aprobado: no editable");
+        candado.title = "La semana fue aprobada por gerencia";
+        td.append(candado);
+      } else {
+        if (fila.etapa !== "Ejecutado") {
+          td.append(botonAccion("Actualizar etapa", "btn-etapa", () => abrirEtapa(fila)));
+        }
+        td.append(
+          botonIcono("Editar", "", "editar", () => abrirEditar(fila)),
+          botonIcono("Eliminar", "btn-peligro", "eliminar", () => abrirEliminar(fila))
+        );
+      }
+    }
+    tr.append(td);
+    return tr;
+  }
+
+  // Ficha: todos los campos del cambio debajo de su fila
+  function alternarFicha(tr, fila, boton) {
+    const abierta = tr.nextElementSibling && tr.nextElementSibling.classList.contains("fila-ficha");
+    if (abierta) {
+      const ficha = tr.nextElementSibling;
+      ficha.classList.add("cerrando");
+      boton.setAttribute("aria-expanded", "false");
+      tr.classList.remove("con-ficha");
+      setTimeout(() => ficha.remove(), 220);
+      return;
+    }
+    const ficha = el("tr", "fila-ficha");
+    const td = el("td");
+    td.colSpan = totalColumnas();
+    const caja = el("div", "ficha");
+    const dl = el("dl", "ficha-datos");
+    for (const col of COLUMNAS_CAMBIOS) {
+      const item = el("div", "ficha-dato" + (["actividad", "observaciones"].includes(col.campo) ? " ancho" : ""));
+      item.append(el("dt", "", col.titulo));
+      const dd = el("dd");
+      dd.append(celdaValor(col.campo, fila[col.campo]));
+      item.append(dd);
+      dl.append(item);
+    }
+    caja.append(dl);
+    td.append(caja);
+    ficha.append(td);
+    tr.after(ficha);
+    tr.classList.add("con-ficha");
+    boton.setAttribute("aria-expanded", "true");
+  }
+
+  function pintarFilas(filas) {
+    if (!filas.length) return;
+    cuerpo.replaceChildren(...filas.map(filaCambio));
+    marco.classList.remove("entrando");
+    void marco.offsetWidth; // reinicia la animación de entrada de las filas
+    marco.classList.add("entrando");
+  }
+
   // ---- Búsqueda y filtros ----
   // limpiarTexto, rutaConsulta y textoSinResultados viven en js/logica.js (pruebas unitarias en tests/unit)
+  const etapaElegida = () => (grupoEtapa.querySelector("input:checked") || { value: "" }).value;
+
   function leerFiltros() {
     return {
       codigo: limpiarTexto(inputCodigo.value),
       area: selectArea.value,
       usuario: limpiarTexto(inputUsuario.value),
-      etapa: selectEtapa.value,
+      etapa: etapaElegida(),
       semana: parseSemana(inputSemana.value)
     };
+  }
+
+  // Chips con los filtros aplicados; cada uno se quita con su ×
+  function pintarChips(f) {
+    const lista = [];
+    const agregar = (texto, quitar) => {
+      const li = el("li", "chip");
+      li.append(el("span", "", texto));
+      const b = el("button", "chip-quitar", "×");
+      b.type = "button";
+      b.setAttribute("aria-label", "Quitar filtro " + texto);
+      b.addEventListener("click", () => { quitar(); cargar(); });
+      li.append(b);
+      lista.push(li);
+    };
+    if (f.codigo) agregar("Código: " + f.codigo, () => { inputCodigo.value = ""; });
+    if (f.area) agregar("Área: " + selectArea.options[selectArea.selectedIndex].text, () => { selectArea.value = ""; });
+    if (f.usuario) agregar("Usuario: " + f.usuario, () => { inputUsuario.value = ""; });
+    if (f.etapa) agregar("Etapa: " + f.etapa, () => { grupoEtapa.querySelector('input[value=""]').checked = true; });
+    if (f.semana) agregar("Semana " + f.semana.semana + " de " + f.semana.anio, () => { inputSemana.value = ""; });
+    chips.replaceChildren(...lista);
   }
 
   async function cargarAreas() {
@@ -67,43 +337,20 @@
   async function cargar() {
     const numero = ++consultaActual;
     const f = leerFiltros();
-    mostrarMensaje(msg, "Cargando cambios…", "info");
+    pintarChips(f);
+    marco.classList.add("cargando");
     try {
       const filas = await listar(rutaConsulta(f));
       if (numero !== consultaActual) return; // llegó una búsqueda más nueva
+      marco.classList.remove("cargando");
+      ultimasFilas = filas;
       conteo.textContent = textoConteo(filas.length, hayFiltros(f));
       if (!filas.length) {
         filaVacia(textoSinResultados(f));
         ocultarMensaje(msg);
         return;
       }
-      const trs = filas.map((fila) => {
-        const tr = document.createElement("tr");
-        for (const col of COLUMNAS_CAMBIOS) {
-          const td = document.createElement("td");
-          td.textContent = textoCelda(col.campo, fila[col.campo]); // textContent: evita inyección de HTML
-          tr.append(td);
-        }
-        const td = document.createElement("td");
-        td.className = "acciones";
-        td.append(botonAccion("Detalle", "btn-detalle", () => abrirDetalle(fila)));
-        if (esAdmin) {
-          if (fila.estado === "Aprobado") {
-            td.append(" Aprobado: no editable");
-          } else {
-            if (fila.etapa !== "Ejecutado") {
-              td.append(botonAccion("Actualizar etapa", "btn-etapa", () => abrirEtapa(fila)));
-            }
-            td.append(
-              botonAccion("Editar", "", () => abrirEditar(fila)),
-              botonAccion("Eliminar", "btn-peligro", () => abrirEliminar(fila))
-            );
-          }
-        }
-        tr.append(td);
-        return tr;
-      });
-      cuerpo.replaceChildren(...trs);
+      pintarFilas(filas);
       if (filas.length === LIMITE) {
         mostrarMensaje(msg, "Mostrando los " + LIMITE + " cambios más recientes.", "info");
       } else {
@@ -111,8 +358,9 @@
       }
     } catch (e) {
       if (numero !== consultaActual) return;
+      marco.classList.remove("cargando");
       conteo.textContent = "";
-      filaVacia("No se pudieron cargar los cambios.");
+      filaVacia("No se pudieron cargar los cambios.", "error");
       mostrarMensaje(msg, e.message, "error");
     }
   }
@@ -491,20 +739,56 @@
   let espera = null;
   const buscarEnUnMomento = () => { clearTimeout(espera); espera = setTimeout(cargar, 400); };
   formFiltros.addEventListener("submit", (ev) => { ev.preventDefault(); clearTimeout(espera); cargar(); });
-  for (const el of [inputSemana, selectArea, selectEtapa]) el.addEventListener("change", cargar);
-  for (const el of [inputCodigo, inputUsuario]) el.addEventListener("input", buscarEnUnMomento);
+  for (const campo of [inputSemana, selectArea, grupoEtapa]) campo.addEventListener("change", cargar);
+  for (const campo of [inputCodigo, inputUsuario]) campo.addEventListener("input", buscarEnUnMomento);
   document.getElementById("btn-todas").addEventListener("click", () => { inputSemana.value = ""; cargar(); });
-  document.getElementById("btn-limpiar").addEventListener("click", () => {
+  function limpiarFiltros() {
     formFiltros.reset(); // deja todos los filtros vacíos, también la semana: se ven todos los cambios
     clearTimeout(espera);
     cargar();
     inputCodigo.focus();
+  }
+  document.getElementById("btn-limpiar").addEventListener("click", limpiarFiltros);
+
+  // Semana anterior / siguiente sin abrir el calendario
+  function moverSemana(dias) {
+    const s = parseSemana(inputSemana.value) || parseSemana(semanaActual());
+    const lunes = new Date(s.anio, 0, 4); // el 4 de enero siempre cae en la semana 1
+    lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7) + (s.semana - 1) * 7 + dias);
+    inputSemana.value = window.CP.valorSemana(window.LOGICA.semanaIso(lunes));
+    cargar();
+  }
+  document.getElementById("semana-anterior").addEventListener("click", () => moverSemana(-7));
+  document.getElementById("semana-siguiente").addEventListener("click", () => moverSemana(7));
+
+  // Densidad de la tabla (se recuerda en este navegador)
+  const botonesDensidad = document.querySelectorAll("[data-densidad]");
+  function aplicarDensidad(valor) {
+    marco.classList.toggle("compacta", valor === "compacta");
+    for (const b of botonesDensidad) b.setAttribute("aria-pressed", String(b.dataset.densidad === valor));
+  }
+  for (const b of botonesDensidad) {
+    b.addEventListener("click", () => { aplicarDensidad(b.dataset.densidad); guardarPreferencia(CLAVE_DENSIDAD, b.dataset.densidad); });
+  }
+  aplicarDensidad(leerPreferencia(CLAVE_DENSIDAD, "comoda"));
+
+  // El menú de columnas se cierra al hacer clic fuera o con Escape
+  const menuColumnas = document.getElementById("menu-columnas");
+  document.addEventListener("click", (ev) => { if (menuColumnas.open && !menuColumnas.contains(ev.target)) menuColumnas.open = false; });
+  menuColumnas.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") { menuColumnas.open = false; menuColumnas.querySelector("summary").focus(); }
   });
+
+  pintarCabecera();
+  pintarOpcionesColumnas();
+
+  // importar.js recarga la lista al terminar una importación
+  window.REGISTRADOS = { recargar: cargar };
 
   window.AUTH.proteger(["Aprobador", "Administrador"]).then((perfil) => {
     if (!perfil) return;
     esAdmin = perfil.rol === "Administrador";
-    for (const el of document.querySelectorAll(".solo-admin")) el.hidden = !esAdmin;
+    for (const nodo of document.querySelectorAll(".solo-admin")) nodo.hidden = !esAdmin;
     inputSemana.value = semanaActual();
     cargarAreas();
     cargar();
