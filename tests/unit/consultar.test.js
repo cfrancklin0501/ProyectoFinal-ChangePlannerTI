@@ -65,7 +65,7 @@ describe("valoresDesdeCambio", () => {
     assert.deepEqual(v, {
       fechaIngreso: "2026-12-03", codigoEmpleado: "E1021", usuario: "jmartinez", area: "9", idArea: "TEL",
       idSolicitud: "SOL-1", rfc: "RFC-1", rfcTipo: "2", idRfcBi: "BI-1",
-      actividad: "Reinicio programado", clasificacion: "2", observaciones: "Nota"
+      actividad: "Reinicio programado", clasificacion: "2", estatusRfc: "", observaciones: "Nota"
     });
   });
 

@@ -39,11 +39,14 @@ test("la política de privacidad es pública y se acepta una sola vez", async ({
   await expect(page.getByRole("heading", { name: "Política de privacidad" })).toBeVisible();
 
   const consulta = page.waitForResponse((r) => r.url().includes("/rpc/privacidad_pendiente"));
-  await iniciarSesion(page, CUENTAS.visualizador);
+  await iniciarSesion(page, CUENTAS.visualizador, null, { aceptarPrivacidad: false });
   const pendiente = await (await consulta).json();
   const aviso = page.locator("#aviso-privacidad");
   if (pendiente) {                          // en un reintento ya puede estar aceptada
+    // Ventana modal con el detalle (semana 9)
+    await expect(aviso).toBeVisible();
     await expect(aviso).toContainText("política de privacidad");
+    await expect(aviso).toContainText("Bitácora");
     await page.locator("#btn-aceptar-privacidad").click();
     await expect(aviso).toHaveCount(0);
   }

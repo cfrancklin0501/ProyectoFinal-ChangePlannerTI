@@ -93,8 +93,7 @@
     { clave: "inicio",      texto: "Inicio",              href: "index.html" },
     { clave: "registrar",   texto: "Registrar cambio",    href: "RegistrarCambio.html" },
     { clave: "registrados", texto: "Cambios registrados", href: "CambiosRegistrados.html" },
-    { clave: "semanal",     texto: "Resumen semanal",     href: "CambiosSemanal.html" },
-    { clave: "aprobar",     texto: "Aprobar semanas",     href: null, ayuda: "Aprobar o rechazar la semana en Resumen semanal" },
+    { clave: "semanal",     texto: "MCI",                 href: "CambiosSemanal.html", ayuda: "Tabla y gráfica de Estatus RFC por área" },
     { clave: "catalogos",   texto: "Áreas y ejecutores",  href: "Catalogos.html" },
     { clave: "usuarios",    texto: "Usuarios",            href: "Usuarios.html" },
     { clave: "auditoria",   texto: "Auditoría",           href: "Auditoria.html" }
@@ -140,6 +139,82 @@
     return textos.length + (textos.length === 1 ? " pantalla: " : " pantallas: ") + textos.join(", ");
   }
 
+  // ---- Estatus RFC y pestaña MCI (semana 9, migración 14) ----
+  // ¿Hay que guardar el estatus elegido? Para un cambio nuevo (actual null) se compara con «En Curso», su valor inicial.
+  function necesitaEstatus(elegido, catalogo, actualId) {
+    if (!elegido) return false;
+    if (actualId !== null && actualId !== undefined) return String(elegido) !== String(actualId);
+    const inicial = (catalogo || []).find((e) => e.nombre === "En Curso");
+    return !inicial || String(inicial.id) !== String(elegido);
+  }
+
+  function rutaMci(desde, hasta) {
+    const fecha = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+    if (!fecha.test(desde || "") || !fecha.test(hasta || "")) return null;
+    return "v_mci?select=area,estatus,estatus_orden,estatus_color,cambios" +
+      "&fecha_ingreso=gte." + desde + "&fecha_ingreso=lte." + hasta;
+  }
+
+  // Lunes y domingo de la semana de una fecha (texto aaaa-mm-dd)
+  function semanaDe(iso) {
+    const d = new Date(iso + "T00:00:00");
+    const dia = (d.getDay() + 6) % 7; // lunes = 0
+    const lunes = new Date(d); lunes.setDate(d.getDate() - dia);
+    const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
+    const t = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+    return { desde: t(lunes), hasta: t(domingo) };
+  }
+
+  const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  // «Estatus RFC del 19 al 25 de noviembre» · «… del 28 de noviembre al 4 de diciembre» · con año si cambia
+  function tituloMci(desde, hasta) {
+    const [a1, m1, d1] = String(desde).split("-").map(Number);
+    const [a2, m2, d2] = String(hasta).split("-").map(Number);
+    if (!a1 || !a2) return "Estatus RFC";
+    let texto;
+    if (a1 !== a2) texto = "del " + d1 + " de " + MESES_LARGOS[m1 - 1] + " de " + a1 + " al " + d2 + " de " + MESES_LARGOS[m2 - 1] + " de " + a2;
+    else if (m1 !== m2) texto = "del " + d1 + " de " + MESES_LARGOS[m1 - 1] + " al " + d2 + " de " + MESES_LARGOS[m2 - 1];
+    else if (d1 === d2) texto = "del " + d1 + " de " + MESES_LARGOS[m1 - 1];
+    else texto = "del " + d1 + " al " + d2 + " de " + MESES_LARGOS[m1 - 1];
+    return "Estatus RFC " + texto;
+  }
+
+  // Tabla dinámica MCI: filas = áreas, columnas = estatus (solo los que tienen cambios, en el orden del catálogo).
+  function pivoteMci(filas) {
+    const estatus = new Map();
+    const areas = new Map();
+    for (const f of filas || []) {
+      const n = Number(f.cambios) || 0;
+      if (!n) continue;
+      if (!estatus.has(f.estatus)) estatus.set(f.estatus, { nombre: f.estatus, color: f.estatus_color || "#5B6B82", orden: Number(f.estatus_orden) || 99, total: 0 });
+      estatus.get(f.estatus).total += n;
+      if (!areas.has(f.area)) areas.set(f.area, { nombre: f.area, celdas: {}, total: 0 });
+      const a = areas.get(f.area);
+      a.celdas[f.estatus] = (a.celdas[f.estatus] || 0) + n;
+      a.total += n;
+    }
+    const columnas = [...estatus.values()].sort((x, y) => x.orden - y.orden || x.nombre.localeCompare(y.nombre, "es"));
+    // Áreas de menos a más cambios, como el reporte (las más activas quedan al final de la gráfica)
+    const lista = [...areas.values()].sort((x, y) => x.total - y.total || x.nombre.localeCompare(y.nombre, "es"));
+    const total = lista.reduce((s, a) => s + a.total, 0);
+    const maximo = lista.reduce((m, a) => Math.max(m, ...Object.values(a.celdas)), 0);
+    return { columnas, areas: lista, total, maximo };
+  }
+
+  // Marcas del eje Y: 0, paso, 2·paso… hasta cubrir el máximo (paso 0.5 si el máximo es chico, como el reporte)
+  function escalaMci(maximo) {
+    const m = Math.max(1, Number(maximo) || 0);
+    const pasos = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    const paso = pasos.find((p) => m / p <= 10) || Math.ceil(m / 10);
+    const tope = Math.ceil(m / paso) * paso;
+    const marcas = [];
+    for (let v = 0; v <= tope + 1e-9; v += paso) marcas.push(Math.round(v * 100) / 100);
+    return { tope, paso, marcas };
+  }
+
+  // Nombre de archivo para exportar: «MCI-grafica-2026-11-19-al-2026-11-25.png»
+  const archivoMci = (tipo, desde, hasta) => "MCI-" + tipo + "-" + desde + "-al-" + hasta + ".png";
+
   // ---- Consultar un cambio desde Registrar cambio (semana 9) ----
   const LIMITE_CONSULTA = 10;
 
@@ -179,6 +254,7 @@
       idRfcBi: fila.id_rfc_bi || "",
       actividad: fila.actividad || "",
       clasificacion: fila.clasificacion_id ? String(fila.clasificacion_id) : "",
+      estatusRfc: fila.estatus_rfc_id ? String(fila.estatus_rfc_id) : "",
       observaciones: fila.observaciones || ""
     };
   }
@@ -684,6 +760,7 @@
     LIMITE_CONSULTA, rutaConsultaRegistro, motivoNoModificable, valoresDesdeCambio,
     DOMINIO_LOCAL, PANTALLAS, correoDeIngreso, esCorreoLocal, normalizarUsuarioLocal, validarUsuarioLocal,
     validarContrasenaLocal, puedeUsar, primeraPagina, resumenPantallas,
+    necesitaEstatus, rutaMci, semanaDe, tituloMci, pivoteMci, escalaMci, archivoMci,
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,

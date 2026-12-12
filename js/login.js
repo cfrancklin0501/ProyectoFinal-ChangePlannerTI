@@ -64,6 +64,20 @@
     try { await accion(); } catch (e) { mostrar(e.message, "error"); } finally { boton.disabled = false; }
   }
 
+  // ---- Efecto hielo mientras se verifica la cuenta (semana 9) ----
+  // Una capa de cristal escarchado cubre la tarjeta con un brillo que la recorre; se quita si hay error.
+  const tarjeta = document.getElementById("acceso");
+  const hielo = document.createElement("div");
+  hielo.className = "hielo-verificando";
+  hielo.setAttribute("aria-hidden", "true");
+  const giro = document.createElement("span");
+  giro.className = "hielo-giro";
+  const textoHielo = document.createElement("strong");
+  textoHielo.textContent = "Verificando tu cuenta…";
+  hielo.append(giro, textoHielo);
+  tarjeta.append(hielo);
+  const verificando = (activo) => tarjeta.classList.toggle("verificando", activo);
+
   // ---- Iniciar sesión ----
   const fEntrar = document.getElementById("form-entrar");
   fEntrar.addEventListener("submit", (ev) => {
@@ -72,9 +86,11 @@
     conBoton(fEntrar, async () => {
       mostrar("Verificando…", "info");
       boton.textContent = "Ingresando…";
+      verificando(true);
       try {
         await AUTH.iniciarSesion(fEntrar.elements.correo.value, fEntrar.elements.contrasena.value);
       } catch (e) {
+        verificando(false);
         marcarError(true);
         boton.textContent = "Iniciar sesión";
         throw e;

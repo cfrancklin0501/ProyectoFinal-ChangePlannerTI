@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
-  <title>Resumen semanal · ChangePlanner TI</title>
+  <title>MCI · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
   <script src="js/tema.js"></script>
 </head>
@@ -27,56 +27,49 @@
 </header>
 
 <main hidden>
-  <section id="resumen">
-    <p class="ceja">Seguridad TI · Aprobación de gerencia</p>
-    <h2>Resumen semanal</h2>
-    <p>
-      <label for="semana">Semana</label>
-      <input type="week" id="semana" name="semana">
-      <button type="button" id="btn-csv" class="solo-detalle" hidden>Exportar CSV</button>
-      <button type="button" id="btn-imprimir">Imprimir o guardar PDF</button>
-    </p>
-    <p id="estado-semana"></p>
+  <section id="mci">
+    <div class="seccion-cabecera">
+      <div>
+        <p class="ceja">Seguridad TI · Reporte para gerencia</p>
+        <h2>MCI</h2>
+        <p class="ayuda">Cambios por área según su <strong>Estatus RFC</strong> en el rango de días que elijas. Exporta la tabla o la gráfica como imagen para presentarla.</p>
+      </div>
+    </div>
+
+    <form id="filtros-mci" class="filtros filtros-mci">
+      <p><label for="mci-desde">Desde</label><br><input type="date" id="mci-desde" name="desde" required></p>
+      <p><label for="mci-hasta">Hasta</label><br><input type="date" id="mci-hasta" name="hasta" required></p>
+      <p class="filtros-botones">
+        <button type="button" data-rango="semana">Esta semana</button>
+        <button type="button" data-rango="anterior">Semana anterior</button>
+        <button type="button" data-rango="mes">Este mes</button>
+      </p>
+    </form>
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
-    <h3>Totales de la semana</h3>
-    <ul>
-      <li>Cambios registrados: <strong id="total-cambios">0</strong></li>
-      <li>Por aprobar: <strong id="total-pendientes">0</strong></li>
-      <li>Aprobados: <strong id="total-aprobados">0</strong></li>
-      <li>Rechazados: <strong id="total-rechazados">0</strong></li>
-      <li>Sin firmar: <strong id="total-sin-firmar">0</strong></li>
-    </ul>
+    <article class="tarjeta-mci" aria-labelledby="t-mci-tabla">
+      <div class="mci-cabecera">
+        <div>
+          <h3 id="t-mci-tabla">Tabla dinámica · Área y Estatus RFC</h3>
+          <p id="mci-resumen" class="conteo" aria-live="polite"></p>
+        </div>
+        <button type="button" id="btn-imagen-tabla" class="btn-secundario btn-con-icono" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar imagen</button>
+      </div>
+      <div class="tabla-desplazable">
+        <table id="tabla-mci" class="tabla-mci">
+          <thead><tr><th scope="col">Área</th><th scope="col">Total general</th></tr></thead>
+          <tbody><tr><td colspan="2">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </article>
 
-    <h3>Cambios por usuario</h3>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Usuario</th>
-          <th scope="col">Área</th>
-          <th scope="col">Cambios</th>
-        </tr>
-      </thead>
-      <tbody id="cuerpo-usuarios">
-        <tr>
-          <td colspan="3">Sin datos para esta semana.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h3>Aprobación de gerencia</h3>
-    <p id="aviso-aprobacion" class="ayuda" hidden>La aprobación de la semana la registra el rol <strong>Aprobador</strong>.</p>
-    <form id="form-aprobacion" hidden>
-      <p><label for="aprobadoPor">Aprobado por</label><br>
-        <select id="aprobadoPor" name="aprobadoPor" required></select><br>
-        <span class="ayuda">Solo puedes decidir con tu propio usuario; el servidor lo verifica.</span></p>
-      <p><label for="fechaAprobacion">Fecha de aprobación</label><br>
-        <input type="date" id="fechaAprobacion" name="fechaAprobacion" required></p>
-      <p><label for="comentarios">Comentarios</label><br>
-        <textarea id="comentarios" name="comentarios" rows="3" cols="50" maxlength="1000"></textarea></p>
-      <button type="submit">Aprobar semana</button>
-      <button type="button" id="btn-rechazar">Rechazar semana</button>
-    </form>
+    <article class="tarjeta-mci" aria-labelledby="t-mci-grafica">
+      <div class="mci-cabecera">
+        <h3 id="t-mci-grafica">Gráfica · Estatus RFC por área</h3>
+        <button type="button" id="btn-imagen-grafica" class="btn-secundario btn-con-icono" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar imagen</button>
+      </div>
+      <div id="grafica-mci" class="grafica-mci" role="img" aria-label="Gráfica de barras: cambios por área según su Estatus RFC. Los mismos datos están en la tabla dinámica."></div>
+    </article>
   </section>
 </main>
 
@@ -84,7 +77,7 @@
 <script src="js/auth.js"></script>
 <script src="js/logica.js"></script>
 <script src="js/api.js"></script>
-<script src="js/semanal.js"></script>
+<script src="js/mci.js"></script>
 <script src="js/animaciones.js"></script>
 </body>
 </html>

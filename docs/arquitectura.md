@@ -130,7 +130,7 @@ ProyectoFinal-ChangePlannerTI/
 ├── restablecer.html           Nueva contraseña (enlace del correo)
 ├── RegistrarCambio.html       Registrar cambio (Administrador)
 ├── CambiosRegistrados.html    Buscar y ver cambios; actualizar etapa, editar, eliminar (Administrador)
-├── CambiosSemanal.html        Resumen semanal, aprobación, CSV e impresión
+├── CambiosSemanal.html        MCI: tabla dinámica y gráfica de Estatus RFC, exportables como imagen
 ├── Usuarios.html              Usuarios y roles (Administrador)
 ├── Catalogos.html             Áreas y ejecutores (Administrador)
 ├── Auditoria.html             Bitácora de auditoría (Administrador, semana 8)

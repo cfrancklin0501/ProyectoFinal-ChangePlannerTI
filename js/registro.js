@@ -16,6 +16,7 @@
   let areas = [];        // todas, también las inactivas (para mostrar el área de un cambio antiguo)
   let ambitos = [];
   let clasificaciones = [];
+  let estatus = [];      // catálogo Estatus RFC (migración 14), para la pestaña MCI
   let idPendiente = null;
   let cambioEnEdicion = null; // fila de v_cambios_detalle que se está modificando
 
@@ -61,11 +62,12 @@
   async function cargarCatalogos() {
     mostrarMensaje(msg, "Cargando catálogos…", "info");
     try {
-      const [a, c, r, am] = await Promise.all([
+      const [a, c, r, am, er] = await Promise.all([
         listar("areas?select=id,codigo,nombre,activa&order=nombre"),
         listar("clasificaciones?select=id,nombre,requiere_justificacion&order=id"),
         listar("resultados_cambio?select=id,nombre&order=id"),
-        listar("ambitos_rfc?select=id,nombre&order=id")
+        listar("ambitos_rfc?select=id,nombre&order=id"),
+        listar("estatus_rfc?select=id,nombre&activo=eq.true&order=orden")
       ]);
       areas = a;
       ambitos = am;
@@ -76,6 +78,8 @@
       if (!pendiente) throw new Error("Falta el resultado «Pendiente» en el catálogo de resultados.");
       idPendiente = pendiente.id;
       llenar(el.rfcTipo, am);
+      estatus = er;
+      llenar(el.estatusRfc, er, "Selecciona un estatus…", "En Curso");
       aplicarPorDefecto();
       msg.hidden = true;
       boton.disabled = false;
@@ -110,6 +114,10 @@
         p_firmadas: false,
         p_observaciones: el.observaciones.value
       });
+      // Un cambio nuevo queda «En Curso»; si se eligió otro estatus, se guarda enseguida
+      if (el.estatusRfc.value && L.necesitaEstatus(el.estatusRfc.value, estatus, null)) {
+        await rpc("cambiar_estatus_rfc", { p_id: id, p_estatus_id: Number(el.estatusRfc.value) });
+      }
       form.reset();
       aplicarPorDefecto();
       mostrarMensaje(msg, "Cambio #" + id + " registrado en la etapa 1. Cuando se apruebe en sesión, actualiza su etapa en Cambios registrados.", "ok");
@@ -331,6 +339,9 @@
         p_clasificacion_id: numeroOnulo(el.clasificacion.value),
         p_observaciones: el.observaciones.value
       });
+      if (el.estatusRfc.value && L.necesitaEstatus(el.estatusRfc.value, estatus, cambioEnEdicion.estatus_rfc_id)) {
+        await rpc("cambiar_estatus_rfc", { p_id: id, p_estatus_id: Number(el.estatusRfc.value) });
+      }
       salirDeEdicion();
       listaConsulta.replaceChildren();
       listaConsulta.hidden = true;

@@ -20,7 +20,7 @@ test("crear un usuario local con pantallas y entrar con su usuario", async ({ pa
   await expect(page.locator("#mensaje")).toContainText("Usuario local " + usuario + " creado");
   const fila = page.locator("#tabla-usuarios tbody tr").filter({ hasText: "Usuario: " + usuario });
   await expect(fila).toContainText("Local");
-  await expect(fila).toContainText("2 pantallas: Registrar cambio, Resumen semanal");
+  await expect(fila).toContainText("2 pantallas: Registrar cambio, MCI");
 
   // La cuenta local entra con su usuario, en otra sesión del navegador
   const contexto = await browser.newContext();
@@ -30,7 +30,7 @@ test("crear un usuario local con pantallas y entrar con su usuario", async ({ pa
   await expect(otra).toHaveURL(/RegistrarCambio\.html/);
   const menu = otra.locator("header nav");
   await expect(menu).toContainText("Registrar cambio");
-  await expect(menu).toContainText("Resumen semanal");
+  await expect(menu).toContainText("MCI");
   await expect(menu).not.toContainText("Usuarios");
   await expect(menu).not.toContainText("Cambios registrados");
 
