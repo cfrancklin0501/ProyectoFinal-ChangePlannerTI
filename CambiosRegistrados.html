@@ -11,80 +11,184 @@
 </head>
 <body>
 
-<header>
-  <h1>ChangePlanner TI</h1>
-  <p>Control de cambios en la infraestructura de TI</p>
+<header class="cabecera">
+  <div class="cabecera-marca">
+    <svg class="marca-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="16" y="2" width="30" height="30" rx="8" fill="#FFB91D"/>
+      <rect x="2" y="16" width="30" height="30" rx="8" fill="#01C2D4"/>
+      <path d="M9 25h16M9 31h16M9 37h10" stroke="#013864" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="marca-textos">
+      <p class="cabecera-ceja">Seguridad TI</p>
+      <h1>ChangePlanner TI</h1>
+      <p class="cabecera-lema">Control de cambios en la infraestructura de TI</p>
+    </div>
+    <span class="clasificacion" title="Clasificación de la información: uso interno, no compartir fuera de la organización">DC-CONFIDENCIAL</span>
+  </div>
   <nav aria-label="Menú principal"></nav>
 </header>
 
 <main hidden>
   <section id="cambios">
-    <h2>Cambios registrados</h2>
-    <!-- Búsqueda y filtros (semana 6, hallazgo H2 de la prueba con usuarios).
+    <div class="seccion-cabecera">
+      <div>
+        <p class="ceja">Seguridad TI · Control de cambios</p>
+        <h2>Cambios registrados</h2>
+        <p class="ayuda">Busca por código, filtra por área, etapa o semana y abre cualquier fila para ver su ficha completa.</p>
+      </div>
+      <div class="cabecera-acciones">
+        <button type="button" id="btn-importar" class="solo-admin btn-secundario btn-con-icono" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12 4.5 4.5M12 3 7.5 7.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          Importar desde Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- Búsqueda y filtros (semana 6, hallazgo H2; rediseño semana 9).
          Los filtros se aplican en el servidor (PostgREST) y se combinan entre sí. -->
-    <form id="form-filtros" class="filtros" role="search" aria-label="Buscar cambios">
-      <p><label for="f-codigo">Código del cambio</label><br>
+    <form id="form-filtros" class="panel-filtros" role="search" aria-label="Buscar cambios">
+      <div class="buscador">
+        <label for="f-codigo" class="solo-lectores">Código del cambio</label>
+        <svg class="buscador-icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="f-codigo" name="codigo" maxlength="60" autocomplete="off"
-               placeholder="RFC, ID solicitud o ID-RFC-BI" aria-describedby="ayuda-codigo"></p>
-      <p><label for="f-area">Área</label><br>
-        <select id="f-area" name="area">
-          <option value="">Todas las áreas</option>
-        </select></p>
-      <p><label for="f-usuario">Usuario</label><br>
-        <input type="search" id="f-usuario" name="usuario" maxlength="60" autocomplete="off"
-               placeholder="Usuario o código de empleado"></p>
-      <p><label for="f-etapa">Etapa</label><br>
-        <select id="f-etapa" name="etapa">
-          <option value="">Todas las etapas</option>
-          <option>Registrado</option>
-          <option>Aprobado en sesión</option>
-          <option>Ejecutado</option>
-        </select></p>
-      <p><label for="semana">Semana</label><br>
-        <input type="week" id="semana" name="semana"></p>
-      <p class="filtros-botones">
+               placeholder="Buscar por RFC, ID de solicitud o ID-RFC-BI…" aria-describedby="ayuda-codigo">
         <button type="submit" id="btn-buscar">Buscar</button>
-        <button type="button" id="btn-todas">Ver todas las semanas</button>
-        <button type="button" id="btn-limpiar">Limpiar filtros</button>
-      </p>
+      </div>
+
+      <fieldset class="segmentos" id="f-etapa">
+        <legend>Etapa</legend>
+        <label><input type="radio" name="etapa" value="" checked><span>Todas</span></label>
+        <label><input type="radio" name="etapa" value="Registrado"><span><i class="punto-etapa e1"></i>Registrado</span></label>
+        <label><input type="radio" name="etapa" value="Aprobado en sesión"><span><i class="punto-etapa e2"></i>Aprobado en sesión</span></label>
+        <label><input type="radio" name="etapa" value="Ejecutado"><span><i class="punto-etapa e3"></i>Ejecutado</span></label>
+      </fieldset>
+
+      <div class="filtros-grid">
+        <p class="campo-filtro"><label for="f-area">Área</label>
+          <select id="f-area" name="area">
+            <option value="">Todas las áreas</option>
+          </select></p>
+        <p class="campo-filtro"><label for="f-usuario">Usuario</label>
+          <input type="search" id="f-usuario" name="usuario" maxlength="60" autocomplete="off"
+                 placeholder="Usuario o código de empleado"></p>
+        <div class="campo-filtro campo-semana">
+          <label for="semana">Semana</label>
+          <div class="semana-control">
+            <button type="button" id="semana-anterior" class="btn-icono" aria-label="Semana anterior">‹</button>
+            <input type="week" id="semana" name="semana">
+            <button type="button" id="semana-siguiente" class="btn-icono" aria-label="Semana siguiente">›</button>
+          </div>
+        </div>
+        <p class="filtros-botones">
+          <button type="button" id="btn-todas" class="btn-texto">Todas las semanas</button>
+          <button type="button" id="btn-limpiar" class="btn-texto">Limpiar filtros</button>
+        </p>
+      </div>
     </form>
     <p id="ayuda-codigo" class="ayuda">Puedes escribir solo una parte del código. Los filtros se combinan entre sí.</p>
-    <p id="conteo" class="conteo" aria-live="polite"></p>
+
+    <div class="barra-resultados">
+      <div class="barra-resultados-izq">
+        <p id="conteo" class="conteo" aria-live="polite"></p>
+        <ul id="filtros-activos" class="chips-filtro" aria-label="Filtros aplicados"></ul>
+      </div>
+      <div class="barra-resultados-der">
+        <div class="interruptor" role="group" aria-label="Densidad de la tabla">
+          <button type="button" data-densidad="comoda" aria-pressed="true">Cómoda</button>
+          <button type="button" data-densidad="compacta" aria-pressed="false">Compacta</button>
+        </div>
+        <details class="menu-columnas" id="menu-columnas">
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M9 3v18M15 3v18"/></svg>
+            Columnas
+          </summary>
+          <div class="menu-columnas-panel">
+            <p class="ayuda">Agrega columnas a la tabla. La ficha de cada cambio siempre muestra todo.</p>
+            <div id="opciones-columnas"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Fecha de ingreso</th>
-          <th scope="col">Código Empleado</th>
-          <th scope="col">Usuario</th>
-          <th scope="col">Área</th>
-          <th scope="col">ID Área</th>
-          <th scope="col">ID Solicitud</th>
-          <th scope="col">RFC</th>
-          <th scope="col">RFC Local / Regional</th>
-          <th scope="col">ID-RFC-BI</th>
-          <th scope="col">Actividad</th>
-          <th scope="col">Clasificación</th>
-          <th scope="col">Etapa</th>
-          <th scope="col">Fecha de sesión</th>
-          <th scope="col">Fecha de ejecución</th>
-          <th scope="col">Resultado</th>
-          <th scope="col">Confirmación</th>
-          <th scope="col">Aprobado por</th>
-          <th scope="col">Fecha de Aprobación</th>
-          <th scope="col">Firmadas</th>
-          <th scope="col">Observaciones</th>
-          <th scope="col">Aprobación semanal</th>
-          <th scope="col">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td colspan="21">Cargando…</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="tabla-cambios-marco" id="marco-tabla">
+      <table class="tabla-cambios">
+        <caption class="solo-lectores">Cambios registrados. Usa el botón de cada fila para ver la ficha completa.</caption>
+        <thead><tr><th scope="col">Cargando…</th></tr></thead>
+        <tbody>
+          <tr class="fila-esqueleto"><td><span></span></td></tr>
+          <tr class="fila-esqueleto"><td><span></span></td></tr>
+          <tr class="fila-esqueleto"><td><span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
+
+  <!-- Importar cambios desde Excel (solo Administrador · semana 9).
+       Cada fila pasa por registrar_cambio y, si trae fechas, por avanzar_etapa: la base valida igual que en el formulario. -->
+  <dialog id="dlg-importar" class="dialogo-ancho dialogo-importar" aria-labelledby="dlg-importar-titulo">
+    <div class="importar-cabecera">
+      <p class="ceja">Carga masiva</p>
+      <h3 id="dlg-importar-titulo">Importar cambios desde Excel</h3>
+      <ol class="pasos-importar" aria-label="Pasos">
+        <li data-paso="1" class="activo">Archivo</li>
+        <li data-paso="2">Revisión</li>
+        <li data-paso="3">Resultado</li>
+      </ol>
+    </div>
+
+    <div id="importar-paso-1" class="importar-paso">
+      <label class="zona-archivo" id="zona-archivo" for="archivo-importar">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="5" width="30" height="38" rx="5"/><path d="M17 17h14M17 24h14M17 31h8"/><path class="flecha" d="M24 40V28m0 0-5 5m5-5 5 5"/></svg>
+        <strong>Arrastra tu archivo aquí</strong>
+        <span>o haz clic para elegirlo · .xlsx o .csv · máximo 5 MB y 1 000 filas</span>
+        <input type="file" id="archivo-importar" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+      </label>
+      <div class="importar-ayuda">
+        <p><strong>Columnas obligatorias:</strong> Fecha de ingreso, Usuario, Área, Actividad y Clasificación.</p>
+        <p>Opcionales: Código Empleado, ID Solicitud, RFC, RFC Local / Regional, ID-RFC-BI, Fecha de sesión, Fecha de ejecución,
+          Resultado, Confirmación, Firmadas y Observaciones. Sirve el mismo CSV que exporta el Resumen semanal.</p>
+        <p>Si una fila trae fecha de sesión o de ejecución, el cambio se crea y avanza a esa etapa.</p>
+        <button type="button" id="btn-plantilla" class="btn-texto btn-con-icono">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg>
+          Descargar plantilla
+        </button>
+      </div>
+    </div>
+
+    <div id="importar-paso-2" class="importar-paso" hidden>
+      <p class="archivo-elegido" id="archivo-elegido"></p>
+      <ul class="resumen-importar" id="resumen-importar" aria-live="polite"></ul>
+      <div class="interruptor" role="group" aria-label="Filas a mostrar">
+        <button type="button" data-ver="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-ver="errores" aria-pressed="false">Solo con problemas</button>
+      </div>
+      <div class="tabla-desplazable tabla-previa">
+        <table id="tabla-previa">
+          <thead>
+            <tr><th scope="col">Fila</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col">Usuario</th>
+              <th scope="col">Área</th><th scope="col">Código</th><th scope="col">Etapa final</th><th scope="col">Detalle</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="importar-paso-3" class="importar-paso" hidden>
+      <div class="progreso-importar" role="progressbar" aria-labelledby="progreso-texto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progreso-importar">
+        <span id="progreso-barra"></span>
+      </div>
+      <p id="progreso-texto" class="progreso-texto">Preparando…</p>
+      <ul id="resultado-importar" class="resultado-importar"></ul>
+    </div>
+
+    <p id="importar-mensaje" class="mensaje" role="status" aria-live="polite" hidden></p>
+    <div class="dialogo-pie">
+      <button type="button" id="btn-importar-volver" class="btn-texto" hidden>Elegir otro archivo</button>
+      <button type="button" class="btn-cerrar" id="btn-importar-cerrar">Cancelar</button>
+      <button type="button" id="btn-importar-confirmar" class="btn-principal" hidden>Importar</button>
+    </div>
+  </dialog>
 
   <!-- Editar cambio (solo Administrador) -->
   <dialog id="dlg-editar" aria-labelledby="dlg-editar-titulo">
@@ -188,5 +292,8 @@
 <script src="js/logica.js"></script>
 <script src="js/api.js"></script>
 <script src="js/registrados.js"></script>
+<script src="js/lector-excel.js"></script>
+<script src="js/importar.js"></script>
+<script src="js/animaciones.js"></script>
 </body>
 </html>

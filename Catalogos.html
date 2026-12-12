@@ -11,15 +11,27 @@
 </head>
 <body>
 
-<header>
-  <h1>ChangePlanner TI</h1>
-  <p>Control de cambios en la infraestructura de TI</p>
+<header class="cabecera">
+  <div class="cabecera-marca">
+    <svg class="marca-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="16" y="2" width="30" height="30" rx="8" fill="#FFB91D"/>
+      <rect x="2" y="16" width="30" height="30" rx="8" fill="#01C2D4"/>
+      <path d="M9 25h16M9 31h16M9 37h10" stroke="#013864" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="marca-textos">
+      <p class="cabecera-ceja">Seguridad TI</p>
+      <h1>ChangePlanner TI</h1>
+      <p class="cabecera-lema">Control de cambios en la infraestructura de TI</p>
+    </div>
+    <span class="clasificacion" title="Clasificación de la información: uso interno, no compartir fuera de la organización">DC-CONFIDENCIAL</span>
+  </div>
   <nav aria-label="Menú principal"></nav>
 </header>
 
 <main hidden>
   <!-- Áreas que ejecutan cambios: las activas aparecen en Registrar cambio -->
   <section id="areas">
+    <p class="ceja">Catálogos · Áreas</p>
     <h2>Áreas que ejecutan cambios</h2>
     <p class="ayuda">Las áreas activas aparecen para seleccionarlas al registrar un cambio. Un área no se borra: se desactiva, así sus cambios anteriores se conservan.</p>
     <p id="msg-areas" class="mensaje info" role="status" aria-live="polite" hidden></p>
@@ -60,6 +72,7 @@
 
   <!-- Usuarios que ejecutan los cambios (misma estructura que el Excel del cliente) -->
   <section id="ejecutores">
+    <p class="ceja">Catálogos · Ejecutores</p>
     <h2>Usuarios que ejecutan cambios</h2>
     <p class="ayuda">El <strong>usuario de cambio</strong> es el código que se escribe en <a href="RegistrarCambio.html">Registrar cambio</a> para completar solos el nombre y el área.</p>
     <p id="msg-ejecutores" class="mensaje info" role="status" aria-live="polite" hidden></p>
@@ -122,5 +135,6 @@
 <script src="js/logica.js"></script>
 <script src="js/api.js"></script>
 <script src="js/catalogos.js"></script>
+<script src="js/animaciones.js"></script>
 </body>
 </html>

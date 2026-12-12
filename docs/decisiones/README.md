@@ -8,6 +8,7 @@ Cada archivo registra una decisión de arquitectura importante: el **contexto** 
 | [0002](0002-permisos-en-la-base-de-datos.md) | Los permisos por rol se verifican en la base de datos | Aceptada | 2026-11-14 |
 | [0003](0003-etapas-del-cambio-en-el-servidor.md) | El registro sigue tres etapas controladas por el servidor | Aceptada | 2026-11-15 |
 | [0004](0004-busqueda-filtrada-en-el-servidor.md) | La búsqueda de cambios se filtra en el servidor | Aceptada | 2026-11-21 |
+| [0005](0005-importar-excel-en-el-navegador.md) | Los cambios se importan desde Excel leyendo el archivo en el navegador | Aceptada | 2026-12-11 |
 
 ## Plantilla
 

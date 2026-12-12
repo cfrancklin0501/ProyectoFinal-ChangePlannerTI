@@ -318,7 +318,269 @@
     return (n / 1024 / 1024).toFixed(1).replace(".", ",") + " MB";
   }
 
+  // ---- Importar cambios desde Excel o CSV (semana 9) ----
+  // Todo lo de aquí es puro: el archivo ya llega convertido en filas (arreglos de textos/números).
+  // La validación que manda sigue en la base (registrar_cambio y avanzar_etapa); esto solo da
+  // el aviso antes de enviar, fila por fila, con los mismos mensajes.
+  const IMPORTAR_MAX_FILAS = 1000;
+  const IMPORTAR_TAMANO_MAX = 5 * 1024 * 1024;
+
+  // "Fecha de Ingreso " → "fechadeingreso" (sin tildes, espacios ni signos)
+  const normalizarEncabezado = (t) => String(t == null ? "" : t)
+    .normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // Columnas que entiende la importación. Acepta los títulos del CSV de Resumen semanal y nombres comunes.
+  const COLUMNAS_IMPORTACION = [
+    { campo: "fecha_ingreso", titulo: "Fecha de ingreso", obligatoria: true, alias: ["fechadeingreso", "fechaingreso", "fecha", "fecharegistro", "fechaderegistro"] },
+    { campo: "codigo_empleado", titulo: "Código Empleado", alias: ["codigoempleado", "codigodeempleado", "codempleado", "empleado"] },
+    { campo: "usuario", titulo: "Usuario", obligatoria: true, alias: ["usuario", "usuarioejecutor", "ejecutor", "solicitante"] },
+    { campo: "area", titulo: "Área", obligatoria: true, alias: ["area", "nombrearea", "idarea", "codigoarea"] },
+    { campo: "id_solicitud", titulo: "ID Solicitud", alias: ["idsolicitud", "solicitud", "nsolicitud", "numerosolicitud"] },
+    { campo: "rfc", titulo: "RFC", alias: ["rfc", "codigorfc"] },
+    { campo: "rfc_ambito", titulo: "RFC Local / Regional", alias: ["rfclocalregional", "localregional", "ambito", "ambitorfc", "tiporfc"] },
+    { campo: "id_rfc_bi", titulo: "ID-RFC-BI", alias: ["idrfcbi", "rfcbi"] },
+    { campo: "actividad", titulo: "Actividad", obligatoria: true, alias: ["actividad", "descripcion", "descripciondelcambio", "detalle"] },
+    { campo: "clasificacion", titulo: "Clasificación", obligatoria: true, alias: ["clasificacion", "tipodecambio", "tipocambio"] },
+    { campo: "etapa", titulo: "Etapa", alias: ["etapa"] },
+    { campo: "fecha_sesion", titulo: "Fecha de sesión", alias: ["fechadesesion", "fechasesion", "fechacab", "fechadeaprobacionensesion"] },
+    { campo: "fecha_ejecucion", titulo: "Fecha de ejecución", alias: ["fechadeejecucion", "fechaejecucion"] },
+    { campo: "resultado", titulo: "Resultado", alias: ["resultado", "resultadodelaejecucion"] },
+    { campo: "confirmacion", titulo: "Confirmación", alias: ["confirmacion", "confirmaciondelsolicitante"] },
+    { campo: "firmadas", titulo: "Firmadas", alias: ["firmadas", "firmada", "firmas"] },
+    { campo: "observaciones", titulo: "Observaciones", alias: ["observaciones", "observacion", "comentarios", "justificacion"] }
+  ];
+
+  // Encuentra la fila de títulos (la primera, entre las 10 primeras, que tenga columnas obligatorias)
+  // y a qué columna del archivo corresponde cada campo.
+  function mapearEncabezados(filas) {
+    const obligatorias = COLUMNAS_IMPORTACION.filter((c) => c.obligatoria);
+    let mejor = null;
+    for (let i = 0; i < Math.min(10, filas.length); i++) {
+      const titulos = (filas[i] || []).map(normalizarEncabezado);
+      const indices = {};
+      for (const col of COLUMNAS_IMPORTACION) {
+        // primero el título exacto (p. ej. "idarea" no debe ganarle a "area")
+        const libre = (k) => !Object.values(indices).includes(k);
+        let j = titulos.indexOf(normalizarEncabezado(col.titulo));
+        if (j < 0 || !libre(j)) j = titulos.findIndex((t, k) => t && col.alias.includes(t) && libre(k));
+        if (j >= 0) indices[col.campo] = j;
+      }
+      const encontradas = obligatorias.filter((c) => c.campo in indices).length;
+      if (!mejor || encontradas > mejor.encontradas) mejor = { fila: i, indices, encontradas };
+      if (encontradas === obligatorias.length) break;
+    }
+    if (!mejor) return { filaTitulos: -1, indices: {}, faltantes: obligatorias.map((c) => c.titulo), ignoradas: [] };
+    const usados = new Set(Object.values(mejor.indices));
+    const ignoradas = (filas[mejor.fila] || []).filter((t, j) => String(t || "").trim() && !usados.has(j)).map((t) => String(t).trim());
+    return {
+      filaTitulos: mejor.fila,
+      indices: mejor.indices,
+      faltantes: obligatorias.filter((c) => !(c.campo in mejor.indices)).map((c) => c.titulo),
+      ignoradas
+    };
+  }
+
+  // Número de serie de Excel (días desde 1899-12-30) → "AAAA-MM-DD"
+  function fechaDeSerieExcel(n) {
+    const d = new Date(Date.UTC(1899, 11, 30) + Math.round(Number(n)) * 86400000);
+    return d.getUTCFullYear() + "-" + dos(d.getUTCMonth() + 1) + "-" + dos(d.getUTCDate());
+  }
+
+  function fechaValida(a, m, d) {
+    const f = new Date(a, m - 1, d);
+    return f.getFullYear() === a && f.getMonth() === m - 1 && f.getDate() === d;
+  }
+
+  // Acepta 2026-12-01, 01/12/2026, 1-12-26, 2026/12/01 y números de serie de Excel.
+  // Devuelve { valor: "AAAA-MM-DD" | null } o { error }.
+  function interpretarFecha(v) {
+    if (v === null || v === undefined || String(v).trim() === "") return { valor: null };
+    if (typeof v === "number" || /^\d{5}(\.\d+)?$/.test(String(v).trim())) {
+      const n = Number(v);
+      if (n > 20000 && n < 80000) return { valor: fechaDeSerieExcel(n) };
+      return { error: "«" + v + "» no es una fecha" };
+    }
+    const t = String(v).trim().split(/[ T]/)[0];
+    let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(t);
+    let a, mes, d;
+    if (m) { a = +m[1]; mes = +m[2]; d = +m[3]; }
+    else if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/.exec(t))) {
+      d = +m[1]; mes = +m[2]; a = +m[3]; if (a < 100) a += 2000; // día/mes/año, como se escribe en Honduras
+    } else return { error: "«" + v + "» no es una fecha (usa DD/MM/AAAA)" };
+    if (!fechaValida(a, mes, d)) return { error: "«" + v + "» no es una fecha válida" };
+    return { valor: a + "-" + dos(mes) + "-" + dos(d) };
+  }
+
+  // Sí / No, x, 1 / 0, verdadero / falso. Vacío = No. Devuelve true, false o null (no se entiende).
+  function interpretarSiNo(v) {
+    if (v === true || v === false) return v;
+    const t = normalizarEncabezado(v);
+    if (!t || ["no", "n", "0", "false", "falso"].includes(t)) return false;
+    if (["si", "s", "x", "1", "true", "verdadero", "ok"].includes(t)) return true;
+    return null;
+  }
+
+  // Busca en un catálogo por nombre (o código) sin importar mayúsculas ni tildes
+  function buscarEnCatalogo(lista, texto, campos) {
+    const t = normalizarEncabezado(texto);
+    if (!t) return null;
+    return lista.find((x) => (campos || ["nombre"]).some((c) => normalizarEncabezado(x[c]) === t)) || null;
+  }
+
+  // Convierte una fila del archivo en los argumentos de registrar_cambio / avanzar_etapa y lista
+  // sus problemas. cat = { areas, clasificaciones, resultados, ambitos } tal como vienen de la base.
+  function prepararFilaImportada(fila, indices, cat, hoyIso) {
+    const celda = (campo) => (campo in indices ? fila[indices[campo]] : undefined);
+    const texto = (campo) => { const v = celda(campo); return v === null || v === undefined ? "" : String(v).trim(); };
+    const errores = [];
+    const fechas = {};
+    for (const campo of ["fecha_ingreso", "fecha_sesion", "fecha_ejecucion"]) {
+      const r = interpretarFecha(celda(campo));
+      const titulo = COLUMNAS_IMPORTACION.find((c) => c.campo === campo).titulo;
+      if (r.error) errores.push(titulo + ": " + r.error + ".");
+      else if (r.valor && hoyIso && r.valor > hoyIso) errores.push(titulo + " no puede ser futura.");
+      fechas[campo] = r.valor || null;
+    }
+    if (!fechas.fecha_ingreso && !errores.some((e) => e.startsWith("Fecha de ingreso"))) errores.push("Falta la fecha de ingreso.");
+
+    const usuario = normalizarNombre(texto("usuario"));
+    if (!usuario) errores.push("Falta el usuario.");
+    const actividad = normalizarNombre(texto("actividad"));
+    if (actividad.length < 10) errores.push("La actividad debe tener al menos 10 caracteres.");
+    const observaciones = texto("observaciones");
+
+    const area = buscarEnCatalogo(cat.areas || [], texto("area"), ["nombre", "codigo"]);
+    if (!texto("area")) errores.push("Falta el área.");
+    else if (!area || area.activa === false) errores.push("El área «" + texto("area") + "» no existe o está inactiva.");
+
+    const clasif = buscarEnCatalogo(cat.clasificaciones || [], texto("clasificacion"));
+    if (!texto("clasificacion")) errores.push("Falta la clasificación.");
+    else if (!clasif) errores.push("La clasificación «" + texto("clasificacion") + "» no existe.");
+    else if (clasif.requiere_justificacion && observaciones.length < 10) {
+      errores.push("Un cambio «" + clasif.nombre + "» requiere justificación en Observaciones (mínimo 10 caracteres).");
+    }
+
+    const rfc = texto("rfc");
+    let ambito = null;
+    if (rfc) {
+      ambito = buscarEnCatalogo(cat.ambitos || [], texto("rfc_ambito"));
+      if (!ambito) errores.push("Indica si el RFC es Local o Regional.");
+    }
+
+    const confirmacion = interpretarSiNo(celda("confirmacion"));
+    const firmadas = interpretarSiNo(celda("firmadas"));
+    if (confirmacion === null) errores.push("Confirmación: usa Sí o No.");
+    if (firmadas === null) errores.push("Firmadas: usa Sí o No.");
+
+    // Etapa: se deduce de las fechas; si el archivo trae la columna, debe coincidir.
+    let resultado = null;
+    const textoResultado = texto("resultado");
+    if (textoResultado && normalizarEncabezado(textoResultado) !== "pendiente") {
+      resultado = buscarEnCatalogo(cat.resultados || [], textoResultado);
+      if (!resultado || !RESULTADOS_FINALES.includes(resultado.nombre)) {
+        errores.push("El resultado «" + textoResultado + "» no es válido: usa Exitoso, Fallido o Revertido.");
+        resultado = null;
+      }
+    }
+    if (fechas.fecha_sesion && fechas.fecha_ingreso && fechas.fecha_sesion < fechas.fecha_ingreso) {
+      errores.push("La fecha de sesión no puede ser anterior a la fecha de ingreso.");
+    }
+    if (fechas.fecha_ejecucion) {
+      if (!fechas.fecha_sesion) errores.push("Para registrar la ejecución falta la fecha de sesión.");
+      else if (fechas.fecha_ejecucion < fechas.fecha_sesion) errores.push("La fecha de ejecución no puede ser anterior a la fecha de sesión.");
+      if (!resultado && !errores.some((e) => e.startsWith("El resultado"))) errores.push("Un cambio ejecutado debe tener resultado: Exitoso, Fallido o Revertido.");
+    } else if (resultado) {
+      errores.push("El resultado «" + resultado.nombre + "» necesita la fecha de ejecución.");
+    }
+    if (resultado && resultadoPideObservaciones(resultado.nombre) && observaciones.length < 10) {
+      errores.push("Si el cambio fue " + resultado.nombre.toLowerCase() + " explica qué pasó en Observaciones (mínimo 10 caracteres).");
+    }
+    const etapa = fechas.fecha_ejecucion ? "Ejecutado" : fechas.fecha_sesion ? "Aprobado en sesión" : "Registrado";
+    const etapaArchivo = texto("etapa");
+    if (etapaArchivo && normalizarEncabezado(etapaArchivo) !== normalizarEncabezado(etapa)) {
+      errores.push("La etapa «" + etapaArchivo + "» no coincide con las fechas (corresponde «" + etapa + "»).");
+    }
+
+    return {
+      errores,
+      etapa,
+      resumen: { fecha: fechas.fecha_ingreso, usuario, area: area ? area.nombre : texto("area"), codigo: rfc || texto("id_solicitud"), actividad },
+      registro: {
+        p_fecha_ingreso: fechas.fecha_ingreso,
+        p_codigo_empleado: normalizarCodigoEmpleado(texto("codigo_empleado")),
+        p_usuario: usuario,
+        p_area_id: area ? area.id : null,
+        p_id_solicitud: texto("id_solicitud"),
+        p_rfc: rfc,
+        p_ambito_id: ambito ? ambito.id : null,
+        p_id_rfc_bi: texto("id_rfc_bi"),
+        p_actividad: actividad,
+        p_clasificacion_id: clasif ? clasif.id : null,
+        p_confirmacion: false,
+        p_firmadas: !!firmadas,
+        p_observaciones: observaciones
+      },
+      sesion: fechas.fecha_sesion,
+      ejecucion: fechas.fecha_ejecucion ? { fecha: fechas.fecha_ejecucion, resultadoId: resultado && resultado.id, confirmacion: !!confirmacion } : null,
+      clave: [fechas.fecha_ingreso, normalizarEncabezado(rfc || texto("id_solicitud")), normalizarEncabezado(actividad)].join("|")
+    };
+  }
+
+  // Revisa todas las filas: quita las vacías, marca duplicadas dentro del archivo.
+  function prepararImportacion(filas, cat, hoyIso) {
+    const mapa = mapearEncabezados(filas);
+    if (mapa.faltantes.length) return { mapa, filas: [] };
+    const vistas = new Map();
+    const lista = [];
+    for (let i = mapa.filaTitulos + 1; i < filas.length; i++) {
+      const fila = filas[i] || [];
+      if (!fila.some((v) => v !== null && v !== undefined && String(v).trim() !== "")) continue;
+      const p = prepararFilaImportada(fila, mapa.indices, cat, hoyIso);
+      p.numero = i + 1; // número de fila como lo ve Excel
+      if (vistas.has(p.clave)) p.errores.push("Repetida: es igual a la fila " + vistas.get(p.clave) + ".");
+      else vistas.set(p.clave, p.numero);
+      lista.push(p);
+    }
+    return { mapa, filas: lista };
+  }
+
+  // Letras de columna de Excel → índice desde 0 ("A" → 0, "AB" → 27)
+  function indiceColumna(ref) {
+    const letras = /^[A-Z]+/.exec(String(ref || "").toUpperCase());
+    if (!letras) return -1;
+    let n = 0;
+    for (const c of letras[0]) n = n * 26 + (c.charCodeAt(0) - 64);
+    return n - 1;
+  }
+
+  // CSV → filas. Detecta «,» o «;» (Excel en español suele guardar con «;») y respeta comillas.
+  function leerCsv(texto) {
+    const t = String(texto || "").replace(/^﻿/, "");
+    const primera = t.split(/\r?\n/, 1)[0] || "";
+    const sep = (primera.match(/;/g) || []).length > (primera.match(/,/g) || []).length ? ";" : ",";
+    const filas = [];
+    let fila = [], campo = "", comillas = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (comillas) {
+        if (c === '"' && t[i + 1] === '"') { campo += '"'; i++; }
+        else if (c === '"') comillas = false;
+        else campo += c;
+      } else if (c === '"') comillas = true;
+      else if (c === sep) { fila.push(campo); campo = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && t[i + 1] === "\n") i++;
+        fila.push(campo); filas.push(fila); fila = []; campo = "";
+      } else campo += c;
+    }
+    if (campo !== "" || fila.length) { fila.push(campo); filas.push(fila); }
+    return filas;
+  }
+
   return {
+    IMPORTAR_MAX_FILAS, IMPORTAR_TAMANO_MAX, COLUMNAS_IMPORTACION, normalizarEncabezado, mapearEncabezados,
+    fechaDeSerieExcel, interpretarFecha, interpretarSiNo, buscarEnCatalogo, prepararFilaImportada, prepararImportacion,
+    indiceColumna, leerCsv,
     MENSAJES_RESTRICCION, traducirError,
     fechaIso, semanaIso, valorSemana, parseSemana,
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
