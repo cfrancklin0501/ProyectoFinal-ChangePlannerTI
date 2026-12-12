@@ -14,8 +14,8 @@ test("crear un usuario local con pantallas y entrar con su usuario", async ({ pa
   await page.locator("#local-usuario").fill(usuario.toUpperCase());
   await page.locator("#local-nombre").fill("Local E2E " + usuario);
   await page.locator("#local-contrasena").fill(contrasena);
-  await page.getByRole("checkbox", { name: /Registrar cambio/ }).check();
-  await page.getByRole("checkbox", { name: /Resumen semanal/ }).check();
+  await page.locator('#local-casillas input[value="registrar"]').check();
+  await page.locator('#local-casillas input[value="semanal"]').check();
   await page.locator("#btn-guardar-local").click();
   await expect(page.locator("#mensaje")).toContainText("Usuario local " + usuario + " creado");
   const fila = page.locator("#tabla-usuarios tbody tr").filter({ hasText: "Usuario: " + usuario });
