@@ -55,12 +55,21 @@
   }, { passive: true });
 
   // ---- 3. Cabecera compacta al bajar ----
+  // Dos umbrales (histéresis): al compactarse la cabecera mide ~37 px menos y, como ocupa lugar en la
+  // página, el navegador corrige el desplazamiento en esa misma cantidad. Con un solo umbral (40 px) la
+  // corrección lo cruzaba de vuelta y la cabecera se encogía y crecía sin parar (temblor). La distancia
+  // entre COMPACTAR y EXPANDIR debe ser mayor que esa diferencia de altura.
   const cabecera = document.querySelector("header.cabecera");
   if (cabecera) {
+    const COMPACTAR = 120;
+    const EXPANDIR = 10;
     let pendiente = false;
     const revisar = () => {
       pendiente = false;
-      cabecera.classList.toggle("compacta", window.scrollY > 40);
+      const y = window.scrollY;
+      const compacta = cabecera.classList.contains("compacta");
+      if (!compacta && y > COMPACTAR) cabecera.classList.add("compacta");
+      else if (compacta && y < EXPANDIR) cabecera.classList.remove("compacta");
     };
     window.addEventListener("scroll", () => {
       if (!pendiente) { pendiente = true; requestAnimationFrame(revisar); }
