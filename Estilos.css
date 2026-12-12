@@ -3835,3 +3835,73 @@ header.cabecera.compacta .sesion { top: 0.35rem; background: rgba(1, 26, 52, 0.9
   header.cabecera .cabecera-marca,
   header.cabecera .sesion-quien { transition: none; }
 }
+
+/* ==========================================================================
+   24. LOGO (chip con visto bueno) e ISLA FLOTANTE AL BAJAR
+   ========================================================================== */
+header.cabecera h1.marca-nombre {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+header.cabecera h1.marca-nombre span { color: var(--azul-innovacion); }
+.marca-logo { filter: drop-shadow(0 4px 12px rgba(1, 194, 212, 0.25)); }
+
+/* Al bajar: la cabecera desaparece y queda una isla centrada con el logo y el menú */
+header.cabecera.compacta {
+  padding: 0.55rem clamp(1rem, 3vw, 2.25rem) 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none; /* lo que queda a los lados de la isla se puede tocar */
+}
+header.cabecera.compacta::after { opacity: 0; }
+header.cabecera.compacta nav,
+header.cabecera.compacta .sesion { pointer-events: auto; }
+header.cabecera.compacta nav {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.3rem 0.35rem 0.3rem 2.75rem;
+  flex-wrap: nowrap;
+  gap: 0.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid rgba(1, 194, 212, 0.45);
+  border-radius: 999px;
+  background: url("img/logo-chip.svg") 0.75rem center / 1.55rem no-repeat, rgba(15, 36, 64, 0.94);
+  box-shadow: 0 14px 34px rgba(15, 36, 64, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  animation: isla-entrada 0.4s var(--curva) both;
+}
+header.cabecera.compacta nav::-webkit-scrollbar { display: none; }
+header.cabecera.compacta nav a {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+header.cabecera.compacta nav a::after { display: none; }
+header.cabecera.compacta nav a[aria-current="page"],
+[data-tema="noche"] header.cabecera.compacta nav a[aria-current="page"] {
+  background: #FFFFFF;
+  color: var(--azul-noche);
+  box-shadow: 0 2px 10px rgba(1, 194, 212, 0.35);
+}
+header.cabecera.compacta .sesion { top: 0.55rem; border-color: rgba(1, 194, 212, 0.45); box-shadow: 0 14px 34px rgba(15, 36, 64, 0.3); }
+@keyframes isla-entrada {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+[data-tema="noche"] header.cabecera.compacta { box-shadow: none; }
+[data-tema="noche"] header.cabecera.compacta nav {
+  background: url("img/logo-chip.svg") 0.75rem center / 1.55rem no-repeat, rgba(10, 21, 36, 0.94);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-reduced-motion: reduce) { header.cabecera.compacta nav { animation: none; } }
+@media (max-width: 700px) {
+  header.cabecera h1.marca-nombre { font-size: 1.15rem; }
+  header.cabecera .cabecera-marca { flex-wrap: wrap; row-gap: 0.35rem; }
+}
