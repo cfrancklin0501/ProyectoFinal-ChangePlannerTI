@@ -35,7 +35,7 @@
       <div>
         <p class="ceja">Administración · Accesos</p>
         <h2>Usuarios y roles</h2>
-        <p class="ayuda">Cambia el nombre, el rol o el estado de cada cuenta y guarda la fila.</p>
+        <p class="ayuda">Personas con acceso a ChangePlanner TI. Usa <strong>Editar</strong> para cambiar su nombre, rol o estado, o enviarle un enlace para cambiar la contraseña.</p>
       </div>
       <div class="cabecera-acciones">
         <button type="button" id="btn-crear-usuario" class="btn-secundario btn-con-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Crear usuario</button>
@@ -75,21 +75,64 @@
     </dialog>
 
     <h3>Usuarios registrados</h3>
+    <p id="conteo-usuarios" class="conteo" aria-live="polite"></p>
     <div class="tabla-desplazable">
-      <table id="tabla-usuarios">
+      <table id="tabla-usuarios" class="tabla-usuarios">
         <thead>
           <tr>
-            <th scope="col">Nombre</th>
-            <th scope="col">Correo</th>
+            <th scope="col">Usuario</th>
             <th scope="col">Rol</th>
-            <th scope="col">Activo</th>
+            <th scope="col">Estado</th>
             <th scope="col">Registrado</th>
-            <th scope="col">Acciones</th>
+            <th scope="col" class="col-acciones">Acciones</th>
           </tr>
         </thead>
         <tbody><tr><td colspan="6">Cargando…</td></tr></tbody>
       </table>
     </div>
+
+    <!-- Editar usuario: ventana emergente (semana 9) -->
+    <dialog id="dlg-editar" class="dialogo-form" aria-labelledby="dlg-editar-titulo">
+    <div class="dialogo-cabecera">
+      <p class="ceja">Administración · Accesos</p>
+      <h3 id="dlg-editar-titulo">Editar usuario</h3>
+    </div>
+    <form id="form-editar">
+      <fieldset class="campos-dialogo">
+        <legend class="solo-lectores">Datos de la cuenta</legend>
+        <p><label for="editar-nombre">Nombre completo</label><br>
+          <input type="text" id="editar-nombre" name="nombre" required minlength="3" maxlength="80" autocomplete="off"></p>
+        <p><label for="editar-correo">Correo</label><br>
+          <input type="email" id="editar-correo" name="correo" readonly tabindex="-1"></p>
+        <p><label for="editar-rol">Rol</label><br>
+          <select id="editar-rol" name="rol">
+            <option>Visualizador</option>
+            <option>Aprobador</option>
+            <option>Administrador</option>
+          </select></p>
+        <p><label for="editar-estado">Estado</label><br>
+          <select id="editar-estado" name="estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select></p>
+        <p class="ayuda nota-dialogo" id="editar-nota">El correo es el usuario de acceso y no se puede cambiar; si cambia, crea una cuenta nueva. Una cuenta inactiva no puede entrar, pero su historial se conserva.</p>
+      </fieldset>
+
+      <div class="dialogo-seccion">
+        <div>
+          <strong>Contraseña</strong>
+          <p class="ayuda">Por seguridad no se puede ver ni escribir aquí. Se le envía un correo para que la cambie.</p>
+        </div>
+        <button type="button" id="btn-enlace-contrasena" class="btn-secundario">Enviar enlace</button>
+      </div>
+
+      <p id="msg-editar" class="mensaje" role="status" aria-live="polite" hidden></p>
+      <div class="dialogo-pie">
+        <button type="button" id="btn-cancelar-editar" class="btn-texto">Cancelar</button>
+        <button type="submit" id="btn-guardar-editar">Guardar cambios</button>
+      </div>
+    </form>
+    </dialog>
   </section>
 </main>
 
