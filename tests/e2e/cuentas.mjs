@@ -19,8 +19,20 @@ export async function iniciarSesion(page, cuenta, volver, opciones) {
   await page.locator('#form-entrar button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.endsWith("/login.html"));
   const r = consulta && await consulta;
-  if (r && r.ok() && (await r.json()) === true) {
-    await page.locator("#btn-aceptar-privacidad").click();
-    await page.locator("#aviso-privacidad").waitFor({ state: "detached" });
+  if (!r) return;
+  let pendiente;
+  try {
+    pendiente = r.ok() && (await r.json()) === true;
+  } catch (e) {
+    pendiente = true; // la página redirigió (cuenta local sin Inicio): se revisa si la ventana aparece en la nueva
   }
+  if (!pendiente) return;
+  const aviso = page.locator("#aviso-privacidad");
+  try {
+    await aviso.waitFor({ state: "visible", timeout: 8000 });
+  } catch (e) {
+    return; // ya estaba aceptada
+  }
+  await page.locator("#btn-aceptar-privacidad").click();
+  await aviso.waitFor({ state: "detached" });
 }
