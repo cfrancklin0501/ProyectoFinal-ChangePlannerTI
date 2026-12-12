@@ -787,7 +787,8 @@
 
   window.AUTH.proteger(["Aprobador", "Administrador"]).then((perfil) => {
     if (!perfil) return;
-    esAdmin = perfil.rol === "Administrador";
+    // Cuenta local con «Cambios registrados»: puede todo lo de esta pantalla, como un Administrador
+    esAdmin = window.AUTH.puede(perfil, "registrados", ["Administrador"]);
     for (const nodo of document.querySelectorAll(".solo-admin")) nodo.hidden = !esAdmin;
     inputSemana.value = semanaActual();
     cargarAreas();

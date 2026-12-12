@@ -2,6 +2,8 @@
 // Crear: registro normal de Supabase Auth + admin_guardar_usuario para el rol.
 // Leer: tabla perfiles (la política RLS deja ver todos solo al Administrador).
 // Actualizar: admin_guardar_usuario desde la ventana «Editar» (semana 9). Eliminar: admin_eliminar_usuario.
+// Cuentas locales (migración 13): admin_crear_usuario_local / admin_guardar_usuario_local /
+// admin_cambiar_contrasena_local, con casillas de pantallas en lugar de rol.
 (function () {
   "use strict";
   const { listar, rpc, mostrarMensaje, ocultarMensaje } = window.CP;
@@ -19,6 +21,13 @@
   const msgEditar = document.getElementById("msg-editar");
   const conteo = document.getElementById("conteo-usuarios");
   let editando = null; // usuario abierto en la ventana de edición
+
+  const L = window.LOGICA;
+  const dlgLocal = document.getElementById("dlg-local");
+  const fLocal = document.getElementById("form-local");
+  const msgLocal = document.getElementById("msg-local");
+  const casillas = document.getElementById("local-casillas");
+  let editandoLocal = null; // null = creando una cuenta local nueva
 
   const el = (etiqueta, clase, texto) => {
     const n = document.createElement(etiqueta);
@@ -60,7 +69,9 @@
     const quien = el("span", "quien");
     const nombre = el("strong", "", u.nombre_completo);
     if (esYo) nombre.append(" ", el("span", "etiqueta-tu", "Tú"));
-    quien.append(nombre, el("small", "correo", u.correo));
+    const esLocal = u.tipo === "local";
+    // Las cuentas locales muestran su usuario; el correo interno no se enseña
+    quien.append(nombre, el("small", "correo", esLocal ? "Usuario: " + u.usuario : u.correo));
     const avatar = el("span", "avatar", iniciales(u.nombre_completo));
     avatar.setAttribute("aria-hidden", "true");
     const tdNombre = el("td", "col-usuario");
@@ -68,14 +79,20 @@
     persona.append(avatar, quien);
     tdNombre.append(persona);
 
-    const rol = el("span", "insignia rol-" + u.rol.toLowerCase(), u.rol);
+    const rol = el("span", "insignia rol-" + u.rol.toLowerCase(), esLocal ? "Local" : u.rol);
+    let tdRol = rol;
+    if (esLocal) {
+      tdRol = el("div");
+      tdRol.append(rol, el("small", "pantallas-resumen", L.resumenPantallas(u.pantallas)));
+    }
+    const nombreVisible = esLocal ? u.usuario : u.correo;
     const estado = el("span", "insignia " + (u.activo ? "res-exitoso" : "res-pendiente"), u.activo ? "Activo" : "Inactivo");
 
     const editar = el("button", "btn-mini btn-con-icono btn-editar-usuario");
     editar.type = "button";
     editar.append(icono("editar"), document.createTextNode("Editar"));
-    editar.setAttribute("aria-label", "Editar " + u.correo);
-    editar.addEventListener("click", () => abrirEditar(u));
+    editar.setAttribute("aria-label", "Editar " + nombreVisible);
+    editar.addEventListener("click", () => (esLocal ? abrirLocal(u) : abrirEditar(u)));
 
     const acciones = el("div", "acciones");
     acciones.append(editar);
@@ -83,14 +100,14 @@
       const eliminar = el("button", "btn-mini btn-icono-fila btn-peligro");
       eliminar.type = "button";
       eliminar.title = "Eliminar cuenta";
-      eliminar.setAttribute("aria-label", "Eliminar la cuenta de " + u.correo);
+      eliminar.setAttribute("aria-label", "Eliminar la cuenta de " + nombreVisible);
       eliminar.append(icono("eliminar"));
       eliminar.addEventListener("click", async () => {
-        if (!window.confirm("¿Eliminar la cuenta de " + u.correo + "? Esta acción no se puede deshacer.")) return;
+        if (!window.confirm("¿Eliminar la cuenta de " + nombreVisible + "? Esta acción no se puede deshacer.")) return;
         eliminar.disabled = true;
         try {
           await rpc("admin_eliminar_usuario", { p_id: u.id });
-          mostrarMensaje(msg, "Cuenta " + u.correo + " eliminada.", "ok");
+          mostrarMensaje(msg, "Cuenta " + nombreVisible + " eliminada.", "ok");
           await cargar(false);
         } catch (e) {
           mostrarMensaje(msg, e.message, "error");
@@ -102,7 +119,7 @@
 
     tr.append(
       tdNombre,
-      celda(rol, "", "Rol"),
+      celda(tdRol, "", "Rol"),
       celda(estado, "", "Estado"),
       celda(new Date(u.created_at).toLocaleDateString("es"), "", "Registrado"),
       celda(acciones, "col-acciones")
@@ -178,7 +195,7 @@
   async function cargar(conAviso) {
     if (conAviso !== false) mostrarMensaje(msg, "Cargando usuarios…", "info");
     try {
-      const usuarios = await listar("perfiles?select=id,correo,nombre_completo,rol,activo,created_at&order=nombre_completo");
+      const usuarios = await listar("perfiles?select=id,correo,nombre_completo,rol,activo,created_at,tipo,usuario,pantallas&order=nombre_completo");
       cuerpo.replaceChildren(...usuarios.map(filaUsuario));
       const activos = usuarios.filter((u) => u.activo).length;
       conteo.textContent = usuarios.length + (usuarios.length === 1 ? " usuario" : " usuarios") + " · " + activos + (activos === 1 ? " activo." : " activos.");
@@ -225,6 +242,93 @@
   });
   document.getElementById("btn-cancelar-nuevo").addEventListener("click", () => dlgNuevo.close());
   dlgNuevo.addEventListener("close", () => { fNuevo.reset(); ocultarMensaje(msgNuevo); });
+
+  // ---- Cuentas locales: crear y editar con casillas de pantallas ----
+  for (const p of L.PANTALLAS) {
+    const etiqueta = el("label", "casilla-pantalla");
+    const caja = el("input");
+    caja.type = "checkbox";
+    caja.name = "pantalla";
+    caja.value = p.clave;
+    const textos = el("span");
+    textos.append(el("strong", "", p.texto));
+    if (p.ayuda) textos.append(el("small", "", p.ayuda));
+    etiqueta.append(caja, textos);
+    casillas.append(etiqueta);
+  }
+  const cajas = () => [...casillas.querySelectorAll('input[name="pantalla"]')];
+  const marcadas = () => cajas().filter((c) => c.checked).map((c) => c.value);
+  document.getElementById("btn-marcar-todas").addEventListener("click", () => { for (const c of cajas()) c.checked = true; });
+  document.getElementById("btn-desmarcar-todas").addEventListener("click", () => { for (const c of cajas()) c.checked = false; });
+
+  function abrirLocal(u) {
+    editandoLocal = u || null;
+    fLocal.reset();
+    const e = fLocal.elements;
+    const esYo = !!u && u.id === yo.id;
+    document.getElementById("dlg-local-titulo").textContent = u ? "Editar a " + u.nombre_completo : "Crear usuario local";
+    document.getElementById("btn-guardar-local").textContent = u ? "Guardar cambios" : "Crear usuario local";
+    document.getElementById("local-contrasena-etiqueta").textContent = u ? "Nueva contraseña (opcional)" : "Contraseña";
+    document.getElementById("local-estado-campo").hidden = !u;
+    document.getElementById("local-nota").textContent = u
+      ? "El usuario no se puede cambiar. Deja la contraseña vacía para conservarla, o escribe una nueva si la olvidó (mínimo 8 caracteres, con letras y números)."
+      : "Entra en «Iniciar sesión» con este usuario (sin correo). Contraseña: mínimo 8 caracteres, con letras y números. Si la olvida, aquí le pones una nueva.";
+    e.usuario.readOnly = !!u;
+    e.contrasena.required = !u;
+    e.estado.disabled = esYo;
+    if (u) {
+      e.usuario.value = u.usuario;
+      e.nombre.value = u.nombre_completo;
+      e.estado.value = u.activo ? "Activo" : "Inactivo";
+    }
+    const actuales = u ? u.pantallas || [] : [];
+    for (const c of cajas()) c.checked = actuales.includes(c.value);
+    ocultarMensaje(msgLocal);
+    ocultarMensaje(msg);
+    dlgLocal.showModal();
+    (u ? e.nombre : e.usuario).focus();
+  }
+
+  fLocal.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const e = fLocal.elements;
+    const usuario = L.normalizarUsuarioLocal(e.usuario.value);
+    const nombre = e.nombre.value.trim();
+    const contrasena = e.contrasena.value;
+    const pantallas = marcadas();
+    const error = (!editandoLocal && L.validarUsuarioLocal(usuario))
+      || (nombre.length < 3 ? "El nombre debe tener al menos 3 caracteres." : "")
+      || ((!editandoLocal || contrasena) && L.validarContrasenaLocal(contrasena))
+      || (pantallas.length ? "" : "Marca al menos una pantalla.");
+    if (error) { mostrarMensaje(msgLocal, error, "error"); return; }
+
+    const boton = document.getElementById("btn-guardar-local");
+    boton.disabled = true;
+    try {
+      let texto;
+      if (editandoLocal) {
+        await rpc("admin_guardar_usuario_local", {
+          p_id: editandoLocal.id, p_nombre: nombre, p_pantallas: pantallas, p_activo: e.estado.value === "Activo"
+        });
+        if (contrasena) await rpc("admin_cambiar_contrasena_local", { p_id: editandoLocal.id, p_contrasena: contrasena });
+        texto = "Usuario local " + editandoLocal.usuario + " actualizado" + (contrasena ? " con contraseña nueva." : ".");
+      } else {
+        await rpc("admin_crear_usuario_local", { p_usuario: usuario, p_nombre: nombre, p_contrasena: contrasena, p_pantallas: pantallas });
+        texto = "Usuario local " + usuario + " creado. Ya puede entrar con su usuario y contraseña.";
+      }
+      dlgLocal.close();
+      await cargar(false);
+      mostrarMensaje(msg, texto, "ok");
+    } catch (err) {
+      mostrarMensaje(msgLocal, err.message, "error");
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  document.getElementById("btn-crear-local").addEventListener("click", () => abrirLocal(null));
+  document.getElementById("btn-cancelar-local").addEventListener("click", () => dlgLocal.close());
+  dlgLocal.addEventListener("close", () => { editandoLocal = null; fLocal.reset(); ocultarMensaje(msgLocal); });
 
   window.AUTH.proteger(["Administrador"]).then((perfil) => {
     if (!perfil) return;

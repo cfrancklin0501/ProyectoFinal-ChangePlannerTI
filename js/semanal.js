@@ -192,8 +192,9 @@
   window.AUTH.proteger(null).then(async (perfil) => {
     if (!perfil) return;
     miPerfil = perfil;
-    esAprobador = perfil.rol === "Aprobador";
-    const veDetalle = perfil.rol === "Aprobador" || perfil.rol === "Administrador";
+    // Cuenta local: aprueba si tiene la casilla «Aprobar semanas»; ve el detalle porque tiene esta pantalla
+    esAprobador = window.AUTH.puede(perfil, "aprobar", ["Aprobador"]);
+    const veDetalle = window.AUTH.puede(perfil, "semanal", ["Aprobador", "Administrador"]);
     for (const el of document.querySelectorAll(".solo-detalle")) el.hidden = !veDetalle;
     form.hidden = !esAprobador;
     document.getElementById("aviso-aprobacion").hidden = esAprobador;

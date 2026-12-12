@@ -86,6 +86,60 @@
     return ruta;
   }
 
+  // ---- Usuarios locales con acceso por pantallas (semana 9, migración 13) ----
+  // Las cuentas locales entran con un usuario; por dentro usan el correo <usuario>@local.invalid (dominio que no existe).
+  const DOMINIO_LOCAL = "local.invalid";
+  const PANTALLAS = [
+    { clave: "inicio",      texto: "Inicio",              href: "index.html" },
+    { clave: "registrar",   texto: "Registrar cambio",    href: "RegistrarCambio.html" },
+    { clave: "registrados", texto: "Cambios registrados", href: "CambiosRegistrados.html" },
+    { clave: "semanal",     texto: "Resumen semanal",     href: "CambiosSemanal.html" },
+    { clave: "aprobar",     texto: "Aprobar semanas",     href: null, ayuda: "Aprobar o rechazar la semana en Resumen semanal" },
+    { clave: "catalogos",   texto: "Áreas y ejecutores",  href: "Catalogos.html" },
+    { clave: "usuarios",    texto: "Usuarios",            href: "Usuarios.html" },
+    { clave: "auditoria",   texto: "Auditoría",           href: "Auditoria.html" }
+  ];
+  const USUARIO_LOCAL = /^[a-z0-9._-]{3,30}$/;
+
+  // Lo que se escribe en «Correo o usuario»: un correo se usa tal cual; un usuario se convierte al correo interno.
+  function correoDeIngreso(entrada) {
+    const v = String(entrada || "").trim();
+    if (!v || v.includes("@")) return v;
+    return v.toLowerCase() + "@" + DOMINIO_LOCAL;
+  }
+  const esCorreoLocal = (correo) => String(correo || "").toLowerCase().endsWith("@" + DOMINIO_LOCAL);
+  const normalizarUsuarioLocal = (v) => String(v || "").trim().toLowerCase();
+  function validarUsuarioLocal(v) {
+    const u = normalizarUsuarioLocal(v);
+    if (!USUARIO_LOCAL.test(u)) return "El usuario debe tener de 3 a 30 caracteres: letras sin tilde, números, punto, guion o guion bajo.";
+    return "";
+  }
+  function validarContrasenaLocal(v) {
+    const c = String(v || "");
+    if (c.length < 8 || !/[A-Za-z]/.test(c) || !/[0-9]/.test(c)) return "La contraseña debe tener al menos 8 caracteres, con letras y números.";
+    return "";
+  }
+
+  // ¿El perfil puede usar la pantalla? Cuentas con correo: por rol. Cuentas locales: por sus pantallas.
+  function puedeUsar(perfil, pantalla, roles) {
+    if (!perfil) return false;
+    if (perfil.tipo === "local") return (perfil.pantallas || []).includes(pantalla);
+    return !roles || roles.includes(perfil.rol);
+  }
+
+  // Primera página del menú que el perfil puede abrir (a dónde llevarlo si no puede ver Inicio).
+  function primeraPagina(perfil, menu) {
+    const item = (menu || []).find((m) => puedeUsar(perfil, m.pantalla, m.roles));
+    return item ? item.href : null;
+  }
+
+  // Texto corto para la lista de usuarios: «3 pantallas: Inicio, Registrar cambio…»
+  function resumenPantallas(claves) {
+    const textos = PANTALLAS.filter((p) => (claves || []).includes(p.clave)).map((p) => p.texto);
+    if (!textos.length) return "Sin pantallas";
+    return textos.length + (textos.length === 1 ? " pantalla: " : " pantallas: ") + textos.join(", ");
+  }
+
   // ---- Consultar un cambio desde Registrar cambio (semana 9) ----
   const LIMITE_CONSULTA = 10;
 
@@ -628,6 +682,8 @@
     fechaIso, semanaIso, valorSemana, parseSemana,
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
     LIMITE_CONSULTA, rutaConsultaRegistro, motivoNoModificable, valoresDesdeCambio,
+    DOMINIO_LOCAL, PANTALLAS, correoDeIngreso, esCorreoLocal, normalizarUsuarioLocal, validarUsuarioLocal,
+    validarContrasenaLocal, puedeUsar, primeraPagina, resumenPantallas,
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,
