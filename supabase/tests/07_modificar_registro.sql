@@ -35,8 +35,11 @@ select results_eq(
 
 select is((select etapa from public.v_cambios_detalle where id = :id), 'Registrado',
   'modificar el registro no cambia la etapa');
+-- La tabla empleados no se expone a la API: se revisa como mantenimiento
+select pruebas.como_mantenimiento();
 select is((select count(*)::int from public.empleados where usuario = 'modif.corregido' and codigo_empleado = 'M-7788'), 1,
   'un usuario nuevo se crea como empleado con su código, igual que al registrar');
+select pruebas.como(:'admin_id');
 
 select lives_ok(
   format($$ select public.modificar_registro_cambio(%s, %L, null, 'modif.corregido',
