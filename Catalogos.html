@@ -8,6 +8,7 @@
   <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
   <title>Áreas y ejecutores · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
+  <script src="js/tema.js"></script>
 </head>
 <body>
 
@@ -31,14 +32,27 @@
 <main hidden>
   <!-- Áreas que ejecutan cambios: las activas aparecen en Registrar cambio -->
   <section id="areas">
-    <p class="ceja">Catálogos · Áreas</p>
-    <h2>Áreas que ejecutan cambios</h2>
-    <p class="ayuda">Las áreas activas aparecen para seleccionarlas al registrar un cambio. Un área no se borra: se desactiva, así sus cambios anteriores se conservan.</p>
+    <div class="seccion-cabecera">
+      <div>
+        <p class="ceja">Catálogos · Áreas</p>
+        <h2>Áreas que ejecutan cambios</h2>
+        <p class="ayuda">Las áreas activas aparecen para seleccionarlas al registrar un cambio. Un área no se borra: se desactiva, así sus cambios anteriores se conservan.</p>
+      </div>
+      <div class="cabecera-acciones">
+        <button type="button" id="btn-nueva-area" class="btn-secundario btn-con-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nueva área</button>
+      </div>
+    </div>
     <p id="msg-areas" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
+    <!-- Agregar o editar un área: ventana emergente (semana 9, menos carga visual) -->
+    <dialog id="dlg-area" class="dialogo-form" aria-labelledby="leyenda-area">
+    <div class="dialogo-cabecera">
+      <p class="ceja">Catálogos · Áreas</p>
+      <h3 id="leyenda-area">Nueva área</h3>
+    </div>
     <form id="form-area" class="form-catalogo">
-      <fieldset>
-        <legend id="leyenda-area">Nueva área</legend>
+      <fieldset class="campos-dialogo">
+        <legend class="solo-lectores">Datos del área</legend>
         <input type="hidden" name="id">
         <p><label for="area-nomenclatura">Nomenclatura (ID Área)</label><br>
           <input type="text" id="area-nomenclatura" name="nomenclatura" required minlength="2" maxlength="15"
@@ -51,9 +65,13 @@
             <option value="Inactivo">Inactivo</option>
           </select></p>
       </fieldset>
-      <button type="submit" id="btn-guardar-area">Agregar área</button>
-      <button type="button" id="btn-cancelar-area" hidden>Cancelar edición</button>
+      <p id="msg-dlg-area" class="mensaje error" role="alert" hidden></p>
+      <div class="dialogo-pie">
+        <button type="button" id="btn-cancelar-area" class="btn-texto">Cancelar</button>
+        <button type="submit" id="btn-guardar-area">Agregar área</button>
+      </div>
     </form>
+    </dialog>
 
     <div class="tabla-desplazable">
       <table id="tabla-areas">
@@ -72,14 +90,27 @@
 
   <!-- Usuarios que ejecutan los cambios (misma estructura que el Excel del cliente) -->
   <section id="ejecutores">
-    <p class="ceja">Catálogos · Ejecutores</p>
-    <h2>Usuarios que ejecutan cambios</h2>
-    <p class="ayuda">El <strong>usuario de cambio</strong> es el código que se escribe en <a href="RegistrarCambio.html">Registrar cambio</a> para completar solos el nombre y el área.</p>
+    <div class="seccion-cabecera">
+      <div>
+        <p class="ceja">Catálogos · Ejecutores</p>
+        <h2>Usuarios que ejecutan cambios</h2>
+        <p class="ayuda">El <strong>usuario de cambio</strong> es el código que se escribe en <a href="RegistrarCambio.html">Registrar cambio</a> para completar solos el nombre y el área.</p>
+      </div>
+      <div class="cabecera-acciones">
+        <button type="button" id="btn-nuevo-ejecutor" class="btn-secundario btn-con-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nuevo usuario</button>
+      </div>
+    </div>
     <p id="msg-ejecutores" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
+    <!-- Agregar o editar un ejecutor: ventana emergente (semana 9) -->
+    <dialog id="dlg-ejecutor" class="dialogo-form dialogo-ancho" aria-labelledby="leyenda-ejecutor">
+    <div class="dialogo-cabecera">
+      <p class="ceja">Catálogos · Ejecutores</p>
+      <h3 id="leyenda-ejecutor">Nuevo usuario</h3>
+    </div>
     <form id="form-ejecutor" class="form-catalogo">
-      <fieldset>
-        <legend id="leyenda-ejecutor">Nuevo usuario</legend>
+      <fieldset class="campos-dialogo">
+        <legend class="solo-lectores">Datos del usuario que ejecuta cambios</legend>
         <input type="hidden" name="id">
         <p><label for="ej-codigo">Usuario de cambio</label><br>
           <input type="text" id="ej-codigo" name="codigo" required maxlength="30" autocomplete="off" placeholder="61166"></p>
@@ -101,9 +132,13 @@
             <option value="Inactivo">Inactivo</option>
           </select></p>
       </fieldset>
-      <button type="submit" id="btn-guardar-ejecutor">Agregar usuario</button>
-      <button type="button" id="btn-cancelar-ejecutor" hidden>Cancelar edición</button>
+      <p id="msg-dlg-ejecutor" class="mensaje error" role="alert" hidden></p>
+      <div class="dialogo-pie">
+        <button type="button" id="btn-cancelar-ejecutor" class="btn-texto">Cancelar</button>
+        <button type="submit" id="btn-guardar-ejecutor">Agregar usuario</button>
+      </div>
     </form>
+    </dialog>
 
     <p class="filtros-simple"><label for="f-ejecutor">Buscar</label><br>
       <input type="search" id="f-ejecutor" maxlength="60" autocomplete="off"

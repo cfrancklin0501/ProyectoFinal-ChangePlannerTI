@@ -8,6 +8,7 @@
   <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
   <title>Usuarios · ChangePlanner TI</title>
   <link rel="stylesheet" href="Estilos.css">
+  <script src="js/tema.js"></script>
 </head>
 <body>
 
@@ -30,14 +31,27 @@
 
 <main hidden>
   <section id="usuarios">
-    <p class="ceja">Administración · Accesos</p>
-    <h2>Usuarios y roles</h2>
+    <div class="seccion-cabecera">
+      <div>
+        <p class="ceja">Administración · Accesos</p>
+        <h2>Usuarios y roles</h2>
+        <p class="ayuda">Cambia el nombre, el rol o el estado de cada cuenta y guarda la fila.</p>
+      </div>
+      <div class="cabecera-acciones">
+        <button type="button" id="btn-crear-usuario" class="btn-secundario btn-con-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Crear usuario</button>
+      </div>
+    </div>
     <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
 
-    <h3>Crear usuario</h3>
+    <!-- Crear usuario: ventana emergente (semana 9, menos carga visual) -->
+    <dialog id="dlg-nuevo" class="dialogo-form" aria-labelledby="dlg-nuevo-titulo">
+    <div class="dialogo-cabecera">
+      <p class="ceja">Administración · Accesos</p>
+      <h3 id="dlg-nuevo-titulo">Crear usuario</h3>
+    </div>
     <form id="form-nuevo">
-      <fieldset>
-        <legend>Cuenta nueva</legend>
+      <fieldset class="campos-dialogo">
+        <legend class="solo-lectores">Cuenta nueva</legend>
         <p><label for="nuevo-nombre">Nombre completo</label><br>
           <input type="text" id="nuevo-nombre" name="nombre" required minlength="3" maxlength="80"></p>
         <p><label for="nuevo-correo">Correo</label><br>
@@ -52,8 +66,13 @@
             <option>Administrador</option>
           </select></p>
       </fieldset>
-      <button type="submit">Crear usuario</button>
+      <p id="msg-nuevo" class="mensaje" role="status" aria-live="polite" hidden></p>
+      <div class="dialogo-pie">
+        <button type="button" id="btn-cancelar-nuevo" class="btn-texto">Cancelar</button>
+        <button type="submit">Crear usuario</button>
+      </div>
     </form>
+    </dialog>
 
     <h3>Usuarios registrados</h3>
     <div class="tabla-desplazable">

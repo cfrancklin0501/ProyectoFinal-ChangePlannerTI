@@ -15,14 +15,18 @@ test("agregar un área y un ejecutor, y usarlos al registrar un cambio", async (
   await expect(page.getByRole("heading", { name: "Áreas que ejecutan cambios" })).toBeVisible();
   await expect(page.locator("header nav")).toContainText("Áreas y ejecutores");
 
-  // Área nueva
+  // Área nueva (ventana emergente desde la semana 9)
+  await page.locator("#btn-nueva-area").click();
+  await expect(page.locator("#dlg-area")).toBeVisible();
   await page.locator("#area-nomenclatura").fill(nomenclatura.toLowerCase());
   await page.locator("#area-nombre").fill(area);
   await page.locator("#btn-guardar-area").click();
   await expect(page.locator("#msg-areas")).toContainText("agregada");
+  await expect(page.locator("#dlg-area")).toBeHidden();
   await expect(page.locator("#tabla-areas tbody tr").filter({ hasText: area })).toContainText(nomenclatura);
 
   // Ejecutor nuevo en esa área
+  await page.locator("#btn-nuevo-ejecutor").click();
   await page.locator("#ej-codigo").fill(codigo);
   await page.locator("#ej-nombre").fill(nombre);
   await page.locator("#ej-area").selectOption({ label: area });
@@ -40,12 +44,15 @@ test("agregar un área y un ejecutor, y usarlos al registrar un cambio", async (
   await page.locator("#f-ejecutor").fill(nomenclatura);
   await expect(page.locator("#tabla-ejecutores tbody tr")).toHaveCount(1);
 
-  // Un código repetido se rechaza con un mensaje claro
+  // Un código repetido se rechaza con un mensaje claro, dentro de la ventana
+  await page.locator("#btn-nuevo-ejecutor").click();
   await page.locator("#ej-codigo").fill(codigo);
   await page.locator("#ej-nombre").fill("Otra Persona " + marca);
   await page.locator("#ej-area").selectOption({ label: area });
   await page.locator("#btn-guardar-ejecutor").click();
-  await expect(page.locator("#msg-ejecutores")).toContainText("Ya existe un ejecutor con el usuario de cambio");
+  await expect(page.locator("#msg-dlg-ejecutor")).toContainText("Ya existe un ejecutor con el usuario de cambio");
+  await expect(page.locator("#dlg-ejecutor")).toBeVisible();
+  await page.locator("#btn-cancelar-ejecutor").click();
 
   // Registrar cambio: el área aparece y el usuario de cambio autocompleta
   await page.goto("RegistrarCambio.html");
@@ -62,6 +69,7 @@ test("al desactivar un área deja de aparecer para registrar", async ({ page }) 
   const area = "Área Inactiva " + marca;
 
   await iniciarSesion(page, CUENTAS.admin, "Catalogos.html");
+  await page.locator("#btn-nueva-area").click();
   await page.locator("#area-nomenclatura").fill("IN" + marca);
   await page.locator("#area-nombre").fill(area);
   await page.locator("#btn-guardar-area").click();

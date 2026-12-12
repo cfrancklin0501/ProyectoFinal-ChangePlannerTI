@@ -12,7 +12,7 @@
   const RESULTADOS = [
     { nombre: "Exitoso",   color: "#01C2D4" },  // azul innovación
     { nombre: "Fallido",   color: "#FFB91D" },  // naranja
-    { nombre: "Revertido", color: "#013864" },  // azul oscuro
+    { nombre: "Revertido", color: "var(--serie-revertido, #013864)" },  // azul oscuro (más claro en modo noche)
     { nombre: "Pendiente", color: "#A8A79E" }   // gris neutro
   ];
   const ORDEN_COLUMNAS = {
