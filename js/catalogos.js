@@ -10,6 +10,11 @@
   const msgEjec = document.getElementById("msg-ejecutores");
   const fArea = document.getElementById("form-area");
   const fEjec = document.getElementById("form-ejecutor");
+  // Semana 9: los formularios viven en ventanas emergentes; sus errores se muestran dentro de la ventana
+  const dlgArea = document.getElementById("dlg-area");
+  const dlgEjec = document.getElementById("dlg-ejecutor");
+  const msgDlgArea = document.getElementById("msg-dlg-area");
+  const msgDlgEjec = document.getElementById("msg-dlg-ejecutor");
   const cuerpoAreas = document.querySelector("#tabla-areas tbody");
   const cuerpoEjec = document.querySelector("#tabla-ejecutores tbody");
   const buscar = document.getElementById("f-ejecutor");
@@ -92,8 +97,9 @@
     e.estado.value = textoEstado(a.activa);
     document.getElementById("leyenda-area").textContent = "Editar área " + a.nombre;
     document.getElementById("btn-guardar-area").textContent = "Guardar cambios";
-    document.getElementById("btn-cancelar-area").hidden = false;
     ocultarMensaje(msgAreas);
+    ocultarMensaje(msgDlgArea);
+    dlgArea.showModal();
     e.nomenclatura.focus();
   }
 
@@ -102,7 +108,7 @@
     fArea.elements.id.value = "";
     document.getElementById("leyenda-area").textContent = "Nueva área";
     document.getElementById("btn-guardar-area").textContent = "Agregar área";
-    document.getElementById("btn-cancelar-area").hidden = true;
+    ocultarMensaje(msgDlgArea);
   }
 
   fArea.addEventListener("submit", async (ev) => {
@@ -112,7 +118,7 @@
       nomenclatura: e.nomenclatura.value, nombre: e.nombre.value, activa: e.estado.value === "Activo"
     });
     if (errores.length) {
-      mostrarMensaje(msgAreas, errores.join(" "), "error");
+      mostrarMensaje(msgDlgArea, errores.join(" "), "error");
       return;
     }
     const boton = document.getElementById("btn-guardar-area");
@@ -125,21 +131,25 @@
         p_nombre: datos.nombre,
         p_activa: datos.activa
       });
-      limpiarFormArea();
+      dlgArea.close();
       await cargarAreas();
       await cargarEjecutores(); // el nombre o la nomenclatura del área pudo cambiar
       mostrarMensaje(msgAreas, "Área " + datos.nombre + " (" + datos.nomenclatura + ") " +
         (editando ? "actualizada." : "agregada. Ya aparece para seleccionarla al registrar un cambio."), "ok");
     } catch (err) {
-      mostrarMensaje(msgAreas, err.message, "error");
+      mostrarMensaje(msgDlgArea, err.message, "error");
     } finally {
       boton.disabled = false;
     }
   });
 
-  document.getElementById("btn-cancelar-area").addEventListener("click", () => {
+  document.getElementById("btn-cancelar-area").addEventListener("click", () => dlgArea.close());
+  dlgArea.addEventListener("close", limpiarFormArea);
+  document.getElementById("btn-nueva-area").addEventListener("click", () => {
     limpiarFormArea();
     ocultarMensaje(msgAreas);
+    dlgArea.showModal();
+    fArea.elements.nomenclatura.focus();
   });
 
   // ---- Ejecutores ----
@@ -178,10 +188,10 @@
     e.estado.value = textoEstado(x.activo);
     document.getElementById("leyenda-ejecutor").textContent = "Editar usuario " + x.nombre;
     document.getElementById("btn-guardar-ejecutor").textContent = "Guardar cambios";
-    document.getElementById("btn-cancelar-ejecutor").hidden = false;
     ocultarMensaje(msgEjec);
-    fEjec.scrollIntoView({ behavior: "smooth", block: "start" });
-    e.codigo.focus({ preventScroll: true });
+    ocultarMensaje(msgDlgEjec);
+    dlgEjec.showModal();
+    e.codigo.focus();
   }
 
   function limpiarFormEjecutor() {
@@ -190,7 +200,7 @@
     pintarSelectorAreas();
     document.getElementById("leyenda-ejecutor").textContent = "Nuevo usuario";
     document.getElementById("btn-guardar-ejecutor").textContent = "Agregar usuario";
-    document.getElementById("btn-cancelar-ejecutor").hidden = true;
+    ocultarMensaje(msgDlgEjec);
   }
 
   fEjec.addEventListener("submit", async (ev) => {
@@ -201,7 +211,7 @@
       cargo: e.cargo.value, grupo: e.grupo.value, activo: e.estado.value === "Activo"
     });
     if (errores.length) {
-      mostrarMensaje(msgEjec, errores.join(" "), "error");
+      mostrarMensaje(msgDlgEjec, errores.join(" "), "error");
       return;
     }
     const boton = document.getElementById("btn-guardar-ejecutor");
@@ -217,20 +227,24 @@
         p_grupo: datos.grupo,
         p_activo: datos.activo
       });
-      limpiarFormEjecutor();
+      dlgEjec.close();
       await cargarEjecutores();
       mostrarMensaje(msgEjec, "Usuario " + datos.nombre + " (" + datos.codigo + ") " +
         (editando ? "actualizado." : "agregado. Ya se puede usar su usuario de cambio al registrar."), "ok");
     } catch (err) {
-      mostrarMensaje(msgEjec, err.message, "error");
+      mostrarMensaje(msgDlgEjec, err.message, "error");
     } finally {
       boton.disabled = false;
     }
   });
 
-  document.getElementById("btn-cancelar-ejecutor").addEventListener("click", () => {
+  document.getElementById("btn-cancelar-ejecutor").addEventListener("click", () => dlgEjec.close());
+  dlgEjec.addEventListener("close", limpiarFormEjecutor);
+  document.getElementById("btn-nuevo-ejecutor").addEventListener("click", () => {
     limpiarFormEjecutor();
     ocultarMensaje(msgEjec);
+    dlgEjec.showModal();
+    fEjec.elements.codigo.focus();
   });
   fEjec.elements.area.addEventListener("change", actualizarNomenclatura);
   buscar.addEventListener("input", pintarEjecutores);

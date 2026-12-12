@@ -10,6 +10,9 @@
   const msg = document.getElementById("mensaje");
   const cuerpo = document.querySelector("#tabla-usuarios tbody");
   const fNuevo = document.getElementById("form-nuevo");
+  // Semana 9: crear usuario en ventana emergente; los errores se ven dentro de la ventana
+  const dlgNuevo = document.getElementById("dlg-nuevo");
+  const msgNuevo = document.getElementById("msg-nuevo");
   let yo = null;
 
   function celda(contenido) {
@@ -109,12 +112,12 @@
     ev.preventDefault();
     const e = fNuevo.elements;
     if (!/[A-Za-z]/.test(e.contrasena.value) || !/\d/.test(e.contrasena.value)) {
-      mostrarMensaje(msg, "La contraseña temporal debe tener letras y números.", "error");
+      mostrarMensaje(msgNuevo, "La contraseña temporal debe tener letras y números.", "error");
       return;
     }
     const boton = fNuevo.querySelector('button[type="submit"]');
     boton.disabled = true;
-    mostrarMensaje(msg, "Creando usuario…", "info");
+    mostrarMensaje(msgNuevo, "Creando usuario…", "info");
     try {
       // guardarSesion:false → el administrador sigue con su propia sesión
       const r = await window.AUTH.registrarse(e.correo.value, e.contrasena.value, e.nombre.value, { guardarSesion: false });
@@ -124,15 +127,24 @@
         texto += " con rol " + e.rol.value;
       }
       if (r.confirmar) texto += ". Debe confirmar su correo antes de entrar";
-      fNuevo.reset();
+      dlgNuevo.close();
       await cargar(false);
       mostrarMensaje(msg, texto + ".", "ok");
     } catch (err) {
-      mostrarMensaje(msg, err.message, "error");
+      mostrarMensaje(msgNuevo, err.message, "error");
     } finally {
       boton.disabled = false;
     }
   });
+
+  document.getElementById("btn-crear-usuario").addEventListener("click", () => {
+    fNuevo.reset();
+    ocultarMensaje(msgNuevo);
+    dlgNuevo.showModal();
+    fNuevo.elements.nombre.focus();
+  });
+  document.getElementById("btn-cancelar-nuevo").addEventListener("click", () => dlgNuevo.close());
+  dlgNuevo.addEventListener("close", () => { fNuevo.reset(); ocultarMensaje(msgNuevo); });
 
   window.AUTH.proteger(["Administrador"]).then((perfil) => {
     if (!perfil) return;

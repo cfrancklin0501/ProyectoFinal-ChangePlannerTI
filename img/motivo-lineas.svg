@@ -4,6 +4,6 @@
   <path d="M720 150H330a30 30 0 0 0-30 30v40" stroke="#01C2D4" stroke-width="3" stroke-opacity=".75"/>
   <path d="M470 220v-38a26 26 0 0 1 26-26h170a26 26 0 0 1 26 26v38" stroke="#FFB91D" stroke-width="3" stroke-opacity=".85"/>
   <path d="M160 220v-22a20 20 0 0 1 20-20h96" stroke="#01C2D4" stroke-width="2" stroke-opacity=".4"/>
-  <path d="M664 122h56v28h-36a20 20 0 0 1-20-20v-8z" fill="#01C2D4" fill-opacity=".9"/>
-  <path d="M432 128h30a14 14 0 0 1 14 14v8h-30a14 14 0 0 1-14-14v-8z" fill="#FFB91D"/>
+  <path d="M664 70h56v28h-36a20 20 0 0 1-20-20v-8z" fill="#01C2D4" fill-opacity=".9"/>
+  <path d="M606 80h22a12 12 0 0 1 12 12v6h-22a12 12 0 0 1-12-12v-6z" fill="#FFB91D"/>
 </svg>
