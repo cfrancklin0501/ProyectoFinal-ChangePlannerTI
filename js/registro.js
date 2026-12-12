@@ -125,6 +125,18 @@
   // los campos siguen editables por si hay que corregir algo antes de guardar.
   const ayudaEmpleado = document.getElementById("ayuda-empleado");
   const AYUDA_EMPLEADO = ayudaEmpleado.textContent;
+  const cajaAyuda = document.getElementById("caja-ayuda-empleado");
+  let temporizadorAyuda = 0;
+  // El ícono cambia de color según el resultado y la burbuja se abre unos segundos para que se lea
+  function ayudaEstado(estado, abrir) {
+    cajaAyuda.classList.remove("ayuda-ok", "ayuda-aviso", "abierta");
+    if (estado) cajaAyuda.classList.add("ayuda-" + estado);
+    clearTimeout(temporizadorAyuda);
+    if (abrir) {
+      cajaAyuda.classList.add("abierta");
+      temporizadorAyuda = setTimeout(() => cajaAyuda.classList.remove("abierta"), 4500);
+    }
+  }
   let busquedaEmpleado = 0;
 
   async function completarDesdeCodigo() {
@@ -132,11 +144,11 @@
     const codigo = L.normalizarCodigoEmpleado(el.codigoEmpleado.value);
     if (!codigo) {
       ayudaEmpleado.textContent = AYUDA_EMPLEADO;
-      ayudaEmpleado.className = "ayuda";
+      ayudaEstado("");
       return;
     }
     ayudaEmpleado.textContent = "Buscando empleado…";
-    ayudaEmpleado.className = "ayuda";
+    ayudaEstado("");
     try {
       const filas = await rpc("buscar_empleado", { p_codigo: codigo });
       if (numero !== busquedaEmpleado) return; // el usuario ya escribió otro código
@@ -148,11 +160,11 @@
         actualizarIdArea();
       }
       ayudaEmpleado.textContent = r.mensaje;
-      ayudaEmpleado.className = "ayuda " + (r.estado === "encontrado" ? "ayuda-ok" : "ayuda-aviso");
+      ayudaEstado(r.estado === "encontrado" ? "ok" : "aviso", true);
     } catch (e) {
       if (numero !== busquedaEmpleado) return;
       ayudaEmpleado.textContent = "No se pudo buscar el empleado (" + e.message + "). Completa usuario y área a mano.";
-      ayudaEmpleado.className = "ayuda ayuda-aviso";
+      ayudaEstado("aviso", true);
     }
   }
 
@@ -160,7 +172,7 @@
   form.addEventListener("reset", () => {
     busquedaEmpleado++;
     ayudaEmpleado.textContent = AYUDA_EMPLEADO;
-    ayudaEmpleado.className = "ayuda";
+    ayudaEstado("");
   });
 
   // ---- Semana 9: consultar un cambio ingresado y modificarlo ----
@@ -169,6 +181,10 @@
   const btnConsultar = document.getElementById("btn-consultar");
   const estadoConsulta = document.getElementById("consulta-estado");
   const listaConsulta = document.getElementById("consulta-resultados");
+  const flotante = document.getElementById("consulta-flotante");
+  const cajaConsulta = flotante.parentElement;
+  const abrirResultados = () => { flotante.hidden = false; };
+  const cerrarResultados = () => { flotante.hidden = true; };
   const avisoEdicion = document.getElementById("modo-edicion");
   const tituloEdicion = document.getElementById("modo-edicion-titulo");
   const detalleEdicion = document.getElementById("modo-edicion-detalle");
@@ -191,6 +207,7 @@
     estadoConsulta.textContent = texto;
     estadoConsulta.className = "ayuda" + (tipo ? " ayuda-" + tipo : "");
     estadoConsulta.hidden = !texto;
+    if (texto) abrirResultados();
   }
 
   function pintarResultados(filas) {
@@ -220,7 +237,7 @@
         const b = nodo("button", "btn-secundario btn-modificar", "Modificar");
         b.type = "button";
         b.setAttribute("aria-label", "Modificar el cambio #" + f.id);
-        b.addEventListener("click", () => cargarParaModificar(f));
+        b.addEventListener("click", () => { cerrarResultados(); cargarParaModificar(f); });
         li.append(b);
       }
       listaConsulta.append(li);
@@ -318,6 +335,7 @@
       listaConsulta.replaceChildren();
       listaConsulta.hidden = true;
       avisarConsulta("");
+      cerrarResultados();
       mostrarMensaje(msg, "Cambio #" + id + " modificado. Puedes registrar uno nuevo o consultar otro.", "ok");
     } catch (e) {
       mostrarMensaje(msg, e.message, "error");
@@ -327,6 +345,13 @@
   }
 
   formConsulta.addEventListener("submit", consultar);
+  document.getElementById("btn-cerrar-consulta").addEventListener("click", () => { cerrarResultados(); inputConsulta.focus(); });
+  // Clic fuera o Esc cierran la lista; al volver al buscador se reabre si ya había resultados
+  document.addEventListener("pointerdown", (ev) => { if (!cajaConsulta.contains(ev.target)) cerrarResultados(); });
+  cajaConsulta.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !flotante.hidden) { cerrarResultados(); inputConsulta.focus(); }
+  });
+  inputConsulta.addEventListener("focus", () => { if (estadoConsulta.textContent) abrirResultados(); });
   document.getElementById("btn-salir-edicion").addEventListener("click", () => {
     salirDeEdicion();
     msg.hidden = true;
