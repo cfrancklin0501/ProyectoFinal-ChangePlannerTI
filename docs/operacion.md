@@ -8,18 +8,21 @@ Cómo se mantiene la app funcionando en producción: cuánto tarda, cómo sabemo
 
 ## 1. Rendimiento: antes y después
 
-Medido en la página de **login** de producción con la API de rendimiento del navegador (`performance.getEntriesByType("navigation" | "resource" | "paint")`), en Chromium de escritorio, conexión de oficina. «Antes» = versión `semana-8` + rediseño (13/12/2026, antes de este PR). «Después» = versión con la PWA (`sw.js`).
+Medido en la página de **login** de producción con la API de rendimiento del navegador, en Chromium (Playwright 1.x, escritorio, conexión de oficina), 3 corridas por caso, mediana. El 13/12/2026, ya publicada la PWA:
+- **Antes** = la misma página con el service worker **bloqueado** (`serviceWorkers: "block"`), que equivale a la app hasta la semana 8.
+- **Después** = con el service worker activo ([sw.js](../sw.js)).
 
-| Métrica | Antes | Después | Cambio |
+Una primera medición en el navegador del editor, antes de publicar, dio para la primera visita: TTFB 398 ms, DOM listo 1 509 ms, FCP 2 304 ms, 10 peticiones, 72 KB (ese navegador no admite service workers, por eso la comparación se hizo con Playwright).
+
+| Métrica | Antes (sin service worker) | Después (PWA) | Cambio |
 |---|---|---|---|
-| Primera visita · tiempo hasta el primer byte (TTFB) | 398 ms | DESPUES_TTFB | |
-| Primera visita · DOM listo (DOMContentLoaded) | 1 509 ms | DESPUES_DCL | |
-| Primera visita · primer contenido pintado (FCP) | 2 304 ms | DESPUES_FCP | |
-| Primera visita · peticiones / transferido | 10 / 72 KB | DESPUES_PET | |
-| Segunda visita · FCP | 352 ms (caché HTTP de 10 min de Pages) | DESPUES_FCP2 | |
-| Segunda visita · bytes por la red | 0 KB mientras dura la caché HTTP; vuelve a bajar todo cuando vence | DESPUES_RED2 | |
-| Sin conexión | No abre (error del navegador) | Abre la app desde la caché; si la página no está guardada, `sin-conexion.html` | ✅ |
-| Endpoint de salud | No existía | SALUD_MS | ✅ |
+| Primera visita · primer contenido pintado (FCP) | 520 ms | 520 ms | Igual: la primera visita siempre baja todo |
+| Primera visita · peticiones / transferido | 10 / 77 KB | 10 / 77 KB | Igual (+5 KB por las metas de SEO y PWA) |
+| Visita con la caché HTTP vencida (después de 10 min) · DOM listo | 777 ms | 149 ms | **−81 %** |
+| Visita con la caché HTTP vencida · FCP | 264 ms | 216 ms | −18 % |
+| Visita con la caché HTTP vencida · transferido por la red | 77 KB | 10 KB (solo el HTML; 9 recursos salen del service worker) | **−87 %** |
+| Sin conexión | No abre (error del navegador) | Abre la app desde la caché (3 de 3 corridas); si la página no está guardada, `sin-conexion.html` | ✅ |
+| Endpoint de salud | No existía | Responde JSON con `consulta_ms` (tiempo de la consulta en la base) | ✅ |
 
 **Qué cambió para mejorar:**
 - `sw.js` guarda CSS, JS e imágenes del sitio y los sirve al instante desde la caché (se actualizan en segundo plano). GitHub Pages solo da 10 minutos de caché HTTP (`Cache-Control: max-age=600`) y no permite cambiarlo; el service worker sí.
@@ -65,7 +68,7 @@ const n = performance.getEntriesByType("navigation")[0], r = performance.getEntr
 **Restauración de prueba realizada**
 | Fecha | Dónde | Resultado |
 |---|---|---|
-| RESTAURACION_FECHA | RESTAURACION_DONDE | RESTAURACION_RESULTADO |
+| 13/12/2026, 16:37 (hora de Honduras) | GitHub Actions, flujo *Respaldo y restauración* ([corrida 49173525846](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525846)): base con las 15 migraciones y la semilla → `pg_dump -Fc` de toda la base → `pg_restore` en la base nueva `restaurada` | ✅ **Correcta.** 22 tablas y 156 filas: la copia es idéntica tabla por tabla (0 diferencias). En la copia, `salud()` responde `ok` y la bitácora (33 registros, 2 triggers) sigue sin poder borrarse. `pg_restore` dio 90 avisos del tipo *must be able to SET ROLE supabase_admin* (objetos internos de Supabase cuyo dueño es un rol reservado); no afectan los datos. Una corrida anterior ([49173166961](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173166961)) usaba `--clean` y daba 119 avisos por intentar borrar políticas en una base vacía: se quitó esa opción |
 
 **Procedimiento si hay que restaurar producción:**
 1. Restaurar el último respaldo: `psql "$SUPABASE_DB_URL" -f respaldo-AAAA-MM-DD.sql` (o, en plan de pago, *Database → Backups → Restore*). Es el mismo procedimiento que ensaya cada semana el flujo `respaldo.yml`.
