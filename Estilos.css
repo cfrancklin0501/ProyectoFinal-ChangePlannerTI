@@ -4556,3 +4556,136 @@ dialog.dialogo-salir { width: min(25rem, calc(100vw - 2rem)); }
 dialog.dialogo-salir > * { position: relative; }
 dialog.dialogo-salir.cerrando { animation: hielo-salida 0.2s ease both; }
 .panel-cuenta.desde-izquierda { transform-origin: 1.4rem 0; }
+
+/* ==========================================================================
+   Semana 9 · App lista para el mercado
+   Enlace para saltar al contenido, campana de notificaciones, panel de administración y página 404
+   ========================================================================== */
+
+/* Accesibilidad: primer elemento enfocable de cada página; solo se ve al llegar con el teclado */
+.saltar-contenido {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  color: #FFFFFF;
+  background: var(--azul-oscuro);
+  border: 2px solid var(--naranja);
+  border-radius: var(--radio);
+  font-weight: 600;
+  text-decoration: none;
+}
+.saltar-contenido:focus { top: 0.75rem; outline: 3px solid var(--azul-innovacion); outline-offset: 2px; }
+a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--azul-innovacion);
+  outline-offset: 2px;
+}
+
+/* Campana de notificaciones (js/notificaciones.js) */
+header .btn-campana {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+header .btn-campana:hover { background: rgba(255, 255, 255, 0.2); }
+header .btn-campana:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+header .btn-campana svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.campana-globo {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  color: var(--azul-noche);
+  background: var(--naranja);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  text-align: center;
+}
+.campana-globo[hidden] { display: none; }
+.panel-notificaciones {
+  position: fixed;
+  top: var(--panel-top, 4.5rem);
+  left: var(--panel-izquierda, auto);
+  z-index: 60;
+  width: min(22rem, calc(100vw - 1rem));
+  padding: 1rem;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra-alta);
+}
+.panel-notificaciones[hidden] { display: none; }
+.panel-notificaciones .notif-titulo { margin: 0 0 0.5rem; font-size: 1rem; color: var(--tinta); }
+.notif-lista { margin: 0; padding: 0; list-style: none; }
+.notif-item, .notif-vacia { padding: 0.6rem 0.7rem; margin-bottom: 0.4rem; border-radius: var(--radio); background: var(--hielo); font-size: 0.9rem; }
+[data-tema="noche"] .notif-item, [data-tema="noche"] .notif-vacia { background: var(--superficie-2); }
+.notif-item.notif-aviso { border-left: 4px solid var(--naranja); }
+.notif-item.notif-info { border-left: 4px solid var(--azul-innovacion); }
+.notif-item a { color: inherit; font-weight: 600; }
+.panel-notificaciones .notif-activar { width: 100%; margin-top: 0.4rem; }
+@media print { .panel-notificaciones, header .btn-campana { display: none; } }
+
+/* Panel de administración (Panel.html) */
+.kpi-clave { outline: 2px solid var(--naranja); outline-offset: -2px; }
+.embudo { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.embudo-paso { position: relative; display: grid; gap: 0.15rem; padding: 0.55rem 0.8rem; margin-bottom: 0.45rem; border-radius: var(--radio); background: var(--hielo); overflow: hidden; }
+[data-tema="noche"] .embudo-paso { background: var(--superficie-2); }
+.embudo-paso > * { position: relative; }
+.embudo-barra { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, rgba(1, 194, 212, 0.35), rgba(1, 194, 212, 0.15)); transition: width 0.6s var(--curva); }
+.embudo-valor { font-size: 0.88rem; color: var(--t-suave); }
+[data-tema="noche"] .embudo-valor { color: var(--niebla); }
+.embudo-barra[data-ancho="0"] { width: 0%; }
+.embudo-barra[data-ancho="5"] { width: 5%; }
+.embudo-barra[data-ancho="10"] { width: 10%; }
+.embudo-barra[data-ancho="15"] { width: 15%; }
+.embudo-barra[data-ancho="20"] { width: 20%; }
+.embudo-barra[data-ancho="25"] { width: 25%; }
+.embudo-barra[data-ancho="30"] { width: 30%; }
+.embudo-barra[data-ancho="35"] { width: 35%; }
+.embudo-barra[data-ancho="40"] { width: 40%; }
+.embudo-barra[data-ancho="45"] { width: 45%; }
+.embudo-barra[data-ancho="50"] { width: 50%; }
+.embudo-barra[data-ancho="55"] { width: 55%; }
+.embudo-barra[data-ancho="60"] { width: 60%; }
+.embudo-barra[data-ancho="65"] { width: 65%; }
+.embudo-barra[data-ancho="70"] { width: 70%; }
+.embudo-barra[data-ancho="75"] { width: 75%; }
+.embudo-barra[data-ancho="80"] { width: 80%; }
+.embudo-barra[data-ancho="85"] { width: 85%; }
+.embudo-barra[data-ancho="90"] { width: 90%; }
+.embudo-barra[data-ancho="95"] { width: 95%; }
+.embudo-barra[data-ancho="100"] { width: 100%; }
+.panel-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lista-feriados { margin: 0; padding-left: 1.1rem; }
+.lista-feriados li { margin-bottom: 0.25rem; }
+.pagina-panel .tablero-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 1rem 0; }
+@media print {
+  .pagina-panel header, .pagina-panel .filtros, .pagina-panel .panel-acciones, .saltar-contenido, .btn-tema { display: none !important; }
+  .pagina-panel .tarjeta { break-inside: avoid; box-shadow: none; border: 1px solid #999; }
+}
+
+/* Página 404 y sin conexión */
+.pagina-error main { display: grid; place-items: center; min-height: 70vh; padding: 2rem 1rem; text-align: center; }
+.pagina-error .error-codigo { margin: 0; font-size: clamp(4rem, 18vw, 8rem); font-weight: 800; line-height: 1; color: var(--naranja); }
+.pagina-error .error-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.25rem; }
+.pagina-error .error-acciones a { padding: 0.6rem 1.1rem; border-radius: var(--radio); font-weight: 600; text-decoration: none; color: #FFFFFF; background: var(--azul-oscuro); }
+.pagina-error .error-acciones a.secundario { color: var(--tinta); background: transparent; border: 2px solid var(--azul-innovacion); }
+
+/* Aviso de feriado junto a un campo de fecha (js/feriados.js) */
+.aviso-feriado { display: block; margin-top: 0.3rem; padding: 0.3rem 0.55rem; border-left: 4px solid var(--naranja); border-radius: 4px; background: var(--aviso-suave); color: #5C4300; font-size: 0.85rem; }
+.aviso-feriado[hidden] { display: none; }

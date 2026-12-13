@@ -27,7 +27,8 @@
     { href: "CambiosSemanal.html",     texto: "MCI",                 pantalla: "semanal",     roles: ["Visualizador", "Aprobador", "Administrador"] },
     { href: "Catalogos.html",          texto: "Áreas y ejecutores",  pantalla: "catalogos",   roles: ["Administrador"] },
     { href: "Usuarios.html",           texto: "Usuarios",            pantalla: "usuarios",    roles: ["Administrador"] },
-    { href: "Auditoria.html",          texto: "Auditoría",           pantalla: "auditoria",   roles: ["Administrador"] }
+    { href: "Auditoria.html",          texto: "Auditoría",           pantalla: "auditoria",   roles: ["Administrador"] },
+    { href: "Panel.html",              texto: "Panel",               pantalla: "panel",       roles: ["Administrador"] }
   ];
 
   // ¿El perfil puede usar la pantalla? (js/logica.js, con pruebas unitarias)
@@ -774,6 +775,8 @@
     }
     const main = document.querySelector("main");
     if (main) main.hidden = false;
+    // Avisa a js/notificaciones.js (campana) que ya hay sesión y perfil
+    document.dispatchEvent(new CustomEvent("cp:sesion", { detail: perfil }));
     return perfil;
   }
 

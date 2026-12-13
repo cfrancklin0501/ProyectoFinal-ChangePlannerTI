@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://xjyjouqvdwrzwsgtevkk.supabase.co https://date.nager.at; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ownership-token" content="LEARN-CAP-9CCE709E">
+  <meta name="description" content="Panel de administración: tasa de éxito de los cambios, embudo de etapas y reportes exportables.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#013864">
+  <link rel="canonical" href="https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/Panel.html">
+  <link rel="icon" href="img/logo-chip.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ChangePlanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ChangePlanner TI">
+  <meta property="og:locale" content="es_HN">
+  <meta property="og:title" content="Panel de administración · ChangePlanner TI">
+  <meta property="og:description" content="Panel de administración: tasa de éxito de los cambios, embudo de etapas y reportes exportables.">
+  <meta property="og:url" content="https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/Panel.html">
+  <meta property="og:image" content="https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/img/og-imagen.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de ChangePlanner TI: un chip con un visto bueno, y el flujo Registrado, Aprobado en sesión, Ejecutado">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Panel de administración · ChangePlanner TI</title>
+  <link rel="stylesheet" href="Estilos.css">
+  <script src="js/tema.js"></script>
+</head>
+<body class="pagina-tablero pagina-panel">
+<a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="cabecera-marca">
+    <svg class="marca-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <g stroke="#01C2D4" stroke-width="3" stroke-linecap="round"><path d="M16 3v6M24 3v6M32 3v6M16 39v6M24 39v6M32 39v6M3 16h6M3 24h6M3 32h6M39 16h6M39 24h6M39 32h6"/></g>
+      <rect x="9" y="9" width="30" height="30" rx="6" fill="#FFB91D"/>
+      <path d="M16 24l5 5 11-11" fill="none" stroke="#0F2440" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <!-- Logo: chip con visto bueno + nombre en una sola línea (el h1 conserva el nombre completo) -->
+    <h1 class="marca-nombre">ChangePlanner <span>TI</span></h1>
+    <span class="clasificacion" title="Clasificación de la información: uso interno, no compartir fuera de la organización">DC-CONFIDENCIAL</span>
+  </div>
+  <nav aria-label="Menú principal"></nav>
+</header>
+
+<main id="contenido" hidden>
+  <section id="panel" class="cargando">
+    <div class="tablero-cabecera">
+      <div>
+        <p class="ceja">Administración · Operación</p>
+        <h2>Panel de administración</h2>
+        <p class="ayuda">La métrica clave del producto, el embudo de los cambios y el reporte para gerencia.</p>
+      </div>
+      <form id="filtros-panel" class="filtros" aria-label="Período del panel">
+        <p><label for="p-desde">Desde</label><br><input type="date" id="p-desde" name="desde" required></p>
+        <p><label for="p-hasta">Hasta</label><br><input type="date" id="p-hasta" name="hasta" required></p>
+        <p class="filtros-botones">
+          <button type="button" data-periodo="mes">Este mes</button>
+          <button type="button" data-periodo="trimestre">Últimos 90 días</button>
+          <button type="button" data-periodo="anio">Este año</button>
+        </p>
+      </form>
+    </div>
+
+    <p id="mensaje" class="mensaje info" role="status" aria-live="polite" hidden></p>
+
+    <!-- Métrica clave: la que dice si el producto cumple su objetivo -->
+    <ul class="kpis" aria-label="Indicadores del panel">
+      <li class="tarjeta kpi-exito kpi-clave"><span>Métrica clave · Tasa de éxito</span><strong id="m-tasa">–</strong><small id="m-tasa-det">Cambios exitosos sobre ejecutados</small></li>
+      <li class="tarjeta"><span>Cambios registrados</span><strong id="m-total">0</strong><small>En el período</small></li>
+      <li class="tarjeta"><span>Ejecutados</span><strong id="m-ejecutados">0</strong><small id="m-ejecutados-det">Con resultado final</small></li>
+      <li class="tarjeta"><span>En proceso</span><strong id="m-proceso">0</strong><small>Registrados o aprobados</small></li>
+      <li class="tarjeta"><span>Días de registro a ejecución</span><strong id="m-dias">–</strong><small>Promedio</small></li>
+    </ul>
+
+    <div class="tablero-fila">
+      <article class="tarjeta" aria-labelledby="t-embudo">
+        <h3 id="t-embudo">Embudo principal</h3>
+        <p class="ayuda">De cada 100 cambios registrados, cuántos llegan a cada etapa.</p>
+        <ol id="embudo" class="embudo" aria-describedby="t-embudo"></ol>
+      </article>
+
+      <article class="tarjeta" aria-labelledby="t-reporte">
+        <h3 id="t-reporte">Exportar reporte</h3>
+        <p class="ayuda">El reporte incluye la métrica clave, el embudo, el resumen por área y el detalle de cada cambio del período.</p>
+        <p class="panel-acciones">
+          <button type="button" id="btn-csv">Descargar CSV (Excel)</button>
+          <button type="button" id="btn-imprimir">Imprimir o guardar PDF</button>
+        </p>
+        <p id="reporte-estado" class="ayuda" aria-live="polite"></p>
+        <h3 id="t-feriados">Próximos feriados</h3>
+        <p class="ayuda">Del calendario oficial (servicio público Nager.Date). Evita programar cambios en estas fechas.</p>
+        <ul id="feriados" class="lista-feriados"><li>Cargando…</li></ul>
+      </article>
+    </div>
+
+    <article class="tarjeta" aria-labelledby="t-areas-panel">
+      <h3 id="t-areas-panel">Resultados por área</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-areas">
+          <caption class="solo-lectores">Cambios registrados, ejecutados y exitosos por área</caption>
+          <thead>
+            <tr>
+              <th scope="col">Área</th>
+              <th scope="col">Registrados</th>
+              <th scope="col">Ejecutados</th>
+              <th scope="col">Exitosos</th>
+              <th scope="col">Tasa de éxito</th>
+            </tr>
+          </thead>
+          <tbody><tr><td colspan="5">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/api.js"></script>
+<script src="js/feriados.js"></script>
+<script src="js/notificaciones.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/animaciones.js"></script>
+</body>
+</html>
