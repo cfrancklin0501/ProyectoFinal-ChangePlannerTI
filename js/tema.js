@@ -69,4 +69,15 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", crearBoton);
   else crearBoton();
+
+  // PWA (semana 9): registra el service worker (sw.js) para instalar la app y abrirla sin conexión.
+  // Se registra al terminar de cargar para no competir con la primera pintura.
+  // La ruta se arma desde este script (js/tema.js) para que funcione también desde 404.html en cualquier carpeta.
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    const raizSitio = new URL("..", document.currentScript ? document.currentScript.src : window.location.href);
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register(new URL("sw.js", raizSitio).href, { scope: raizSitio.pathname })
+        .catch((e) => console.warn("No se pudo registrar el service worker:", e.message));
+    });
+  }
 })();

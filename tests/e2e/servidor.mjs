@@ -15,7 +15,9 @@ const TIPOS = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".ico": "image/x-icon",
-  ".txt": "text/plain; charset=utf-8"
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".webmanifest": "application/manifest+json"
 };
 const SUPABASE_PRODUCCION = /https:\/\/[a-z0-9]+\.supabase\.co/g;
 
@@ -51,6 +53,13 @@ createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": TIPOS[extname(archivo)] || "application/octet-stream" });
     res.end(cuerpo);
   } catch {
-    res.writeHead(404).end("No encontrado");
+    // Igual que GitHub Pages: una ruta que no existe responde 404 con la página propia 404.html
+    try {
+      const pagina = await readFile(join(RAIZ, "404.html"));
+      res.writeHead(404, { "Content-Type": TIPOS[".html"] });
+      res.end(pagina);
+    } catch {
+      res.writeHead(404).end("No encontrado");
+    }
   }
 }).listen(PUERTO, "127.0.0.1", () => console.log("Sirviendo " + RAIZ + " en http://127.0.0.1:" + PUERTO));
