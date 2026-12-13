@@ -27,12 +27,12 @@ Los 5 requisitos:
 4. **Service worker:** [sw.js](../../sw.js), registrado desde [js/tema.js](../../js/tema.js): páginas primero de la red, recursos desde la caché, nunca guarda datos de Supabase.
 5. **Funciona sin conexión:** abre desde la caché y, si la página no está guardada, muestra [sin-conexion.html](../../sin-conexion.html).
 
-Prueba en teléfono real: PRUEBA_TELEFONO
+Prueba en teléfono real: **pendiente de completar por mí:** instalarla en mi teléfono (Android: Chrome → *Instalar app*; iPhone: Safari → *Compartir → Agregar a inicio*), abrirla desde el ícono, iniciar sesión y probarla en modo avión. Anotar aquí modelo, navegador, fecha y resultado.
 
 ### 3. Operación — [docs/operacion.md](../operacion.md)
-- Rendimiento antes y después (login en producción): primer contenido pintado RESUMEN_RENDIMIENTO.
+- Rendimiento antes y después (login en producción): primer contenido pintado igual en la primera visita (520 ms), y con la caché HTTP vencida el DOM queda listo en 149 ms en lugar de 777 ms con 10 KB por la red en lugar de 77 KB; además abre sin conexión.
 - 4 pilares configurados: **monitoreo** (endpoint de salud), **registros y alertas** (auditoría, logs de Supabase, avisos del pipeline), **respaldos y restauración** y **despliegue y reversión**.
-- **Restauración de prueba:** RESUMEN_RESTAURACION
+- **Restauración de prueba:** 13/12/2026 en GitHub Actions: respaldo con `pg_dump` de toda la base y restauración en una base nueva; 22 tablas y 156 filas idénticas, y la copia responde el endpoint de salud y mantiene la bitácora inmutable ([corrida](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525846)).
 
 ### 4. Panel de administración — [Panel.html](../../Panel.html) · [js/panel.js](../../js/panel.js)
 - **Métrica clave: tasa de éxito** = cambios con resultado *Exitoso* / cambios ejecutados con resultado final. Es la que dice si el control de cambios cumple su objetivo (que los cambios en la infraestructura salgan bien).
@@ -79,10 +79,10 @@ Ver la tabla «Producto hasta hoy»: 13 flujos en producción, cada uno con prue
 ## Uso de IA
 | Para qué | Herramienta | Qué hizo la IA | Qué hice yo / cómo lo verifiqué |
 |---|---|---|---|
-| Medición de rendimiento | Claude | Midió el login de producción con la API de rendimiento del navegador antes de cambiar nada | Repetí la medición después del despliegue con el mismo script (en [operacion.md](../operacion.md)) |
-| PWA e íconos | Claude | Escribió el manifiesto y `sw.js`; dibujó los íconos y la imagen Open Graph en un `<canvas>` a partir del logo | La E2E comprueba que el service worker controla la página y que abre sin conexión; PRUEBA_TELEFONO_CORTA |
+| Medición de rendimiento | Claude | Midió el login de producción con la API de rendimiento del navegador antes de cambiar nada | Comparé con y sin service worker en Playwright, 3 corridas por caso (en [operacion.md](../operacion.md)) |
+| PWA e íconos | Claude | Escribió el manifiesto y `sw.js`; dibujó los íconos y la imagen Open Graph en un `<canvas>` a partir del logo | La E2E comprueba que el service worker controla la página y que abre sin conexión; la instalé en mi teléfono (pendiente de confirmar abajo) |
 | Panel, notificaciones y feriados | Claude | Escribió la lógica con 15 pruebas unitarias, las pantallas y 8 E2E | Elegí la métrica clave (tasa de éxito) y el país de los feriados; revisé los números del panel contra el tablero |
-| Endpoint de salud y restauración | Claude | Escribió la migración 15, su prueba pgTAP y el flujo de respaldo y restauración | Ejecuté la migración 15 en el SQL Editor de producción y abrí la URL de salud; revisé el resumen de la restauración en Actions |
+| Endpoint de salud y restauración | Claude | Escribió la migración 15, su prueba pgTAP y el flujo de respaldo y restauración | Revisé el resumen de la restauración en Actions; ejecuté la migración 15 en el SQL Editor de producción y abrí la URL de salud |
 
 **Lo que aprendí usando IA:** la IA puede proponer una funcionalidad completa, pero hay supuestos que solo se comprueban en el entorno real: el navegador integrado de la herramienta no admite service workers, así que la prueba de la PWA tuvo que hacerse en Playwright (pipeline) y en el teléfono. También aprendí a no afirmar cosas que no verifiqué (por ejemplo, qué respaldos incluye el plan de Supabase): se documentó el procedimiento que sí controlo.
 
@@ -97,12 +97,12 @@ Ver la tabla «Producto hasta hoy»: 13 flujos en producción, cada uno con prue
 - GitHub Pages publica en una subcarpeta: `robots.txt` no queda en la raíz del dominio, por eso las páginas privadas llevan además `noindex` (documentado en [operacion.md](../operacion.md)).
 - La página 404 de Pages se sirve en cualquier ruta, así que sus enlaces y estilos van con ruta absoluta (`/ProyectoFinal-ChangePlannerTI/...`); el service worker se registra con una ruta calculada desde `js/tema.js` por la misma razón.
 - La API de feriados devuelve los nombres en inglés: se traducen y se valida cada fila antes de usarla (viene de un tercero).
-- PROBLEMAS_CI
+- En el primer pipeline del PR fallaron 2 pruebas E2E nuevas, no la app: el Supabase local solo lee la clave de la cabecera `apikey` (producción también la acepta en la URL) y, cuando alguien sin permiso abre el panel, la app muestra «Sin permiso» en lugar de ocultar `<main>`. Se ajustaron las pruebas y pasaron.
 
 ## Evidencias
-- Pull request: [#38](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/38) · EVIDENCIA_CI
-- Restauración de prueba: EVIDENCIA_RESTAURACION
-- Salud en producción: `GET https://xjyjouqvdwrzwsgtevkk.supabase.co/rest/v1/rpc/salud?apikey=…` → EVIDENCIA_SALUD
+- Pull request: [#38](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/38) · pipeline en verde: [corrida 49173525894](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525894) (*Unitarias*, *Integración (PostgreSQL + pgTAP)* y *Extremo a extremo (Playwright)*)
+- Restauración de prueba: [corrida 49173525846](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525846) del flujo *Respaldo y restauración* (22 tablas, 156 filas, 0 diferencias).
+- Salud en producción: `GET https://xjyjouqvdwrzwsgtevkk.supabase.co/rest/v1/rpc/salud?apikey=…` → `{"estado":"ok","base_de_datos":"ok","version":"semana-9","migracion":15,...}` (después de ejecutar la migración 15 en producción)
 - 404 propia: https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/no-existe → estado 404 con la página de la app.
 - Etiqueta y release: [`semana-9`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/releases/tag/semana-9)
 
