@@ -42,9 +42,9 @@ jobs:
         run: |
           DB=supabase_db_changeplanner-ti
           docker exec $DB psql -U postgres -v ON_ERROR_STOP=1 -c "create database restaurada"
-          # Algunas extensiones propias de Supabase (p. ej. pg_graphql, vault) avisan que ya existen: se cuentan
+          # La base es nueva: no hace falta --clean. Los objetos que Supabase crea en toda base (extensiones, esquemas) pueden avisar que ya existen: se cuentan
           # los avisos, pero lo que decide el resultado es la comparación de datos del paso siguiente
-          docker exec $DB pg_restore -U postgres -d restaurada --clean --if-exists /tmp/respaldo.dump 2> errores.txt || true
+          docker exec $DB pg_restore -U postgres -d restaurada /tmp/respaldo.dump 2> errores.txt || true
           echo "Avisos de pg_restore: $(grep -c 'error:' errores.txt || true)"; head -20 errores.txt
           echo "Restauración en $(( $(date -u +%s) - INICIO )) s"
 
