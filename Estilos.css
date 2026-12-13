@@ -4363,3 +4363,25 @@ dialog.dialogo-inactividad.cerrando { animation: hielo-salida 0.22s ease both; }
 #btn-inactividad-seguir, #btn-aceptar-privacidad { background: var(--azul-oscuro); border-color: var(--azul-oscuro); color: #FFFFFF; box-shadow: 0 8px 20px rgba(1, 56, 100, 0.28); }
 #btn-inactividad-seguir:hover, #btn-aceptar-privacidad:hover { background: #015C8A; border-color: #015C8A; }
 [data-tema="noche"] #btn-inactividad-seguir, [data-tema="noche"] #btn-aceptar-privacidad { background: var(--naranja); border-color: var(--naranja); color: var(--azul-noche); }
+/* =====================================================================
+   31. FONDO INSTITUCIONAL DEL LOGIN (colores Banpaís) · duotono azul
+   Solo cambia la capa de fondo de login.html y restablecer.html; la tarjeta
+   queda igual. Reutiliza img/fondo-login.svg en escala de grises y la tiñe
+   de azul oscuro #013864 a azul innovación #01C2D4.
+   ===================================================================== */
+.pagina-acceso { background: #013864; }
+.pagina-acceso::before {
+  background: url("img/fondo-login.svg") center / cover no-repeat, #013864;
+  filter: grayscale(1) contrast(1.15) brightness(0.95);
+}
+.pagina-acceso::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 50% 45%, rgba(1, 194, 212, 0.18), transparent 70%),
+    linear-gradient(135deg, #00213F 0%, #013864 45%, #0274A0 80%, #01C2D4 100%);
+  mix-blend-mode: color;
+}
