@@ -76,8 +76,9 @@ test("el endpoint de salud responde JSON sin sesión y sin datos del negocio", a
   const url = process.env.SUPABASE_URL;
   const clave = process.env.SUPABASE_ANON_KEY;
   test.skip(!url || !clave, "solo con Supabase local");
-  const resp = await request.get(url + "/rest/v1/rpc/salud?apikey=" + clave);
-  expect(resp.ok()).toBe(true);
+  // En producción la clave va en la URL (?apikey=); el gateway del Supabase local solo la lee de la cabecera
+  const resp = await request.get(url + "/rest/v1/rpc/salud", { headers: { apikey: clave } });
+  expect(resp.status(), await resp.text()).toBe(200);
   expect(resp.headers()["content-type"]).toContain("application/json");
   const salud = await resp.json();
   expect(salud.estado).toBe("ok");
@@ -109,7 +110,9 @@ test("el Visualizador no ve el panel ni en el menú ni por la dirección", async
   await iniciarSesion(page, CUENTAS.visualizador, "index.html");
   await expect(page.locator("header nav a", { hasText: "Panel" })).toHaveCount(0);
   await page.goto("Panel.html");
-  await expect(page.locator("main")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Sin permiso" })).toBeVisible();
+  await expect(page.locator("#embudo")).toHaveCount(0);
+  await expect(page.locator("#btn-csv")).toHaveCount(0);
 });
 
 test("la campana de notificaciones muestra los avisos del rol", async ({ page }) => {
