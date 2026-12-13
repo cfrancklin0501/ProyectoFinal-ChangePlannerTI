@@ -293,19 +293,7 @@
       const caja = document.createElement("div");
       caja.id = "sesion";
       caja.className = "sesion";
-      const quien = document.createElement("span");
-      quien.className = "sesion-quien"; // se despliega al pasar el cursor sobre «Cerrar sesión»
-      quien.textContent = perfil.nombre_completo + " · ";
-      const rol = document.createElement("strong");
-      rol.className = "rol";
-      rol.textContent = perfil.tipo === "local" ? "Usuario local" : perfil.rol;
-      quien.append(rol);
-      const salir = document.createElement("button");
-      salir.type = "button";
-      salir.className = "btn-salir";
-      salir.textContent = "Cerrar sesión";
-      salir.addEventListener("click", () => cerrarSesion());
-      caja.append(quien, salir);
+      caja.append(crearMenuCuenta(perfil));
       header.prepend(caja);
     }
   }
@@ -420,6 +408,182 @@
     document.body.append(dlg);
     dlg.showModal();
     boton.focus();
+  }
+
+  // ---- Menú de cuenta y confirmación de cierre (semana 9) ----
+  // En la cabecera queda solo el avatar con las iniciales. Al pulsarlo se abre un panel de hielo con
+  // el nombre, el correo (o el usuario local), el rol y tres acciones: cambiar contraseña, tema y cerrar sesión.
+  // «Cerrar sesión» pide confirmación en una ventana con el fondo desenfocado.
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const ICONOS = {
+    llave: ["M7 15a4 4 0 1 1 3.9-5H21v3h-2v3h-3v-3h-5.1A4 4 0 0 1 7 15z", "M7 11.5v.01"],
+    luna: ["M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"],
+    sol: ["M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z", "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"],
+    salir: ["M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2", "M9 12h12M18 9l3 3-3 3"],
+    cerrar: ["M6 6l12 12M18 6L6 18"]
+  };
+  function icono(nombre) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "icono-cuenta");
+    for (const d of ICONOS[nombre]) {
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", d);
+      svg.append(p);
+    }
+    return svg;
+  }
+  function nodo(etiqueta, clase, texto) {
+    const n = document.createElement(etiqueta);
+    if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+  function datosCuenta(perfil) {
+    const local = perfil.tipo === "local";
+    return {
+      nombre: perfil.nombre_completo || (local ? perfil.usuario : perfil.correo) || "Usuario",
+      contacto: local ? "Usuario: " + (perfil.usuario || "") : (perfil.correo || ""),
+      rol: local ? "Usuario local" : (perfil.rol || "")
+    };
+  }
+  function avatar(nombre, clase) {
+    const a = nodo("span", "avatar-cuenta " + clase, window.LOGICA ? window.LOGICA.iniciales(nombre) : "?");
+    a.setAttribute("aria-hidden", "true");
+    return a;
+  }
+
+  function crearMenuCuenta(perfil) {
+    const d = datosCuenta(perfil);
+    const boton = nodo("button", "btn-cuenta");
+    boton.type = "button";
+    boton.id = "btn-cuenta";
+    boton.setAttribute("aria-haspopup", "dialog");
+    boton.setAttribute("aria-expanded", "false");
+    boton.setAttribute("aria-controls", "panel-cuenta");
+    boton.setAttribute("aria-label", "Cuenta de " + d.nombre + " (" + d.rol + ")");
+    boton.title = d.nombre + " · " + d.rol;
+    boton.append(avatar(d.nombre, "avatar-chico"));
+
+    const panel = nodo("div", "panel-cuenta");
+    panel.id = "panel-cuenta";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Tu cuenta");
+    panel.hidden = true;
+
+    const cerrar = nodo("button", "panel-cuenta-cerrar");
+    cerrar.type = "button";
+    cerrar.setAttribute("aria-label", "Cerrar el menú de cuenta");
+    cerrar.append(icono("cerrar"));
+
+    const tarjeta = nodo("div", "cuenta-tarjeta");
+    const ficha = nodo("div", "cuenta-ficha");
+    const textos = nodo("div", "cuenta-textos");
+    textos.append(nodo("strong", "cuenta-nombre", d.nombre), nodo("span", "cuenta-contacto", d.contacto), nodo("span", "cuenta-rol", d.rol));
+    ficha.append(avatar(d.nombre, "avatar-grande"), textos);
+
+    const fila = (id, nombreIcono, texto) => {
+      const b = nodo("button", "cuenta-fila");
+      b.type = "button";
+      b.id = id;
+      b.append(icono(nombreIcono), nodo("span", "", texto));
+      return b;
+    };
+    const contrasena = fila("btn-cuenta-contrasena", "llave", "Cambiar contraseña");
+    contrasena.addEventListener("click", () => { window.location.href = "restablecer.html"; });
+    const tema = fila("btn-cuenta-tema", "luna", "");
+    const pintarTema = () => {
+      const noche = document.documentElement.dataset.tema === "noche";
+      tema.replaceChildren(icono(noche ? "sol" : "luna"), nodo("span", "", noche ? "Cambiar a modo día" : "Cambiar a modo noche"));
+    };
+    pintarTema();
+    tema.addEventListener("click", () => {
+      const interruptor = document.getElementById("btn-tema");
+      if (interruptor) interruptor.click();
+      pintarTema();
+    });
+    const salir = fila("btn-cuenta-salir", "salir", "Cerrar sesión");
+    salir.classList.add("cuenta-salir");
+    salir.addEventListener("click", () => { cerrarPanel(false); confirmarCierre(perfil); });
+
+    tarjeta.append(ficha, contrasena, tema, salir);
+    panel.append(cerrar, tarjeta);
+    document.body.append(panel);
+
+    // El panel va en <body> (posición fija bajo el avatar) para que su desenfoque tome toda la página
+    // Se alinea con el borde del avatar más cercano (a la derecha en escritorio, a la izquierda en teléfonos)
+    function ubicar() {
+      const r = boton.getBoundingClientRect();
+      const ancho = panel.offsetWidth;
+      const izquierda = r.left + r.width / 2 < window.innerWidth / 2;
+      const x = izquierda ? r.left : r.right - ancho;
+      panel.style.setProperty("--panel-top", Math.round(r.bottom + 10) + "px");
+      panel.style.setProperty("--panel-izquierda", Math.round(Math.min(Math.max(8, x), window.innerWidth - ancho - 8)) + "px");
+      panel.classList.toggle("desde-izquierda", izquierda);
+    }
+    function abrirPanel() {
+      pintarTema();
+      panel.hidden = false;
+      ubicar();
+      panel.classList.remove("cerrando");
+      boton.setAttribute("aria-expanded", "true");
+      contrasena.focus();
+    }
+    function cerrarPanel(devolverFoco) {
+      if (panel.hidden) return;
+      boton.setAttribute("aria-expanded", "false");
+      panel.classList.add("cerrando");
+      setTimeout(() => { if (panel.classList.contains("cerrando")) panel.hidden = true; }, 180);
+      if (devolverFoco) boton.focus();
+    }
+    boton.addEventListener("click", () => (panel.hidden || panel.classList.contains("cerrando") ? abrirPanel() : cerrarPanel(true)));
+    cerrar.addEventListener("click", () => cerrarPanel(true));
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !panel.hidden) cerrarPanel(true); });
+    document.addEventListener("pointerdown", (ev) => {
+      if (!panel.hidden && !panel.contains(ev.target) && !boton.contains(ev.target)) cerrarPanel(false);
+    });
+    window.addEventListener("resize", () => { if (!panel.hidden) ubicar(); });
+    window.addEventListener("scroll", () => { if (!panel.hidden) ubicar(); }, { passive: true });
+    return boton;
+  }
+
+  let dlgSalir = null;
+  function confirmarCierre(perfil) {
+    if (!dlgSalir) {
+      const d = datosCuenta(perfil);
+      dlgSalir = nodo("dialog", "dialogo-hielo dialogo-salir");
+      dlgSalir.id = "confirmar-salir";
+      dlgSalir.setAttribute("aria-labelledby", "salir-titulo");
+      const marca = nodo("div", "salir-icono");
+      marca.append(icono("salir"));
+      const titulo = nodo("h2", "", "¿Deseas cerrar tu sesión?");
+      titulo.id = "salir-titulo";
+      const quien = nodo("div", "salir-quien");
+      const textos = nodo("div", "cuenta-textos");
+      textos.append(nodo("strong", "cuenta-nombre", d.nombre), nodo("span", "cuenta-rol", d.rol));
+      quien.append(avatar(d.nombre, "avatar-mediano"), textos);
+      const texto = nodo("p", "salir-texto", "Tendrás que iniciar sesión de nuevo para volver a ChangePlanner TI.");
+      const si = nodo("button", "", "Sí, cerrar sesión");
+      si.type = "button";
+      si.id = "btn-confirmar-salir";
+      si.addEventListener("click", () => { si.disabled = true; cerrarSesion(); });
+      const no = nodo("button", "btn-texto", "Seguir en la sesión");
+      no.type = "button";
+      no.id = "btn-cancelar-salir";
+      const cerrarDialogo = () => {
+        dlgSalir.classList.add("cerrando");
+        setTimeout(() => { dlgSalir.classList.remove("cerrando"); dlgSalir.close(); document.getElementById("btn-cuenta").focus(); }, 200);
+      };
+      no.addEventListener("click", cerrarDialogo);
+      dlgSalir.addEventListener("cancel", (ev) => { ev.preventDefault(); cerrarDialogo(); });
+      const pie = nodo("div", "salir-pie");
+      pie.append(si, no);
+      dlgSalir.append(marca, titulo, quien, texto, pie);
+      document.body.append(dlgSalir);
+    }
+    dlgSalir.showModal();
+    document.getElementById("btn-cancelar-salir").focus();
   }
 
   // ---- Cierre de sesión por inactividad (semana 9) ----

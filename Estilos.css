@@ -4278,7 +4278,7 @@ body.pagina-tablero::before {
 /* =====================================================================
    30. AVISO DE INACTIVIDAD (hielo traslúcido) · semana 9
    ===================================================================== */
-dialog.dialogo-inactividad {
+dialog.dialogo-inactividad, dialog.dialogo-salir {
   width: min(27rem, calc(100vw - 2rem));
   padding: 1.8rem 1.8rem 1.4rem;
   text-align: center;
@@ -4296,7 +4296,7 @@ dialog.dialogo-inactividad {
   animation: hielo-entrada 0.5s var(--curva) both;
 }
 /* Escarcha que se mueve despacio dentro del cristal */
-dialog.dialogo-inactividad::before {
+dialog.dialogo-inactividad::before, dialog.dialogo-salir::before {
   content: "";
   position: absolute;
   inset: -30%;
@@ -4307,7 +4307,7 @@ dialog.dialogo-inactividad::before {
   animation: escarcha-cristales 9s linear infinite;
 }
 dialog.dialogo-inactividad > * { position: relative; }
-dialog.dialogo-inactividad::backdrop {
+dialog.dialogo-inactividad::backdrop, dialog.dialogo-salir::backdrop {
   background: rgba(1, 26, 48, 0.32);
   -webkit-backdrop-filter: blur(8px) saturate(1.2);
   backdrop-filter: blur(8px) saturate(1.2);
@@ -4345,7 +4345,7 @@ dialog.dialogo-inactividad.cerrando { animation: hielo-salida 0.22s ease both; }
 /* Último minuto: el anillo pasa a naranja y late */
 .dialogo-inactividad.urgente .inactividad-arco { stroke: var(--naranja); filter: drop-shadow(0 0 8px rgba(255, 185, 29, 0.7)); }
 .dialogo-inactividad.urgente .inactividad-reloj { animation: latido-suave 1.2s ease-in-out infinite; }
-[data-tema="noche"] dialog.dialogo-inactividad {
+[data-tema="noche"] dialog.dialogo-inactividad, [data-tema="noche"] dialog.dialogo-salir {
   color: #E6EEF6;
   border-color: rgba(255, 255, 255, 0.16);
   background:
@@ -4385,3 +4385,174 @@ dialog.dialogo-inactividad.cerrando { animation: hielo-salida 0.22s ease both; }
     linear-gradient(135deg, #00213F 0%, #013864 45%, #0274A0 80%, #01C2D4 100%);
   mix-blend-mode: color;
 }
+
+/* =====================================================================
+   32. MENÚ DE CUENTA Y CONFIRMACIÓN DE CIERRE (hielo) · semana 9
+   En la cabecera queda el avatar; el panel se abre bajo él (fijo, en <body>).
+   ===================================================================== */
+header.cabecera .sesion,
+header.cabecera.compacta .sesion,
+header.cabecera .sesion:hover,
+header.cabecera .sesion:focus-within {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.avatar-cuenta {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--azul-oscuro);
+  background: linear-gradient(140deg, #7DE6F0, var(--azul-innovacion) 60%, #0298B8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.avatar-chico { width: 2.5rem; height: 2.5rem; font-size: 0.9rem; }
+.avatar-mediano { width: 2.9rem; height: 2.9rem; font-size: 1rem; }
+.avatar-grande { width: 3.6rem; height: 3.6rem; font-size: 1.25rem; }
+header .btn-cuenta {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 2px var(--naranja), 0 6px 18px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.25s var(--curva), box-shadow 0.25s;
+}
+header .btn-cuenta:hover { transform: scale(1.06); box-shadow: 0 0 0 3px var(--naranja), 0 8px 22px rgba(0, 0, 0, 0.3); background: rgba(255, 255, 255, 0.18); }
+header .btn-cuenta[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--azul-innovacion), 0 8px 22px rgba(0, 0, 0, 0.3); }
+header .btn-cuenta:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+
+.panel-cuenta {
+  position: fixed;
+  top: var(--panel-top, 4.5rem);
+  left: var(--panel-izquierda, auto);
+  z-index: 60;
+  width: min(23rem, calc(100vw - 1rem));
+  padding: 0.75rem;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(1, 194, 212, 0.2), transparent 60%),
+    linear-gradient(165deg, rgba(10, 34, 62, 0.86), rgba(5, 22, 42, 0.9));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 26px 60px rgba(0, 12, 28, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform-origin: calc(100% - 1.4rem) 0;
+  animation: panel-cuenta-entrada 0.28s var(--curva) both;
+}
+.panel-cuenta[hidden] { display: none; }
+.panel-cuenta.cerrando { animation: panel-cuenta-salida 0.18s ease both; }
+@keyframes panel-cuenta-entrada { from { opacity: 0; transform: translateY(-8px) scale(0.94); filter: blur(4px); } }
+@keyframes panel-cuenta-salida { to { opacity: 0; transform: translateY(-6px) scale(0.96); } }
+.panel-cuenta .panel-cuenta-cerrar {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 0 0 0.5rem auto;
+  padding: 0;
+  color: #FFFFFF;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+.panel-cuenta .panel-cuenta-cerrar:hover { background: rgba(255, 255, 255, 0.12); }
+.icono-cuenta { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cuenta-tarjeta {
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cuenta-ficha { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.1rem 1.1rem; }
+.cuenta-textos { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.3; }
+.cuenta-nombre { font-size: 1.12rem; font-weight: 600; overflow-wrap: anywhere; }
+.cuenta-contacto { font-size: 0.85rem; color: #B8CCDD; overflow-wrap: anywhere; }
+.cuenta-rol {
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #7DE6F0;
+  background: rgba(1, 194, 212, 0.18);
+  border: 1px solid rgba(1, 194, 212, 0.35);
+  border-radius: 999px;
+}
+.panel-cuenta .cuenta-fila {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.95rem 1.2rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  color: #FFFFFF;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.2s, padding-left 0.25s var(--curva);
+}
+.panel-cuenta .cuenta-fila:hover, .panel-cuenta .cuenta-fila:focus-visible { background: rgba(255, 255, 255, 0.08); padding-left: 1.45rem; outline: none; }
+.panel-cuenta .cuenta-fila .icono-cuenta { color: #9FE6EE; }
+.panel-cuenta .cuenta-salir:hover .icono-cuenta, .panel-cuenta .cuenta-salir:focus-visible .icono-cuenta { color: var(--naranja); }
+
+/* Confirmación de cierre: mismo cristal que el aviso de inactividad */
+dialog.dialogo-salir { width: min(25rem, calc(100vw - 2rem)); }
+.salir-icono {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 0.8rem;
+  border-radius: 50%;
+  color: var(--naranja);
+  background: var(--azul-oscuro);
+  box-shadow: 0 10px 24px rgba(1, 56, 100, 0.35), 0 0 0 6px rgba(1, 194, 212, 0.18);
+  animation: latido-suave 2.4s ease-in-out infinite;
+}
+.salir-icono .icono-cuenta { width: 1.9rem; height: 1.9rem; }
+.dialogo-salir h2 { margin: 0 0 0.9rem; color: var(--azul-oscuro); }
+.salir-quien {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  border-radius: 14px;
+  background: rgba(1, 56, 100, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.salir-quien .cuenta-nombre { font-size: 1rem; color: var(--azul-oscuro); }
+.salir-quien .cuenta-rol { color: #0274A0; background: rgba(1, 194, 212, 0.14); }
+.salir-texto { margin: 0.9rem 0 1.2rem; font-size: 0.92rem; }
+.salir-pie { display: flex; flex-direction: column; gap: 0.5rem; }
+.salir-pie button { width: 100%; margin: 0; }
+#btn-confirmar-salir { background: var(--azul-oscuro); border-color: var(--azul-oscuro); color: #FFFFFF; box-shadow: 0 8px 20px rgba(1, 56, 100, 0.28); }
+#btn-confirmar-salir:hover { background: #015C8A; border-color: #015C8A; }
+[data-tema="noche"] .dialogo-salir h2, [data-tema="noche"] .salir-quien .cuenta-nombre { color: #FFFFFF; }
+[data-tema="noche"] .salir-quien { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); }
+[data-tema="noche"] .salir-quien .cuenta-rol { color: #7DE6F0; }
+[data-tema="noche"] #btn-confirmar-salir { background: var(--naranja); border-color: var(--naranja); color: var(--azul-noche); }
+@media (prefers-reduced-motion: reduce) {
+  .panel-cuenta, .panel-cuenta.cerrando, .salir-icono { animation: none !important; }
+  .btn-cuenta, .panel-cuenta .cuenta-fila { transition: none; }
+}
+@media print { .panel-cuenta { display: none; } }
+dialog.dialogo-salir > * { position: relative; }
+dialog.dialogo-salir.cerrando { animation: hielo-salida 0.2s ease both; }
+.panel-cuenta.desde-izquierda { transform-origin: 1.4rem 0; }

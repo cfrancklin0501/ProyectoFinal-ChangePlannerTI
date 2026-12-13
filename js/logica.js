@@ -86,6 +86,16 @@
     return ruta;
   }
 
+  // ---- Menú de cuenta (semana 9) ----
+  // «Francklin Deras» → «FD»; una sola palabra → su primera letra; sin nombre → «?»
+  function iniciales(nombre) {
+    const partes = String(nombre || "").trim().split(/\s+/).filter((p) => /^\p{L}/u.test(p));
+    if (!partes.length) return "?";
+    const primera = partes[0].charAt(0);
+    const ultima = partes.length > 1 ? partes[partes.length - 1].charAt(0) : "";
+    return (primera + ultima).toLocaleUpperCase("es");
+  }
+
   // ---- Cierre de sesión por inactividad (semana 9) ----
   // Tras 1 hora sin uso se cierra la sesión; 10 minutos antes se avisa y se pregunta si se quiere seguir.
   const INACTIVIDAD = { cerrarMs: 60 * 60 * 1000, avisoMs: 50 * 60 * 1000 };
@@ -779,7 +789,7 @@
     fechaIso, semanaIso, valorSemana, parseSemana,
     LIMITE_CAMBIOS, limpiarTexto, contieneEnAlguna, hayFiltros, rutaConsulta, textoSinResultados, textoConteo,
     LIMITE_CONSULTA, rutaConsultaRegistro, motivoNoModificable, valoresDesdeCambio,
-    INACTIVIDAD, estadoInactividad, cuentaRegresiva,
+    INACTIVIDAD, estadoInactividad, cuentaRegresiva, iniciales,
     DOMINIO_LOCAL, PANTALLAS, correoDeIngreso, esCorreoLocal, normalizarUsuarioLocal, validarUsuarioLocal,
     validarContrasenaLocal, puedeUsar, primeraPagina, resumenPantallas,
     necesitaEstatus, rutaMci, semanaDe, tituloMci, pivoteMci, escalaMci, archivoMci,
