@@ -44,3 +44,16 @@ describe("cuentaRegresiva", () => {
     assert.equal(L.cuentaRegresiva(-3000), "0:00");
   });
 });
+
+describe("iniciales (menú de cuenta)", () => {
+  test("primera letra del primer y del último nombre", () => {
+    assert.equal(L.iniciales("Francklin Deras"), "FD");
+    assert.equal(L.iniciales("  andrés   admin  (demo) "), "AA");
+    assert.equal(L.iniciales("Ángel"), "Á");
+  });
+  test("sin nombre", () => {
+    assert.equal(L.iniciales(""), "?");
+    assert.equal(L.iniciales(null), "?");
+    assert.equal(L.iniciales("(demo)"), "?");
+  });
+});
