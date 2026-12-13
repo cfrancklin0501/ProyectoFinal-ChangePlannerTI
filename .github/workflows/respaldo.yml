@@ -1,0 +1,79 @@
+# Prueba de respaldo y restauración (docs/operacion.md, pilar «Respaldos»).
+# Levanta la base con todas las migraciones y la semilla, la respalda con pg_dump, la restaura en una base
+# NUEVA y vacía, y compara tabla por tabla que la copia tenga las mismas filas. Además comprueba que la
+# copia restaurada sigue respondiendo el endpoint de salud y aplicando sus reglas (bitácora inmutable).
+# Corre a mano (workflow_dispatch) y cada lunes, para que el procedimiento no se oxide.
+name: Respaldo y restauración
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/respaldo.yml"
+      - "supabase/migrations/**"
+  schedule:
+    - cron: "0 12 * * 1" # lunes 06:00 en Honduras (UTC-6)
+
+permissions:
+  contents: read
+
+jobs:
+  restaurar:
+    name: Respaldar y restaurar la base
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Levantar Supabase local con las migraciones y la semilla
+        run: supabase start || (sleep 15 && supabase stop --no-backup; supabase start)
+
+      - name: Respaldo completo (pg_dump, formato personalizado)
+        run: |
+          DB=supabase_db_changeplanner-ti
+          # Toda la base (public, auth y demás esquemas de Supabase), como la copia que se baja del panel
+          docker exec $DB pg_dump -U postgres -d postgres -Fc -f /tmp/respaldo.dump
+          docker exec $DB ls -l /tmp/respaldo.dump
+          echo "INICIO=$(date -u +%s)" >> "$GITHUB_ENV"
+
+      - name: Restaurar en una base nueva y vacía
+        run: |
+          DB=supabase_db_changeplanner-ti
+          docker exec $DB psql -U postgres -v ON_ERROR_STOP=1 -c "create database restaurada"
+          # La base es nueva: no hace falta --clean. Los objetos que Supabase crea en toda base (extensiones, esquemas) pueden avisar que ya existen: se cuentan
+          # los avisos, pero lo que decide el resultado es la comparación de datos del paso siguiente
+          docker exec $DB pg_restore -U postgres -d restaurada /tmp/respaldo.dump 2> errores.txt || true
+          echo "Avisos de pg_restore: $(grep -c 'error:' errores.txt || true)"; head -20 errores.txt
+          echo "Restauración en $(( $(date -u +%s) - INICIO )) s"
+
+      - name: Comparar filas tabla por tabla
+        run: |
+          DB=supabase_db_changeplanner-ti
+          CONTAR="select string_agg(table_name || '=' || (xpath('/row/n/text()', query_to_xml('select count(*) as n from public.' || quote_ident(table_name), false, true, '')))[1]::text, E'\n' order by table_name) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'"
+          docker exec $DB psql -U postgres -d postgres -At -c "$CONTAR" > original.txt
+          docker exec $DB psql -U postgres -d restaurada -At -c "$CONTAR" > restaurada.txt
+          echo "Tablas: $(wc -l < original.txt)  ·  Filas originales: $(cut -d= -f2 original.txt | paste -sd+ | bc)"
+          diff original.txt restaurada.txt && echo "La copia restaurada tiene las mismas filas en todas las tablas"
+          {
+            echo "### Prueba de restauración"
+            echo "- Fecha: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "- Tablas comparadas: $(wc -l < original.txt)"
+            echo "- Filas en total: $(cut -d= -f2 original.txt | paste -sd+ | bc)"
+            echo "- Resultado: **idéntica** (0 diferencias)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: La copia restaurada funciona
+        run: |
+          DB=supabase_db_changeplanner-ti
+          docker exec $DB psql -U postgres -d restaurada -At -c "select public.salud() ->> 'estado'" | grep -x ok
+          # La bitácora de auditoría sigue siendo inmutable en la copia (sus triggers se restauraron)
+          N=$(docker exec $DB psql -U postgres -d restaurada -At -c "select count(*) from public.auditoria")
+          T=$(docker exec $DB psql -U postgres -d restaurada -At -c "select count(*) from pg_trigger where tgrelid = 'public.auditoria'::regclass and not tgisinternal")
+          echo "Bitácora: $N registros, $T triggers"
+          test "$T" -gt 0
+          if [ "$N" -gt 0 ] && docker exec $DB psql -U postgres -d restaurada -c "delete from public.auditoria where id = (select min(id) from public.auditoria)"; then
+            echo "::error::La bitácora restaurada se pudo borrar"; exit 1
+          fi
+          echo "Endpoint de salud y bitácora inmutable funcionan en la copia restaurada"

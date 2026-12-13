@@ -6,6 +6,18 @@ Aplicación web para registrar qué persona realiza cambios en la infraestructur
 
 Cada cambio pasa por tres etapas: **Registrado → Aprobado en sesión → Ejecutado**.
 
+Se instala como app (PWA) en el teléfono o la computadora: en Android/Chrome, menú **Instalar app**; en iPhone/Safari, **Compartir → Agregar a inicio**.
+
+### URLs para la verificación
+| Qué | URL |
+|---|---|
+| Inicio | https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/ |
+| Login | https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/login.html |
+| Ruta privada | https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/Panel.html (solo Administrador) |
+| Endpoint de salud (JSON) | https://xjyjouqvdwrzwsgtevkk.supabase.co/rest/v1/rpc/salud?apikey=sb_publishable_mKrreg_su8by8mJ2V9H7CQ_Yh_kpeiy |
+
+La clave de la URL de salud es la **publishable** (pública por diseño, la misma que lleva `js/config.js`); la función solo devuelve el estado, nunca datos ([docs/operacion.md](docs/operacion.md)).
+
 **Token de propiedad:** LEARN-CAP-9CCE709E
 
 [![Pruebas](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/workflows/pruebas.yml/badge.svg)](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/workflows/pruebas.yml)
@@ -27,6 +39,11 @@ Los permisos se verifican en el servidor. Detalle y cuentas de demostración en 
 ## Estructura
 ```
 index.html                 Inicio: tablero gerencial animado (todos los roles)
+Panel.html                 Panel de administración: métrica clave, embudo y reportes exportables (Administrador)
+404.html, sin-conexion.html Página 404 propia y página sin conexión de la PWA
+manifest.webmanifest, sw.js PWA: manifiesto y service worker (caché del sitio, sin datos)
+robots.txt, sitemap.xml    Qué indexan los buscadores
+salud.json                 Estado del sitio estático (la salud completa es la función salud())
 login.html                 Iniciar sesión, crear cuenta, recuperar contraseña
 restablecer.html           Nueva contraseña (enlace del correo de recuperación)
 RegistrarCambio.html       Registrar cambio (Administrador)
@@ -50,7 +67,7 @@ docs/                      Documentación
 ```
 
 ## Puesta en marcha
-1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 14).
+1. En Supabase, abre **SQL Editor** y ejecuta en orden los archivos de `supabase/migrations/` (1 a 15).
 2. (Solo desarrollo) Ejecuta `supabase/seed.sql` para cargar datos de ejemplo.
 3. En **Authentication → URL Configuration** pon la URL pública del sitio en *Site URL* y agrega `https://TU-SITIO/login.html` y `https://TU-SITIO/restablecer.html` en *Redirect URLs*.
 4. Crea las cuentas de demostración y ejecuta `supabase/cuentas-demo.sql`. Para tu propia cuenta, regístrate en la app y dale el rol Administrador desde el SQL Editor (está el ejemplo al final de ese archivo).
@@ -66,5 +83,6 @@ docs/                      Documentación
 - [Seguridad: 5 amenazas revisadas](docs/seguridad.md) · [Esquema exportado (21 tablas)](docs/db-export.json)
 - [Política de privacidad](privacidad.html)
 - [Arquitectura](docs/arquitectura.md) · [Decisiones](docs/decisiones/)
+- [Operación: rendimiento, monitoreo, registros, respaldos y despliegue](docs/operacion.md)
 - [Estrategia de pruebas](docs/pruebas.md) · [Pruebas con usuarios](docs/pruebas-usuarios.md) · [Issues de la prueba](docs/issues-semana-5.md)
-- Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md) · [semana 7](docs/bitacora/semana-7.md)
+- Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md) · [semana 7](docs/bitacora/semana-7.md) · [semana 8](docs/bitacora/semana-8.md) · [semana 9](docs/bitacora/semana-9.md)

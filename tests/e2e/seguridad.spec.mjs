@@ -11,7 +11,7 @@ const pngUnico = () => Buffer.concat([
 ]);
 
 const PAGINAS = ["index.html", "login.html", "restablecer.html", "RegistrarCambio.html", "CambiosRegistrados.html",
-  "CambiosSemanal.html", "Catalogos.html", "Usuarios.html", "Auditoria.html", "privacidad.html"];
+  "CambiosSemanal.html", "Catalogos.html", "Usuarios.html", "Auditoria.html", "privacidad.html", "Panel.html", "404.html", "sin-conexion.html"];
 
 test("cada página trae su CSP y el token de propiedad", async ({ request }) => {
   for (const p of PAGINAS) {

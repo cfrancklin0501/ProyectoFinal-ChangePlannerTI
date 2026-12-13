@@ -1,0 +1,10 @@
+# ChangePlanner TI · qué pueden indexar los buscadores
+# Las páginas públicas (inicio de sesión y privacidad) se indexan; las privadas llevan <meta name="robots" content="noindex">
+# y además exigen sesión, así que un buscador nunca ve datos.
+User-agent: *
+Allow: /
+Disallow: /ProyectoFinal-ChangePlannerTI/docs/
+Disallow: /ProyectoFinal-ChangePlannerTI/supabase/
+Disallow: /ProyectoFinal-ChangePlannerTI/tests/
+
+Sitemap: https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/sitemap.xml

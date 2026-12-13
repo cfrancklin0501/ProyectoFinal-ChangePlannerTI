@@ -781,7 +781,174 @@
     return filas;
   }
 
+  // ---- Panel de administración (semana 9 · Panel.html) ----
+  // Métrica clave: tasa de éxito = cambios con resultado «Exitoso» / cambios ejecutados con resultado final.
+  // Embudo principal: Registrado → Aprobado en sesión → Ejecutado → Exitoso.
+  const LIMITE_PANEL = 5000;
+  const COLUMNAS_PANEL = "id,fecha_ingreso,area,etapa,resultado,fecha_sesion,fecha_ejecucion,estado,clasificacion,actividad";
+
+  function rutaPanel(desde, hasta) {
+    let r = "v_cambios_detalle?select=" + COLUMNAS_PANEL;
+    if (desde) r += "&fecha_ingreso=gte." + encodeURIComponent(desde);
+    if (hasta) r += "&fecha_ingreso=lte." + encodeURIComponent(hasta);
+    return r + "&order=fecha_ingreso.asc&limit=" + LIMITE_PANEL;
+  }
+
+  const llegoA = (fila, paso) => {
+    const i = ETAPAS.indexOf(fila.etapa);
+    if (paso === "Exitoso") return fila.etapa === "Ejecutado" && fila.resultado === "Exitoso";
+    return i >= ETAPAS.indexOf(paso);
+  };
+
+  function embudoCambios(filas) {
+    const lista = filas || [];
+    const pasos = ["Registrado", "Aprobado en sesión", "Ejecutado", "Exitoso"];
+    let anterior = null;
+    return pasos.map((paso) => {
+      const cantidad = lista.filter((f) => llegoA(f, paso)).length;
+      const r = {
+        paso, cantidad,
+        delTotal: porcentaje(cantidad, lista.length),
+        delAnterior: anterior === null ? null : porcentaje(cantidad, anterior)
+      };
+      anterior = cantidad;
+      return r;
+    });
+  }
+
+  // Días entre dos fechas ISO (aaaa-mm-dd), sin zona horaria
+  function diasEntre(a, b) {
+    if (!a || !b) return null;
+    const ms = Date.UTC(...b.slice(0, 10).split("-").map((n, i) => Number(n) - (i === 1 ? 1 : 0))) -
+               Date.UTC(...a.slice(0, 10).split("-").map((n, i) => Number(n) - (i === 1 ? 1 : 0)));
+    return Math.round(ms / 86400000);
+  }
+
+  function metricasPanel(filas) {
+    const lista = filas || [];
+    const finales = lista.filter((f) => f.etapa === "Ejecutado" && RESULTADOS_FINALES.includes(f.resultado));
+    const exitosos = finales.filter((f) => f.resultado === "Exitoso").length;
+    const dias = lista.filter((f) => f.etapa === "Ejecutado")
+      .map((f) => diasEntre(f.fecha_ingreso, f.fecha_ejecucion))
+      .filter((d) => d !== null && d >= 0);
+    return {
+      total: lista.length,
+      ejecutados: finales.length,
+      exitosos,
+      fallidos: finales.filter((f) => f.resultado === "Fallido").length,
+      revertidos: finales.filter((f) => f.resultado === "Revertido").length,
+      tasaExito: porcentaje(exitosos, finales.length),
+      enProceso: lista.filter((f) => f.etapa !== "Ejecutado").length,
+      diasPromedio: dias.length ? Math.round((dias.reduce((a, d) => a + d, 0) / dias.length) * 10) / 10 : null
+    };
+  }
+
+  function porAreaPanel(filas) {
+    const mapa = new Map();
+    for (const f of filas || []) {
+      const k = f.area || "Sin área";
+      if (!mapa.has(k)) mapa.set(k, []);
+      mapa.get(k).push(f);
+    }
+    return [...mapa.entries()]
+      .map(([area, lista]) => Object.assign({ area }, metricasPanel(lista)))
+      .sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, "es"));
+  }
+
+  // Celda CSV segura: comillas dobles y sin fórmulas (=, +, -, @ al inicio se neutralizan para Excel)
+  function celdaCsv(valor, sep) {
+    let t = valor == null ? "" : String(valor);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+    return /["\n\r]/.test(t) || t.includes(sep || ",") ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+
+  function reportePanelCsv(filas, desde, hasta, sep) {
+    const s = sep || ",";
+    const linea = (valores) => valores.map((v) => celdaCsv(v, s)).join(s);
+    const m = metricasPanel(filas);
+    const out = [
+      linea(["Reporte del panel · ChangePlanner TI"]),
+      linea(["Período", (desde || "inicio") + " a " + (hasta || "hoy")]),
+      "",
+      linea(["Métrica clave", "Valor"]),
+      linea(["Cambios registrados", m.total]),
+      linea(["Ejecutados con resultado", m.ejecutados]),
+      linea(["Exitosos", m.exitosos]),
+      linea(["Tasa de éxito (%)", m.tasaExito == null ? "" : m.tasaExito]),
+      linea(["Días promedio de registro a ejecución", m.diasPromedio == null ? "" : m.diasPromedio]),
+      "",
+      linea(["Embudo", "Cantidad", "% del total", "% del paso anterior"]),
+      ...embudoCambios(filas).map((p) => linea([p.paso, p.cantidad, p.delTotal == null ? "" : p.delTotal, p.delAnterior == null ? "" : p.delAnterior])),
+      "",
+      linea(["Área", "Registrados", "Ejecutados", "Exitosos", "Tasa de éxito (%)"]),
+      ...porAreaPanel(filas).map((a) => linea([a.area, a.total, a.ejecutados, a.exitosos, a.tasaExito == null ? "" : a.tasaExito])),
+      "",
+      linea(["ID", "Fecha de ingreso", "Área", "Etapa", "Resultado", "Fecha de sesión", "Fecha de ejecución", "Aprobación semanal", "Clasificación", "Actividad"]),
+      ...(filas || []).map((f) => linea([f.id, f.fecha_ingreso, f.area, f.etapa, f.resultado, f.fecha_sesion, f.fecha_ejecucion, f.estado, f.clasificacion, f.actividad]))
+    ];
+    return out.join("\r\n");
+  }
+
+  const archivoReportePanel = (desde, hasta) => "reporte-panel_" + (desde || "inicio") + "_" + (hasta || "hoy") + ".csv";
+
+  // ---- Integración externa: feriados (API pública Nager.Date, js/feriados.js) ----
+  const NOMBRES_FERIADOS = {
+    "New Year's Day": "Año Nuevo", "Maundy Thursday": "Jueves Santo", "Holy Thursday": "Jueves Santo",
+    "Good Friday": "Viernes Santo", "Holy Saturday": "Sábado Santo", "America's Day": "Día de las Américas",
+    "Labour Day": "Día del Trabajo", "Independence Day": "Día de la Independencia",
+    "Francisco Morazán's Day/Soldier's Day": "Día de Francisco Morazán", "Columbus Day": "Día de la Raza",
+    "Army Day": "Día de las Fuerzas Armadas", "Christmas Day": "Navidad"
+  };
+
+  // Deja solo lo que la app necesita y descarta datos mal formados (la respuesta viene de un tercero)
+  function normalizarFeriados(datos) {
+    if (!Array.isArray(datos)) return [];
+    return datos
+      .filter((f) => f && typeof f.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.date))
+      .map((f) => {
+        const original = String(f.localName || f.name || "Feriado").slice(0, 80);
+        return { fecha: f.date, nombre: NOMBRES_FERIADOS[original] || NOMBRES_FERIADOS[f.name] || original };
+      });
+  }
+  const feriadoEn = (feriados, fecha) => (feriados || []).find((f) => f.fecha === fecha) || null;
+  const feriadosEntre = (feriados, desde, hasta) =>
+    (feriados || []).filter((f) => f.fecha >= desde && f.fecha <= hasta).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+  // ---- Notificaciones (semana 9 · js/notificaciones.js) ----
+  // Cambios aprobados en sesión cuya fecha de sesión ya pasó y siguen sin ejecutarse.
+  function notificacionesPendientes(rol, datos, hoy) {
+    const d = datos || {};
+    const lista = [];
+    if (rol === "Administrador") {
+      const atrasados = (d.cambios || []).filter((c) => c.etapa === "Aprobado en sesión" && c.fecha_sesion && c.fecha_sesion < hoy);
+      if (atrasados.length) lista.push({
+        id: "atrasados", tipo: "aviso", href: "CambiosRegistrados.html",
+        texto: atrasados.length + (atrasados.length === 1 ? " cambio aprobado sigue sin ejecutarse" : " cambios aprobados siguen sin ejecutarse")
+      });
+      const sinAprobar = (d.cambios || []).filter((c) => c.etapa === "Registrado").length;
+      if (sinAprobar) lista.push({
+        id: "registrados", tipo: "info", href: "CambiosRegistrados.html",
+        texto: sinAprobar + (sinAprobar === 1 ? " cambio espera aprobación en sesión" : " cambios esperan aprobación en sesión")
+      });
+    }
+    if (rol === "Administrador" || rol === "Aprobador") {
+      // Semana ya terminada, todavía abierta y con cambios: gerencia debe aprobarla o rechazarla
+      const semanas = (d.semanas || []).filter((s) => s.estado_semana === "Abierta" && s.fecha_fin && s.fecha_fin < hoy && (s.total_cambios || 0) > 0);
+      if (semanas.length) lista.push({
+        id: "semanas", tipo: "info", href: "CambiosSemanal.html",
+        texto: semanas.length + (semanas.length === 1 ? " semana con cambios está por aprobar" : " semanas con cambios están por aprobar")
+      });
+    }
+    if (d.feriado) lista.push({
+      id: "feriado-" + d.feriado.fecha, tipo: "info", href: null,
+      texto: "Próximo feriado: " + d.feriado.nombre + " (" + d.feriado.fecha + "). Evita programar cambios ese día."
+    });
+    return lista;
+  }
+
   return {
+    LIMITE_PANEL, rutaPanel, embudoCambios, diasEntre, metricasPanel, porAreaPanel, celdaCsv, reportePanelCsv, archivoReportePanel,
+    normalizarFeriados, feriadoEn, feriadosEntre, notificacionesPendientes,
     IMPORTAR_MAX_FILAS, IMPORTAR_TAMANO_MAX, COLUMNAS_IMPORTACION, normalizarEncabezado, mapearEncabezados,
     fechaDeSerieExcel, interpretarFecha, interpretarSiNo, buscarEnCatalogo, prepararFilaImportada, prepararImportacion,
     indiceColumna, leerCsv,
