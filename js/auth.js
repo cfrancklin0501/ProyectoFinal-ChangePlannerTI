@@ -513,8 +513,7 @@
     };
     pintarTema();
     tema.addEventListener("click", () => {
-      const interruptor = document.getElementById("btn-tema");
-      if (interruptor) interruptor.click();
+      if (window.TEMA) window.TEMA.alternar();
       pintarTema();
     });
     const salir = fila("btn-cuenta-salir", "salir", "Cerrar sesión");

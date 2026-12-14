@@ -34,9 +34,23 @@
   // Mantener sincronizadas otras pestañas abiertas
   window.addEventListener("storage", (ev) => { if (ev.key === CLAVE && ev.newValue) aplicar(ev.newValue); });
 
-  // Botón: sol y luna dentro de un interruptor; en la cabecera, o flotante en las páginas de acceso
+  // Cambia de modo y lo recuerda en este navegador. Lo usan el interruptor flotante (páginas de acceso)
+  // y la opción «Cambiar a modo noche/día» del menú de cuenta (js/auth.js).
+  function alternar() {
+    const nuevo = raiz.dataset.tema === "noche" ? "dia" : "noche";
+    try { localStorage.setItem(CLAVE, nuevo); } catch (e) { /* modo privado: solo esta visita */ }
+    raiz.classList.add("cambiando-tema");
+    aplicar(nuevo);
+    window.setTimeout(() => raiz.classList.remove("cambiando-tema"), 450);
+    return nuevo;
+  }
+  window.TEMA = { alternar, actual: () => raiz.dataset.tema };
+
+  // Interruptor de sol y luna: solo en las páginas públicas (login, restablecer, privacidad, 404), flotante.
+  // En las páginas con cabecera el modo se cambia desde el menú de cuenta.
   function crearBoton() {
     if (document.getElementById("btn-tema")) return;
+    if (document.querySelector("header.cabecera nav")) return; // páginas privadas: está en el menú de cuenta
     const b = document.createElement("button");
     b.type = "button";
     b.id = "btn-tema";
@@ -49,21 +63,9 @@
         '<svg class="tema-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>' +
         '<span class="tema-perilla"></span>' +
       "</span>";
-    b.addEventListener("click", () => {
-      const nuevo = raiz.dataset.tema === "noche" ? "dia" : "noche";
-      try { localStorage.setItem(CLAVE, nuevo); } catch (e) { /* modo privado: solo esta visita */ }
-      raiz.classList.add("cambiando-tema");
-      aplicar(nuevo);
-      window.setTimeout(() => raiz.classList.remove("cambiando-tema"), 450);
-    });
-
-    const marca = document.querySelector("header.cabecera .cabecera-marca");
-    if (marca) {
-      marca.append(b);
-    } else {
-      b.classList.add("flotante");
-      document.body.append(b);
-    }
+    b.addEventListener("click", alternar);
+    b.classList.add("flotante");
+    document.body.append(b);
     aplicar(raiz.dataset.tema);
   }
 

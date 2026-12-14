@@ -4804,3 +4804,49 @@ main:has(> #sin-conexion) {
   .banner-conexion, .banner-conexion.saliendo, .sin-conexion-tarjeta { animation: none; }
 }
 @media print { .banner-conexion { display: none; } }
+
+/* ==========================================================================
+   Cabecera · campana y cuenta con efecto hielo (semana 9)
+   Los dos botones miden lo mismo y van separados; el modo noche se cambia desde el menú de cuenta.
+   ========================================================================== */
+header.cabecera .sesion { display: flex; align-items: center; gap: 0.9rem; }
+header .btn-campana,
+header .btn-cuenta {
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0.2rem;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(1, 194, 212, 0.35), transparent 65%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07));
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 22px rgba(0, 12, 30, 0.35);
+  transition: transform 0.25s var(--curva), box-shadow 0.25s, border-color 0.25s;
+}
+header .btn-campana:hover,
+header .btn-cuenta:hover {
+  transform: translateY(-1px) scale(1.05);
+  border-color: rgba(255, 255, 255, 0.7);
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(1, 194, 212, 0.45), transparent 65%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 10px 26px rgba(0, 12, 30, 0.4);
+}
+header .btn-cuenta[aria-expanded="true"],
+header .btn-campana[aria-expanded="true"] { border-color: var(--azul-innovacion); box-shadow: 0 0 0 2px rgba(1, 194, 212, 0.55), 0 10px 26px rgba(0, 12, 30, 0.4); }
+header .btn-cuenta .avatar-chico {
+  width: 100%;
+  height: 100%;
+  color: #FFFFFF;
+  background: linear-gradient(150deg, rgba(1, 194, 212, 0.55), rgba(1, 56, 100, 0.35));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 20, 40, 0.45);
+}
+header .btn-campana .campana-globo { top: -3px; right: -3px; box-shadow: 0 0 0 2px var(--azul-noche); }
+@media (prefers-reduced-motion: reduce) {
+  header .btn-campana, header .btn-cuenta { transition: none; }
+  header .btn-campana:hover, header .btn-cuenta:hover { transform: none; }
+}
