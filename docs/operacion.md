@@ -21,7 +21,7 @@ Una primera medición en el navegador del editor, antes de publicar, dio para la
 | Visita con la caché HTTP vencida (después de 10 min) · DOM listo | 777 ms | 149 ms | **−81 %** |
 | Visita con la caché HTTP vencida · FCP | 264 ms | 216 ms | −18 % |
 | Visita con la caché HTTP vencida · transferido por la red | 77 KB | 10 KB (solo el HTML; 9 recursos salen del service worker) | **−87 %** |
-| Sin conexión | No abre (error del navegador) | Abre la app desde la caché (3 de 3 corridas); si la página no está guardada, `sin-conexion.html` | ✅ |
+| Sin conexión | No abre (error del navegador) | Abre la app desde la caché (3 de 3 corridas); si la página no está guardada, `sin-conexion.html`. Comprobado también en iPhone en modo avión el 13/12/2026 ([evidencia](evidencias/semana-9/05-iphone-modo-avion-despues-aviso-hielo.jpg)) | ✅ |
 | Endpoint de salud | No existía | Responde JSON con `consulta_ms` (tiempo de la consulta en la base) | ✅ |
 
 **Qué cambió para mejorar:**
