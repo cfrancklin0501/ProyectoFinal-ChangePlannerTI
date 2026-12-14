@@ -68,7 +68,7 @@ const n = performance.getEntriesByType("navigation")[0], r = performance.getEntr
 **Restauración de prueba realizada**
 | Fecha | Dónde | Resultado |
 |---|---|---|
-| 13/12/2026, 16:37 (hora de Honduras) | GitHub Actions, flujo *Respaldo y restauración* ([corrida 49173525846](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525846)): base con las 15 migraciones y la semilla → `pg_dump -Fc` de toda la base → `pg_restore` en la base nueva `restaurada` | ✅ **Correcta.** 22 tablas y 156 filas: la copia es idéntica tabla por tabla (0 diferencias). En la copia, `salud()` responde `ok` y la bitácora (33 registros, 2 triggers) sigue sin poder borrarse. `pg_restore` dio 90 avisos del tipo *must be able to SET ROLE supabase_admin* (objetos internos de Supabase cuyo dueño es un rol reservado); no afectan los datos. Una corrida anterior ([49173166961](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173166961)) usaba `--clean` y daba 119 avisos por intentar borrar políticas en una base vacía: se quitó esa opción |
+| 2026-12-13 (13/12/2026), 16:37 hora de Honduras | GitHub Actions, flujo *Respaldo y restauración* ([corrida 49173525846](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525846)): base con las 15 migraciones y la semilla → `pg_dump -Fc` de toda la base → `pg_restore` en la base nueva `restaurada` | ✅ **Correcta.** 22 tablas y 156 filas: la copia es idéntica tabla por tabla (0 diferencias). En la copia, `salud()` responde `ok` y la bitácora (33 registros, 2 triggers) sigue sin poder borrarse. `pg_restore` dio 90 avisos del tipo *must be able to SET ROLE supabase_admin* (objetos internos de Supabase cuyo dueño es un rol reservado); no afectan los datos. Una corrida anterior ([49173166961](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173166961)) usaba `--clean` y daba 119 avisos por intentar borrar políticas en una base vacía: se quitó esa opción |
 
 **Procedimiento si hay que restaurar producción:**
 1. Restaurar el último respaldo: `psql "$SUPABASE_DB_URL" -f respaldo-AAAA-MM-DD.sql` (o, en plan de pago, *Database → Backups → Restore*). Es el mismo procedimiento que ensaya cada semana el flujo `respaldo.yml`.
@@ -82,7 +82,7 @@ const n = performance.getEntriesByType("navigation")[0], r = performance.getEntr
 | Rama protegida | `main` exige los tres trabajos en verde para mezclar |
 | Publicación | GitHub Pages publica `main` automáticamente (1–2 min); HTTPS obligatorio con HSTS |
 | Versiones | Una etiqueta y un release por semana (`semana-1` … `semana-9`) |
-| Caché de la PWA | Al publicar se sube `VERSION` en [sw.js](../sw.js): el service worker nuevo borra las cachés viejas |
+| Caché de la PWA | Al publicar se sube el número de `CACHE` en [sw.js](../sw.js) (hoy `changeplanner-cp-v9.3`): el service worker nuevo borra las cachés viejas |
 | **Reversión** | `git revert` del PR problemático → PR → pipeline → Pages vuelve a la versión anterior en minutos. Las migraciones solo agregan (nunca se edita una ya ejecutada); si una falla se corrige con una migración nueva |
 | Dependencias | Dependabot semanal ([.github/dependabot.yml](../.github/dependabot.yml)) |
 
