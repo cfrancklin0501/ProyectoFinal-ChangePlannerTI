@@ -27,7 +27,15 @@ Los 5 requisitos:
 4. **Service worker:** [sw.js](../../sw.js), registrado desde [js/tema.js](../../js/tema.js): páginas primero de la red, recursos desde la caché, nunca guarda datos de Supabase.
 5. **Funciona sin conexión:** abre desde la caché y, si la página no está guardada, muestra [sin-conexion.html](../../sin-conexion.html).
 
-Prueba en teléfono real: **pendiente de completar por mí:** instalarla en mi teléfono (Android: Chrome → *Instalar app*; iPhone: Safari → *Compartir → Agregar a inicio*), abrirla desde el ícono, iniciar sesión y probarla en modo avión. Anotar aquí modelo, navegador, fecha y resultado.
+**Prueba en teléfono real — 13/12/2026, iPhone (iOS) con Safari:**
+
+| Hora | Qué probé | Resultado | Evidencia |
+|---|---|---|---|
+| 16:58 | Safari → *Compartir* → *Agregar a pantalla de inicio* | ✅ Queda el ícono del chip con el nombre «ChangePlanner» en la pantalla de inicio | [01](../evidencias/semana-9/01-iphone-icono-en-inicio.jpg) |
+| 17:57 | Abrirla desde el ícono e iniciar sesión | ✅ Abre a pantalla completa, sin la barra de Safari; tablero con datos reales (19 cambios registrados, 17 ejecutados), modo noche y diseño adaptado al teléfono | [02](../evidencias/semana-9/02-iphone-tablero-instalado.jpg) |
+| 17:57 | Campana de notificaciones | ✅ 3 avisos: 2 cambios esperan aprobación en sesión, 2 semanas por aprobar y el próximo feriado (Navidad, 25/12, desde la API externa); botón *Activar avisos del sistema* | [03](../evidencias/semana-9/03-iphone-notificaciones.jpg) |
+| 17:59 | Modo avión con la app abierta | ❌ La página mostraba «Sin permiso · Load failed»: el error de red de Safari se trataba como falta de permiso | [04](../evidencias/semana-9/04-iphone-modo-avion-antes-sin-permiso.jpg) |
+| 18:17 | Modo avión otra vez, ya con la corrección ([PR #40](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/40)) | ✅ La app abre desde la caché y muestra la tarjeta de hielo «No hay conexión» con 4 pasos; al tocar *Reintentar ahora* dice «Todavía sin conexión. Se reconecta sola al volver internet» | [05](../evidencias/semana-9/05-iphone-modo-avion-despues-aviso-hielo.jpg) |
 
 ### 3. Operación — [docs/operacion.md](../operacion.md)
 - Rendimiento antes y después (login en producción): primer contenido pintado igual en la primera visita (520 ms), y con la caché HTTP vencida el DOM queda listo en 149 ms en lugar de 777 ms con 10 KB por la red en lugar de 77 KB; además abre sin conexión.
@@ -54,6 +62,10 @@ Ver la tabla «Producto hasta hoy»: 13 flujos en producción, cada uno con prue
 - **Notificaciones** ([js/notificaciones.js](../../js/notificaciones.js)): campana en la cabecera con avisos según el rol (cambios aprobados que siguen sin ejecutarse, cambios que esperan sesión, semanas por aprobar, próximo feriado). Con permiso, salen también como **notificación del sistema** a través del service worker (una vez por día por aviso; al tocarla abre la página del aviso).
 - **Integración externa** ([js/feriados.js](../../js/feriados.js)): API pública **Nager.Date** de feriados oficiales de Honduras (`CONFIG.PAIS_FERIADOS`). Avisa al elegir un feriado como fecha de ingreso, de sesión o de ejecución, y el panel lista los próximos 90 días. Se valida la respuesta, se guarda 7 días, espera 5 s como máximo y, si falla, la app sigue sin el aviso. La CSP solo permite `https://date.nager.at` además de Supabase.
 
+### 8. Ajustes después de probar en el teléfono (13 dic)
+- **Aviso sin conexión con efecto hielo** ([PR #40](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/40), [js/auth.js](../../js/auth.js), [js/api.js](../../js/api.js)): una tarjeta con pasos para resolverlo por cuenta propia cuando la página no puede cargar, y un banner estilo notificación de iOS cuando la conexión se cae mientras se usa la app; los dos se reconectan solos. La falta de red ya no se muestra como «Sin permiso», y sin internet ya no se cierra la sesión al renovar el token. Pruebas: [conexion.test.js](../../tests/unit/conexion.test.js) y [sin-conexion.spec.mjs](../../tests/e2e/sin-conexion.spec.mjs).
+- **Cabecera** ([PR #41](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/41)): sin el interruptor de modo noche en las páginas privadas (queda en el menú de cuenta), campana y botón de cuenta separados y con efecto hielo; en *Registrar cambio* se quitó la nota de etapas.
+
 ## Producto hasta hoy
 | Parte | Pantalla | Archivo de código | Pruebas |
 |---|---|---|---|
@@ -74,13 +86,13 @@ Ver la tabla «Producto hasta hoy»: 13 flujos en producción, cada uno con prue
 | **Operación (salud y restauración)** | — | [migración 15](../../supabase/migrations/20261215000015_salud.sql) · [respaldo.yml](../../.github/workflows/respaldo.yml) | 10_salud.sql · mercado.spec.mjs · flujo *Respaldo y restauración* |
 | Seguridad (CSP, token, privacidad) | Todas | `<meta>` en cada página · [js/auth.js](../../js/auth.js) | seguridad.spec.mjs |
 
-**21 tablas** con RLS, **3 roles** (Visualizador, Aprobador, Administrador) + usuarios locales por pantalla, **15 migraciones**. Pruebas: **147 unitarias**, **176 pgTAP** en 10 archivos y **29 E2E** en 10 archivos, todas en el pipeline.
+**21 tablas** con RLS, **3 roles** (Visualizador, Aprobador, Administrador) + usuarios locales por pantalla, **15 migraciones**. Pruebas: **151 unitarias**, **176 pgTAP** en 10 archivos y **31 E2E** en 11 archivos, todas en el pipeline.
 
 ## Uso de IA
 | Para qué | Herramienta | Qué hizo la IA | Qué hice yo / cómo lo verifiqué |
 |---|---|---|---|
 | Medición de rendimiento | Claude | Midió el login de producción con la API de rendimiento del navegador antes de cambiar nada | Comparé con y sin service worker en Playwright, 3 corridas por caso (en [operacion.md](../operacion.md)) |
-| PWA e íconos | Claude | Escribió el manifiesto y `sw.js`; dibujó los íconos y la imagen Open Graph en un `<canvas>` a partir del logo | La E2E comprueba que el service worker controla la página y que abre sin conexión; la instalé en mi teléfono (pendiente de confirmar abajo) |
+| PWA e íconos | Claude | Escribió el manifiesto y `sw.js`; dibujó los íconos y la imagen Open Graph en un `<canvas>` a partir del logo | La E2E comprueba que el service worker controla la página y que abre sin conexión; la instalé en mi iPhone y la probé en modo avión: ahí encontré el error «Sin permiso · Load failed» que la E2E no cubría, y verifiqué la corrección en el mismo teléfono (evidencias 01 a 05) |
 | Panel, notificaciones y feriados | Claude | Escribió la lógica con 15 pruebas unitarias, las pantallas y 8 E2E | Elegí la métrica clave (tasa de éxito) y el país de los feriados; revisé los números del panel contra el tablero |
 | Endpoint de salud y restauración | Claude | Escribió la migración 15, su prueba pgTAP y el flujo de respaldo y restauración | Revisé el resumen de la restauración en Actions; ejecuté la migración 15 en el SQL Editor de producción y abrí la URL de salud |
 
@@ -97,6 +109,7 @@ Ver la tabla «Producto hasta hoy»: 13 flujos en producción, cada uno con prue
 - GitHub Pages publica en una subcarpeta: `robots.txt` no queda en la raíz del dominio, por eso las páginas privadas llevan además `noindex` (documentado en [operacion.md](../operacion.md)).
 - La página 404 de Pages se sirve en cualquier ruta, así que sus enlaces y estilos van con ruta absoluta (`/ProyectoFinal-ChangePlannerTI/...`); el service worker se registra con una ruta calculada desde `js/tema.js` por la misma razón.
 - La API de feriados devuelve los nombres en inglés: se traducen y se valida cada fila antes de usarla (viene de un tercero).
+- **La prueba en el teléfono encontró un error que el pipeline no veía:** en modo avión, Safari lanza «Load failed» (Chrome dice «Failed to fetch») y la app lo mostraba como «Sin permiso». Lo corregí reconociendo el error de red de cada navegador y agregué una E2E que corta la conexión de verdad. Probar en el dispositivo real sí importa.
 - En el primer pipeline del PR fallaron 2 pruebas E2E nuevas, no la app: el Supabase local solo lee la clave de la cabecera `apikey` (producción también la acepta en la URL) y, cuando alguien sin permiso abre el panel, la app muestra «Sin permiso» en lugar de ocultar `<main>`. Se ajustaron las pruebas y pasaron.
 
 ## Evidencias
@@ -104,6 +117,8 @@ Ver la tabla «Producto hasta hoy»: 13 flujos en producción, cada uno con prue
 - Restauración de prueba: [corrida 49173525846](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49173525846) del flujo *Respaldo y restauración* (22 tablas, 156 filas, 0 diferencias).
 - Salud en producción: `GET https://xjyjouqvdwrzwsgtevkk.supabase.co/rest/v1/rpc/salud?apikey=…` → `{"estado":"ok","base_de_datos":"ok","version":"semana-9","migracion":15,...}` (después de ejecutar la migración 15 en producción)
 - 404 propia: https://cfrancklin0501.github.io/ProyectoFinal-ChangePlannerTI/no-existe → estado 404 con la página de la app.
+- Prueba en iPhone (13/12/2026): [ícono en inicio](../evidencias/semana-9/01-iphone-icono-en-inicio.jpg) · [tablero instalado](../evidencias/semana-9/02-iphone-tablero-instalado.jpg) · [notificaciones](../evidencias/semana-9/03-iphone-notificaciones.jpg) · [modo avión antes](../evidencias/semana-9/04-iphone-modo-avion-antes-sin-permiso.jpg) · [modo avión después](../evidencias/semana-9/05-iphone-modo-avion-despues-aviso-hielo.jpg)
+- Ajustes tras la prueba: [#40 aviso sin conexión](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/40) · [#41 cabecera](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/pull/41), con el pipeline en verde
 - Etiqueta y release: [`semana-9`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/releases/tag/semana-9)
 
 ## Próximos pasos
