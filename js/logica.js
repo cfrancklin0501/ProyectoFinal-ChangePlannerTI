@@ -946,7 +946,20 @@
     return lista;
   }
 
+  // ---- Sin conexión (aviso de hielo, js/auth.js) ----
+  // ¿El error es por falta de red y no por permisos o datos? fetch() lanza TypeError («Failed to fetch» en
+  // Chrome, «Load failed» en Safari, «NetworkError…» en Firefox) cuando no llega al servidor.
+  const MENSAJE_SIN_CONEXION = "No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.";
+  function esErrorDeRed(err, enLinea) {
+    if (!err) return false;
+    if (err.sinConexion === true || enLinea === false) return true;
+    return err.name === "TypeError" && /fetch|network|load failed|conexi/i.test(String(err.message || ""));
+  }
+  const SEGUNDOS_REINTENTO = 10;
+  const textoReintento = (segundos) => (segundos > 0 ? "Reintento automático en " + segundos + " s" : "Reintentando…");
+
   return {
+    MENSAJE_SIN_CONEXION, esErrorDeRed, SEGUNDOS_REINTENTO, textoReintento,
     LIMITE_PANEL, rutaPanel, embudoCambios, diasEntre, metricasPanel, porAreaPanel, celdaCsv, reportePanelCsv, archivoReportePanel,
     normalizarFeriados, feriadoEn, feriadosEntre, notificacionesPendientes,
     IMPORTAR_MAX_FILAS, IMPORTAR_TAMANO_MAX, COLUMNAS_IMPORTACION, normalizarEncabezado, mapearEncabezados,

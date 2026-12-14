@@ -54,6 +54,7 @@
 
   async function pedir(ruta, opciones) {
     const c = configuracion();
+    // Sin internet, obtenerToken lanza un error marcado (sinConexion) y la sesión se conserva
     const token = window.AUTH ? await window.AUTH.obtenerToken() : null;
     if (!token) {
       if (window.AUTH) window.AUTH.irAlLogin();
@@ -65,7 +66,11 @@
         headers: cabeceras(c.SUPABASE_ANON_KEY, token)
       }));
     } catch (e) {
-      throw new Error("No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.");
+      // Falta de red: banner de hielo (js/auth.js) y un error marcado para no confundirlo con un permiso
+      if (window.AUTH && window.AUTH.avisarSinConexion) window.AUTH.avisarSinConexion();
+      const sinRed = new Error(L.MENSAJE_SIN_CONEXION);
+      sinRed.sinConexion = true;
+      throw sinRed;
     }
     if (resp.status === 401) {
       if (window.AUTH) window.AUTH.irAlLogin();
