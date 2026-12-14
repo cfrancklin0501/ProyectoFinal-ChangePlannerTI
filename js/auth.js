@@ -130,11 +130,7 @@
     const headers = { apikey: c.SUPABASE_ANON_KEY, "Content-Type": "application/json" };
     if (token) headers.Authorization = "Bearer " + token;
     let resp;
-    try {
-      resp = await fetch(c.SUPABASE_URL + "/auth/v1/" + ruta, Object.assign({}, opciones, { headers }));
-    } catch (e) {
-      throw new Error("No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.");
-    }
+    resp = await pedirRed(c.SUPABASE_URL + "/auth/v1/" + ruta, Object.assign({}, opciones, { headers }));
     const texto = await resp.text();
     let datos = null;
     try { datos = texto ? JSON.parse(texto) : null; } catch (e) { datos = null; }
@@ -146,6 +142,22 @@
   function urlPagina(pagina) {
     return new URL(pagina, window.location.href).href.split("#")[0].split("?")[0];
   }
+
+  // ---- Sin conexión: un fallo de red se marca (sinConexion) para no confundirlo con falta de permiso ----
+  function errorDeRed() {
+    const e = new Error(window.LOGICA ? window.LOGICA.MENSAJE_SIN_CONEXION : "No hay conexión con el servidor.");
+    e.sinConexion = true;
+    return e;
+  }
+  async function pedirRed(url, opciones) {
+    try {
+      return await fetch(url, opciones);
+    } catch (e) {
+      avisarSinConexion();
+      throw errorDeRed();
+    }
+  }
+  const esDeRed = (e) => (window.LOGICA ? window.LOGICA.esErrorDeRed(e, navigator.onLine) : !!(e && e.sinConexion));
 
   // ---- Acciones de autenticación ----
   // «correo» puede ser un correo o el usuario de una cuenta local (se convierte a su correo interno)
@@ -224,7 +236,8 @@
         const nueva = sesionDesdeRespuesta(d);
         guardarSesion(nueva);
         return nueva.access_token;
-      }).catch(() => {
+      }).catch((e) => {
+        if (e && e.sinConexion) throw e; // sin internet NO se cierra la sesión: se reintenta al volver la conexión
         guardarSesion(null);
         return null;
       }).finally(() => { renovando = null; });
@@ -260,7 +273,7 @@
     const c = config();
     const token = await obtenerToken();
     if (!token) return null;
-    const resp = await fetch(
+    const resp = await pedirRed(
       c.SUPABASE_URL + "/rest/v1/perfiles?select=id,correo,nombre_completo,rol,activo,tipo,usuario,pantallas&id=eq." + encodeURIComponent(s.user_id),
       { headers: { apikey: c.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } }
     );
@@ -316,7 +329,7 @@
     const c = config();
     const token = await obtenerToken();
     if (!token) return null;
-    const resp = await fetch(c.SUPABASE_URL + "/rest/v1/rpc/" + nombre, {
+    const resp = await pedirRed(c.SUPABASE_URL + "/rest/v1/rpc/" + nombre, {
       method: "POST",
       headers: { apikey: c.SUPABASE_ANON_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify(argumentos || {})
@@ -739,6 +752,163 @@
   }
 
   // Cada página la llama al empezar. Devuelve el perfil si el usuario puede ver la página; si no, null.
+  // ---- Aviso sin conexión (semana 9) · estilo notificación de iOS con efecto hielo ----
+  // B · Tarjeta: la página no pudo cargar. Explica qué pasó, qué revisar y se reconecta sola.
+  // A · Banner: la conexión se cae mientras se usa la app. Baja desde arriba y se va solo al volver internet.
+  // La conexión se comprueba contra el endpoint de salud (rpc/salud), no solo con navigator.onLine,
+  // porque el teléfono puede tener wifi sin internet o el servidor puede estar en mantenimiento.
+  const SVG_NS_RED = "http://www.w3.org/2000/svg";
+  function iconoSinRed(clase) {
+    const svg = document.createElementNS(SVG_NS_RED, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", clase);
+    for (const d of ["M12 18h.01", "M9.2 15.2a4 4 0 0 1 5.6 0", "M6.3 12.3a8 8 0 0 1 4-2.1", "M17.7 12.3a8 8 0 0 0-2-1.4",
+      "M3.5 9.4a12 12 0 0 1 3.6-2.3", "M20.5 9.4A12 12 0 0 0 11 6.1", "M3 3l18 18"]) {
+      const p = document.createElementNS(SVG_NS_RED, "path");
+      p.setAttribute("d", d);
+      svg.append(p);
+    }
+    return svg;
+  }
+  function elemento(etiqueta, clase, texto) {
+    const n = document.createElement(etiqueta);
+    if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+
+  async function hayConexion() {
+    if (navigator.onLine === false) return false;
+    try {
+      const c = config();
+      const resp = await fetch(c.SUPABASE_URL + "/rest/v1/rpc/salud?apikey=" + encodeURIComponent(c.SUPABASE_ANON_KEY), { cache: "no-store" });
+      return resp.status < 500; // 200 (o 404 si aún no existe la función): el servidor respondió
+    } catch (e) {
+      return false;
+    }
+  }
+
+  let tarjetaSinConexion = false;
+  function mostrarSinConexion() {
+    tarjetaSinConexion = true;
+    ocultarBanner(true);
+    const main = document.querySelector("main");
+    if (!main) return;
+    const tarjeta = elemento("section", "sin-conexion-tarjeta");
+    tarjeta.id = "sin-conexion";
+    tarjeta.setAttribute("role", "alert");
+    tarjeta.setAttribute("aria-labelledby", "sin-conexion-titulo");
+    const marca = elemento("span", "sin-conexion-icono");
+    marca.append(iconoSinRed("icono-sin-red"));
+    const titulo = elemento("h2", "", "No hay conexión");
+    titulo.id = "sin-conexion-titulo";
+    const texto = elemento("p", "sin-conexion-texto", "No pudimos comunicarnos con el servidor. Lo que ya guardaste no se pierde.");
+    const pasos = elemento("ul", "sin-conexion-pasos");
+    pasos.setAttribute("aria-label", "Qué puedes revisar");
+    for (const t of ["Activa el wifi o los datos móviles", "Quita el modo avión", "Abre otra página web para probar tu internet",
+      "Si tu internet funciona, el servicio puede estar en mantenimiento: intenta en unos minutos"]) {
+      pasos.append(elemento("li", "", t));
+    }
+    const boton = elemento("button", "sin-conexion-reintentar", "Reintentar ahora");
+    boton.type = "button";
+    const estado = elemento("p", "sin-conexion-estado", "Se reconecta sola al volver internet");
+    estado.setAttribute("aria-live", "polite");
+    tarjeta.append(marca, titulo, texto, pasos, boton, estado);
+    main.replaceChildren(tarjeta);
+    main.hidden = false;
+
+    let probando = false;
+    async function reintentar() {
+      if (probando) return;
+      probando = true;
+      estado.textContent = "Comprobando la conexión…";
+      if (await hayConexion()) {
+        estado.textContent = "Conexión restablecida. Cargando…";
+        window.location.reload();
+        return;
+      }
+      estado.textContent = "Todavía sin conexión. Se reconecta sola al volver internet";
+      probando = false;
+    }
+    boton.addEventListener("click", reintentar);
+    window.addEventListener("online", reintentar);
+    window.setInterval(() => { if (navigator.onLine !== false) reintentar(); }, 15000);
+    boton.focus({ preventScroll: true });
+  }
+
+  let banner = null, relojBanner = null;
+  function crearBanner() {
+    banner = elemento("div", "banner-conexion");
+    banner.id = "banner-conexion";
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-live", "polite");
+    banner.hidden = true;
+    const marca = elemento("span", "banner-conexion-icono");
+    marca.append(iconoSinRed("icono-sin-red"));
+    const cuerpo = elemento("div", "banner-conexion-cuerpo");
+    const titulo = elemento("strong", "banner-conexion-titulo", "Sin conexión a internet");
+    const texto = elemento("span", "banner-conexion-texto", "Tus datos están seguros. Revisa el wifi o los datos móviles.");
+    const fila = elemento("span", "banner-conexion-fila");
+    const boton = elemento("button", "banner-conexion-reintentar", "Reintentar");
+    boton.type = "button";
+    const cuenta = elemento("small", "banner-conexion-cuenta", "");
+    fila.append(boton, cuenta);
+    cuerpo.append(titulo, texto, fila);
+    banner.append(marca, cuerpo);
+    document.body.append(banner);
+    boton.addEventListener("click", () => probarBanner());
+  }
+  async function probarBanner() {
+    if (!banner || banner.hidden) return;
+    const cuenta = banner.querySelector(".banner-conexion-cuenta");
+    cuenta.textContent = window.LOGICA ? window.LOGICA.textoReintento(0) : "Reintentando…";
+    if (await hayConexion()) {
+      window.clearInterval(relojBanner);
+      banner.classList.add("restablecida");
+      banner.querySelector(".banner-conexion-titulo").textContent = "Conexión restablecida";
+      banner.querySelector(".banner-conexion-texto").textContent = "Ya puedes seguir trabajando.";
+      cuenta.textContent = "";
+      window.setTimeout(() => ocultarBanner(false), 2500);
+      return;
+    }
+    contarBanner();
+  }
+  function contarBanner() {
+    const cuenta = banner.querySelector(".banner-conexion-cuenta");
+    let restante = window.LOGICA ? window.LOGICA.SEGUNDOS_REINTENTO : 10;
+    const pintar = () => { cuenta.textContent = window.LOGICA ? window.LOGICA.textoReintento(restante) : ""; };
+    window.clearInterval(relojBanner);
+    pintar();
+    relojBanner = window.setInterval(() => {
+      restante -= 1;
+      pintar();
+      if (restante <= 0) { window.clearInterval(relojBanner); probarBanner(); }
+    }, 1000);
+  }
+  function avisarSinConexion() {
+    if (tarjetaSinConexion || !document.body) return;
+    if (!banner) crearBanner();
+    if (!banner.hidden && !banner.classList.contains("restablecida")) return;
+    banner.classList.remove("restablecida", "saliendo");
+    banner.querySelector(".banner-conexion-titulo").textContent = "Sin conexión a internet";
+    banner.querySelector(".banner-conexion-texto").textContent = "Tus datos están seguros. Revisa el wifi o los datos móviles.";
+    banner.hidden = false;
+    contarBanner();
+  }
+  function ocultarBanner(inmediato) {
+    if (!banner || banner.hidden) return;
+    window.clearInterval(relojBanner);
+    if (inmediato) { banner.hidden = true; return; }
+    banner.classList.add("saliendo");
+    window.setTimeout(() => { banner.hidden = true; banner.classList.remove("saliendo", "restablecida"); }, 300);
+  }
+  window.addEventListener("offline", avisarSinConexion);
+  window.addEventListener("online", () => probarBanner());
+  function revisarAlCargar() { if (navigator.onLine === false) avisarSinConexion(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", revisarAlCargar);
+  else revisarAlCargar();
+
   async function proteger(rolesPermitidos) {
     const desdeUrl = leerSesionDeUrl();
     const s = (desdeUrl && desdeUrl.sesion) || leerSesion();
@@ -747,7 +917,8 @@
     try {
       perfil = await cargarPerfil(s);
     } catch (e) {
-      mostrarSinPermiso(e.message);
+      if (esDeRed(e)) mostrarSinConexion();
+      else mostrarSinPermiso(e.message);
       return null;
     }
     if (!perfil) { irAlLogin(); return null; }
@@ -784,6 +955,6 @@
     MENU, puede,
     leerSesion, obtenerToken, contenidoJwt, leerSesionDeUrl, cargarPerfil,
     iniciarSesion, registrarse, recuperarContrasena, cambiarContrasena, cerrarSesion,
-    proteger, irAlLogin
+    proteger, irAlLogin, avisarSinConexion, hayConexion
   };
 })();

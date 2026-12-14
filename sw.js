@@ -5,7 +5,7 @@
 // - Supabase, la API de feriados y cualquier otro dominio: NO se tocan ni se guardan (datos y sesión
 //   siempre vienen del servidor; nunca quedan datos de cambios en la caché del teléfono).
 // Al publicar una versión nueva se cambia VERSION: el service worker nuevo borra las cachés anteriores.
-const VERSION = "cp-v9.1";
+const VERSION = "cp-v9.2";
 const CACHE = "changeplanner-" + VERSION;
 
 const ESENCIALES = [
