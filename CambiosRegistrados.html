@@ -59,6 +59,11 @@
         <p class="ayuda">Busca por código, filtra por área, etapa o semana y abre cualquier fila para ver su ficha completa.</p>
       </div>
       <div class="cabecera-acciones">
+        <button type="button" id="btn-exportar" class="btn-secundario btn-con-icono" disabled
+                title="Descarga en Excel los cambios que muestra la tabla, con todas sus columnas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 12 4.5-4.5M12 15l-4.5-4.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          Exportar a Excel
+        </button>
         <button type="button" id="btn-importar" class="solo-admin btn-secundario btn-con-icono" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12 4.5 4.5M12 3 7.5 7.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
           Importar desde Excel
@@ -315,6 +320,7 @@
 <script src="js/api.js"></script>
 <script src="js/feriados.js"></script>
 <script src="js/notificaciones.js"></script>
+<script src="js/escritor-excel.js"></script>
 <script src="js/registrados.js"></script>
 <script src="js/lector-excel.js"></script>
 <script src="js/importar.js"></script>

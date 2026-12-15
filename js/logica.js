@@ -922,12 +922,12 @@
     if (rol === "Administrador") {
       const atrasados = (d.cambios || []).filter((c) => c.etapa === "Aprobado en sesión" && c.fecha_sesion && c.fecha_sesion < hoy);
       if (atrasados.length) lista.push({
-        id: "atrasados", tipo: "aviso", href: "CambiosRegistrados.html",
+        id: "atrasados", tipo: "aviso", href: "CambiosRegistrados.html", titulo: "Cambios sin ejecutar", cantidad: atrasados.length,
         texto: atrasados.length + (atrasados.length === 1 ? " cambio aprobado sigue sin ejecutarse" : " cambios aprobados siguen sin ejecutarse")
       });
       const sinAprobar = (d.cambios || []).filter((c) => c.etapa === "Registrado").length;
       if (sinAprobar) lista.push({
-        id: "registrados", tipo: "info", href: "CambiosRegistrados.html",
+        id: "registrados", tipo: "info", href: "CambiosRegistrados.html", titulo: "Por aprobar en sesión", cantidad: sinAprobar,
         texto: sinAprobar + (sinAprobar === 1 ? " cambio espera aprobación en sesión" : " cambios esperan aprobación en sesión")
       });
     }
@@ -935,15 +935,50 @@
       // Semana ya terminada, todavía abierta y con cambios: gerencia debe aprobarla o rechazarla
       const semanas = (d.semanas || []).filter((s) => s.estado_semana === "Abierta" && s.fecha_fin && s.fecha_fin < hoy && (s.total_cambios || 0) > 0);
       if (semanas.length) lista.push({
-        id: "semanas", tipo: "info", href: "CambiosSemanal.html",
+        id: "semanas", tipo: "info", href: "CambiosSemanal.html", titulo: "Aprobación semanal", cantidad: semanas.length,
         texto: semanas.length + (semanas.length === 1 ? " semana con cambios está por aprobar" : " semanas con cambios están por aprobar")
       });
     }
     if (d.feriado) lista.push({
-      id: "feriado-" + d.feriado.fecha, tipo: "info", href: null,
-      texto: "Próximo feriado: " + d.feriado.nombre + " (" + d.feriado.fecha + "). Evita programar cambios ese día."
+      id: "feriado-" + d.feriado.fecha, tipo: "feriado", href: null, titulo: "Próximo feriado", cantidad: 1, fecha: d.feriado.fecha,
+      texto: d.feriado.nombre + " (" + d.feriado.fecha + "). Evita programar cambios ese día."
     });
     return lista;
+  }
+
+  // Hora de la tarjeta (estilo iOS): los avisos de cambios son de hoy; el feriado dice cuánto falta.
+  function cuandoAviso(aviso, hoy) {
+    if (!aviso || !aviso.fecha) return "hoy";
+    const n = diasEntre(hoy, aviso.fecha);
+    if (n === null) return "";
+    if (n <= 0) return "hoy";
+    if (n === 1) return "mañana";
+    return "en " + n + " días";
+  }
+
+  // ---- Exportar Cambios registrados a Excel (js/escritor-excel.js) ----
+  // Encabezado + una fila por cambio con TODAS las columnas (no solo las visibles en la tabla).
+  // Sí/No para las marcas; números y fechas AAAA-MM-DD quedan tal cual para que Excel los trate como tales.
+  function filasExportarCambios(filas, columnas) {
+    const cols = columnas || [];
+    const encabezado = ["N.º", ...cols.map((c) => c.titulo)];
+    const cuerpo = (filas || []).map((f) => [
+      f.id === undefined || f.id === null ? "" : Number(f.id),
+      ...cols.map((c) => {
+        const v = f[c.campo];
+        if (v === null || v === undefined) return "";
+        if (typeof v === "boolean") return v ? "Sí" : "No";
+        if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return v.slice(0, 10);
+        return v;
+      })
+    ]);
+    return [encabezado, ...cuerpo];
+  }
+  // cambios-registrados_2026-12-15.xlsx · con semana filtrada: cambios-registrados_2026-S51_2026-12-15.xlsx
+  function archivoExportarCambios(filtros, hoy) {
+    const f = filtros || {};
+    const semana = f.semana ? "_" + f.semana.anio + "-S" + String(f.semana.semana).padStart(2, "0") : "";
+    return "cambios-registrados" + semana + "_" + (hoy || "hoy") + ".xlsx";
   }
 
   // ---- Sin conexión (aviso de hielo, js/auth.js) ----
@@ -961,7 +996,8 @@
   return {
     MENSAJE_SIN_CONEXION, esErrorDeRed, SEGUNDOS_REINTENTO, textoReintento,
     LIMITE_PANEL, rutaPanel, embudoCambios, diasEntre, metricasPanel, porAreaPanel, celdaCsv, reportePanelCsv, archivoReportePanel,
-    normalizarFeriados, feriadoEn, feriadosEntre, notificacionesPendientes,
+    normalizarFeriados, feriadoEn, feriadosEntre, notificacionesPendientes, cuandoAviso,
+    filasExportarCambios, archivoExportarCambios,
     IMPORTAR_MAX_FILAS, IMPORTAR_TAMANO_MAX, COLUMNAS_IMPORTACION, normalizarEncabezado, mapearEncabezados,
     fechaDeSerieExcel, interpretarFecha, interpretarSiNo, buscarEnCatalogo, prepararFilaImportada, prepararImportacion,
     indiceColumna, leerCsv,

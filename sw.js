@@ -6,7 +6,7 @@
 //   siempre vienen del servidor; nunca quedan datos de cambios en la caché del teléfono).
 // Al publicar una versión nueva se cambia el número del nombre de la caché: el service worker nuevo
 // borra las cachés anteriores (las que empiezan con «changeplanner-»).
-const CACHE = "changeplanner-cp-v9.3";
+const CACHE = "changeplanner-cp-v9.4";
 
 const ESENCIALES = [
   "./", "index.html", "login.html", "privacidad.html", "restablecer.html", "sin-conexion.html", "404.html",
@@ -15,7 +15,7 @@ const ESENCIALES = [
   "Estilos.css", "manifest.webmanifest",
   "js/tema.js", "js/config.js", "js/auth.js", "js/logica.js", "js/api.js", "js/acceso.js", "js/login.js",
   "js/restablecer.js", "js/animaciones.js", "js/tablero.js", "js/registro.js", "js/registrados.js",
-  "js/lector-excel.js", "js/importar.js", "js/mci.js", "js/catalogos.js", "js/usuarios.js", "js/auditoria.js",
+  "js/lector-excel.js", "js/escritor-excel.js", "js/importar.js", "js/mci.js", "js/catalogos.js", "js/usuarios.js", "js/auditoria.js",
   "js/panel.js", "js/feriados.js", "js/notificaciones.js",
   "img/logo-chip.svg", "img/fondo-login.svg", "img/motivo-lineas.svg",
   "img/icono-192.png", "img/favicon-32.png", "img/apple-touch-icon.png"

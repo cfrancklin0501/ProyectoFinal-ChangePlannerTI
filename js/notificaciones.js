@@ -56,7 +56,7 @@
     try {
       const reg = await navigator.serviceWorker.ready;
       for (const a of nuevos) {
-        await reg.showNotification("ChangePlanner TI", {
+        await reg.showNotification(a.titulo ? "ChangePlanner TI · " + a.titulo : "ChangePlanner TI", {
           body: a.texto, tag: "cp-" + a.id, icon: "img/icono-192.png", badge: "img/favicon-32.png",
           data: { url: a.href || "index.html" }
         });
@@ -64,6 +64,58 @@
       }
       localStorage.setItem(CLAVE_VISTOS, JSON.stringify(vistos));
     } catch (e) { /* sin service worker activo todavía: quedan en la campana */ }
+  }
+
+  // ---- Centro de notificaciones con estilo iOS (semana 9) ----
+  // Cada aviso es una tarjeta de cristal: ícono con globo numérico, título, cuándo y el detalle;
+  // si agrupa varios cambios se ven tarjetas «apiladas» detrás. El permiso del sistema se pide
+  // con una tarjeta de pregunta (Ahora no / Activar), como iOS al preguntar por una app.
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const CLAVE_NO_PREGUNTAR = "cp_avisos_no_preguntar";
+  const ICONOS_AVISO = {
+    aviso: ["M12 3 2 21h20L12 3z", "M12 10v5", "M12 18h.01"],
+    info: ["M4 5h16v14H4z", "M8 10l2.5 2.5L16 7", "M8 16h8"],
+    feriado: ["M4 6h16v14H4z", "M4 10h16", "M8 3v5M16 3v5", "M12 14h.01"]
+  };
+
+  function icono(trazos, clase) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    if (clase) svg.setAttribute("class", clase);
+    for (const d of trazos) {
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      svg.append(path);
+    }
+    return svg;
+  }
+
+  const noPreguntar = () => { try { return localStorage.getItem(CLAVE_NO_PREGUNTAR) === "1"; } catch (e) { return false; } };
+
+  function tarjetaAviso(a) {
+    const li = nodo("li", "notif-grupo notif-" + a.tipo);
+    const cantidad = Number(a.cantidad) || 1;
+    if (cantidad > 1) li.classList.add(cantidad > 2 ? "apilada-2" : "apilada-1");
+    const tarjeta = nodo(a.href ? "a" : "div", "notif-tarjeta");
+    if (a.href) tarjeta.href = a.href;
+
+    const app = nodo("span", "notif-app");
+    app.append(icono(ICONOS_AVISO[a.tipo] || ICONOS_AVISO.info));
+    if (cantidad > 1 || a.tipo === "aviso") {
+      const globo = nodo("span", "notif-app-globo", cantidad > 99 ? "99+" : String(cantidad));
+      globo.setAttribute("aria-hidden", "true");
+      app.append(globo);
+    }
+
+    const cuerpo = nodo("span", "notif-cuerpo");
+    const fila = nodo("span", "notif-fila");
+    fila.append(nodo("strong", "notif-nombre", a.titulo || "ChangePlanner TI"),
+      nodo("span", "notif-cuando", L.cuandoAviso ? L.cuandoAviso(a, window.CP.hoy()) : "hoy"));
+    cuerpo.append(fila, nodo("span", "notif-texto", a.texto));
+    tarjeta.append(app, cuerpo);
+    li.append(tarjeta);
+    return li;
   }
 
   function crearCampana(caja) {
@@ -75,30 +127,42 @@
     boton.setAttribute("aria-controls", "panel-notificaciones");
     boton.setAttribute("aria-label", "Notificaciones");
     boton.title = "Notificaciones";
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-    for (const d of ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"]) {
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", d);
-      svg.append(p);
-    }
+    boton.append(icono(["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"]));
     const globo = nodo("span", "campana-globo");
     globo.hidden = true;
     globo.setAttribute("aria-hidden", "true");
-    boton.append(svg, globo);
+    boton.append(globo);
 
     const panel = nodo("div", "panel-notificaciones");
     panel.id = "panel-notificaciones";
     panel.hidden = true;
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-labelledby", "notif-titulo");
+    const encabezado = nodo("div", "notif-encabezado");
     const titulo = nodo("h2", "notif-titulo", "Notificaciones");
+    titulo.id = "notif-titulo";
+    const resumen = nodo("span", "notif-resumen");
+    encabezado.append(titulo, resumen);
     const lista = nodo("ul", "notif-lista");
     lista.setAttribute("aria-live", "polite");
-    const activar = nodo("button", "notif-activar", "Activar avisos del sistema");
-    activar.type = "button";
-    activar.hidden = !soportaSistema() || Notification.permission !== "default";
-    panel.append(titulo, lista, activar);
 
+    // Pregunta del permiso del sistema (estilo «¿Seguir recibiendo notificaciones…?» de iOS)
+    const pregunta = nodo("div", "notif-pregunta");
+    const preguntaTexto = nodo("p", "", "¿Recibir notificaciones de ChangePlanner TI en este dispositivo?");
+    const preguntaBotones = nodo("div", "notif-pregunta-botones");
+    const ahoraNo = nodo("button", "notif-pregunta-btn", "Ahora no");
+    ahoraNo.type = "button";
+    const activar = nodo("button", "notif-pregunta-btn notif-activar", "Activar");
+    activar.type = "button";
+    preguntaBotones.append(ahoraNo, activar);
+    pregunta.append(preguntaTexto, preguntaBotones);
+    pregunta.hidden = !soportaSistema() || Notification.permission !== "default" || noPreguntar();
+    ahoraNo.addEventListener("click", () => {
+      pregunta.hidden = true;
+      try { localStorage.setItem(CLAVE_NO_PREGUNTAR, "1"); } catch (e) { /* sin almacenamiento */ }
+    });
+
+    panel.append(encabezado, lista, pregunta);
     caja.prepend(boton);
     document.body.append(panel);
 
@@ -120,25 +184,23 @@
     function pintar(avisos) {
       lista.replaceChildren();
       if (!avisos.length) {
-        lista.append(nodo("li", "notif-vacia", "No tienes avisos pendientes."));
+        const vacia = nodo("li", "notif-vacia");
+        vacia.append(icono(["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"]),
+          nodo("span", "", "Sin notificaciones pendientes"));
+        lista.append(vacia);
       }
-      for (const a of avisos) {
-        const li = nodo("li", "notif-item notif-" + a.tipo);
-        if (a.href) {
-          const enlace = nodo("a", "", a.texto);
-          enlace.href = a.href;
-          li.append(enlace);
-        } else {
-          li.textContent = a.texto;
-        }
+      avisos.forEach((a, i) => {
+        const li = tarjetaAviso(a);
+        li.style.setProperty("--i", String(i));
         lista.append(li);
-      }
+      });
+      resumen.textContent = avisos.length ? avisos.length + (avisos.length === 1 ? " aviso" : " avisos") : "";
       globo.textContent = avisos.length > 9 ? "9+" : String(avisos.length);
       globo.hidden = !avisos.length;
       boton.setAttribute("aria-label", avisos.length ? "Notificaciones: " + avisos.length + " pendientes" : "Notificaciones: sin avisos");
     }
 
-    return { pintar, activar };
+    return { pintar, activar, pregunta };
   }
 
   async function iniciar(perfil) {
@@ -150,7 +212,7 @@
     campana.pintar(avisos);
     campana.activar.addEventListener("click", async () => {
       const permiso = await Notification.requestPermission();
-      campana.activar.hidden = permiso !== "default";
+      campana.pregunta.hidden = permiso !== "default";
       if (permiso === "granted") avisarAlSistema(avisos);
     });
     avisarAlSistema(avisos);
