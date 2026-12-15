@@ -4616,28 +4616,144 @@ header .btn-campana svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: cur
   text-align: center;
 }
 .campana-globo[hidden] { display: none; }
+/* Centro de notificaciones estilo iOS: tarjetas de cristal sobre un fondo azul difuminado */
 .panel-notificaciones {
   position: fixed;
   top: var(--panel-top, 4.5rem);
   left: var(--panel-izquierda, auto);
   z-index: 60;
-  width: min(22rem, calc(100vw - 1rem));
-  padding: 1rem;
-  color: var(--texto);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-grande);
-  box-shadow: var(--sombra-alta);
+  width: min(24rem, calc(100vw - 1rem));
+  max-height: min(34rem, calc(100vh - var(--panel-top, 4.5rem) - 1rem));
+  overflow-y: auto;
+  padding: 0.85rem 0.75rem 0.9rem;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 45% at 15% 0%, rgba(1, 194, 212, 0.45), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(255, 185, 29, 0.25), transparent 70%),
+    linear-gradient(165deg, rgba(1, 56, 100, 0.92), rgba(15, 36, 64, 0.95));
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 24px 60px rgba(0, 10, 30, 0.45);
+  animation: hielo-entrada 0.35s var(--curva) both;
+  scrollbar-width: thin;
 }
 .panel-notificaciones[hidden] { display: none; }
-.panel-notificaciones .notif-titulo { margin: 0 0 0.5rem; font-size: 1rem; color: var(--tinta); }
+.notif-encabezado { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0 0.35rem 0.6rem; }
+.panel-notificaciones .notif-titulo { margin: 0; font-size: 1.15rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em; }
+.notif-resumen { font-size: 0.82rem; color: rgba(255, 255, 255, 0.7); }
 .notif-lista { margin: 0; padding: 0; list-style: none; }
-.notif-item, .notif-vacia { padding: 0.6rem 0.7rem; margin-bottom: 0.4rem; border-radius: var(--radio); background: var(--hielo); font-size: 0.9rem; }
-[data-tema="noche"] .notif-item, [data-tema="noche"] .notif-vacia { background: var(--superficie-2); }
-.notif-item.notif-aviso { border-left: 4px solid var(--naranja); }
-.notif-item.notif-info { border-left: 4px solid var(--azul-innovacion); }
-.notif-item a { color: inherit; font-weight: 600; }
-.panel-notificaciones .notif-activar { width: 100%; margin-top: 0.4rem; }
+
+/* Grupo: la tarjeta y, si agrupa varios, una o dos «láminas» apiladas debajo */
+.notif-grupo { position: relative; margin-bottom: 0.7rem; animation: hielo-entrada 0.45s var(--curva) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.notif-grupo.apilada-1 { margin-bottom: 1.15rem; }
+.notif-grupo.apilada-2 { margin-bottom: 1.55rem; }
+.notif-grupo.apilada-1::after, .notif-grupo.apilada-2::after,
+.notif-grupo.apilada-2::before {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -0.45rem;
+  height: 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 0;
+  border-radius: 0 0 22px 22px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.notif-grupo.apilada-2::before { left: 10%; right: 10%; bottom: -0.85rem; background: rgba(255, 255, 255, 0.06); }
+.notif-tarjeta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  color: #FFFFFF;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(0, 10, 30, 0.25);
+  transition: transform 0.15s var(--curva), background 0.15s;
+}
+a.notif-tarjeta:hover { background: linear-gradient(150deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.14)); }
+a.notif-tarjeta:active { transform: scale(0.98); }
+a.notif-tarjeta:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+
+/* Ícono de la «app» con su globo numérico, como en iOS */
+.notif-app {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  color: #FFFFFF;
+  background: linear-gradient(160deg, #1FD3E3, #0189A8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.notif-aviso .notif-app { color: var(--azul-noche); background: linear-gradient(160deg, #FFD15C, #F29A00); }
+.notif-feriado .notif-app { background: linear-gradient(160deg, #34C98E, #0F8A5F); }
+.notif-app svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.notif-app-globo {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.5rem;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  color: #FFFFFF;
+  background: #111111;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.05rem;
+  text-align: center;
+}
+.notif-cuerpo { display: grid; gap: 0.1rem; min-width: 0; flex: 1; }
+.notif-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.notif-nombre { overflow: hidden; font-size: 0.95rem; white-space: nowrap; text-overflow: ellipsis; }
+.notif-cuando { flex: none; font-size: 0.78rem; color: rgba(255, 255, 255, 0.72); }
+.notif-texto { font-size: 0.88rem; line-height: 1.3; color: rgba(255, 255, 255, 0.92); }
+
+.notif-vacia { display: grid; justify-items: center; gap: 0.4rem; padding: 1.4rem 0.5rem; color: rgba(255, 255, 255, 0.8); font-size: 0.92rem; }
+.notif-vacia svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+
+/* Pregunta del permiso: «¿Recibir notificaciones…?» con dos botones oscuros */
+.notif-pregunta {
+  margin-top: 0.4rem;
+  padding: 0.9rem 0.8rem 0.8rem;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.notif-pregunta[hidden] { display: none; }
+.notif-pregunta p { margin: 0 0 0.75rem; font-size: 0.9rem; color: #FFFFFF; }
+.notif-pregunta-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.panel-notificaciones .notif-pregunta-btn {
+  margin: 0;
+  padding: 0.6rem 0.5rem;
+  color: #FFFFFF;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.panel-notificaciones .notif-pregunta-btn:hover { background: rgba(0, 0, 0, 0.6); }
+.panel-notificaciones .notif-pregunta-btn.notif-activar { color: var(--azul-noche); background: rgba(255, 255, 255, 0.92); font-weight: 700; }
+.panel-notificaciones .notif-pregunta-btn:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .panel-notificaciones, .notif-grupo { animation: none; } }
 @media print { .panel-notificaciones, header .btn-campana { display: none; } }
 
 /* Panel de administración (Panel.html) */

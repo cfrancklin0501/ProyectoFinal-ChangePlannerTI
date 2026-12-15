@@ -7,7 +7,8 @@
 (function () {
   "use strict";
   const { listar, rpc, semanaActual, parseSemana, mostrarMensaje, ocultarMensaje, textoCelda, COLUMNAS_CAMBIOS } = window.CP;
-  const { LIMITE_CAMBIOS: LIMITE, limpiarTexto, hayFiltros, rutaConsulta, textoSinResultados, textoConteo, resultadoPideObservaciones } = window.LOGICA;
+  const { LIMITE_CAMBIOS: LIMITE, limpiarTexto, hayFiltros, rutaConsulta, textoSinResultados, textoConteo, resultadoPideObservaciones,
+    filasExportarCambios, archivoExportarCambios } = window.LOGICA;
 
   const tabla = document.querySelector("#cambios table");
   const cabecera = tabla.querySelector("thead");
@@ -344,6 +345,7 @@
       if (numero !== consultaActual) return; // llegó una búsqueda más nueva
       marco.classList.remove("cargando");
       ultimasFilas = filas;
+      btnExportar.disabled = !filas.length;
       conteo.textContent = textoConteo(filas.length, hayFiltros(f));
       if (!filas.length) {
         filaVacia(textoSinResultados(f));
@@ -360,10 +362,34 @@
       if (numero !== consultaActual) return;
       marco.classList.remove("cargando");
       conteo.textContent = "";
+      ultimasFilas = [];
+      btnExportar.disabled = true;
       filaVacia("No se pudieron cargar los cambios.", "error");
       mostrarMensaje(msg, e.message, "error");
     }
   }
+
+  // ---- Exportar a Excel (Aprobador y Administrador) ----
+  // Descarga los cambios que muestra la tabla (con los filtros aplicados) con todas sus columnas,
+  // como un .xlsx real armado en el navegador (js/escritor-excel.js): nada se envía al servidor.
+  const btnExportar = document.getElementById("btn-exportar");
+  btnExportar.addEventListener("click", () => {
+    if (!ultimasFilas.length || !window.ESCRITOR_EXCEL) return;
+    try {
+      const bytes = window.ESCRITOR_EXCEL.crearXlsx(filasExportarCambios(ultimasFilas, COLUMNAS_CAMBIOS), "Cambios registrados");
+      const url = URL.createObjectURL(new Blob([bytes], { type: window.ESCRITOR_EXCEL.TIPO }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = archivoExportarCambios(leerFiltros(), window.CP.hoy());
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      mostrarMensaje(msg, "Se exportaron " + ultimasFilas.length + (ultimasFilas.length === 1 ? " cambio" : " cambios") + " a Excel.", "ok");
+    } catch (e) {
+      mostrarMensaje(msg, "No se pudo crear el archivo de Excel: " + e.message, "error");
+    }
+  });
 
   // ---- Edición (Administrador) ----
   const dlgEditar = document.getElementById("dlg-editar");
