@@ -76,13 +76,14 @@ docs/                      Documentación
 7. En Supabase → *Authentication → Sign In / Providers → Email* pon *Minimum password length* = 8 y *Password requirements* = letras y números (no es *Database → Policies*, que son las políticas RLS).
 
 ## Documentación
+- **[Manual de usuario por rol](docs/manual.md)**
 - [Visión del proyecto](docs/vision.md)
 - [Mapa de historias](docs/mapa-historias.md) · [Backlog](docs/backlog-historias.md) · [Plan](docs/plan.md)
 - [Modelo de datos](docs/modelo-datos.md)
 - [Permisos](docs/permisos.md)
-- [Seguridad: 5 amenazas revisadas](docs/seguridad.md) · [Esquema exportado (21 tablas)](docs/db-export.json)
+- [Seguridad: 5 amenazas revisadas](docs/seguridad.md) · [Esquema exportado (22 tablas)](docs/db-export.json)
 - [Política de privacidad](privacidad.html)
 - [Arquitectura](docs/arquitectura.md) · [Decisiones](docs/decisiones/)
 - [Operación: rendimiento, monitoreo, registros, respaldos y despliegue](docs/operacion.md)
 - [Estrategia de pruebas](docs/pruebas.md) · [Pruebas con usuarios](docs/pruebas-usuarios.md) · [Issues de la prueba](docs/issues-semana-5.md)
-- Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md) · [semana 7](docs/bitacora/semana-7.md) · [semana 8](docs/bitacora/semana-8.md) · [semana 9](docs/bitacora/semana-9.md)
+- Bitácoras: [semana 1](docs/bitacora/semana-1.md) · [semana 2](docs/bitacora/semana-2.md) · [semana 3](docs/bitacora/semana-3.md) · [semana 4](docs/bitacora/semana-4.md) · [semana 5](docs/bitacora/semana-5.md) · [semana 6](docs/bitacora/semana-6.md) · [semana 7](docs/bitacora/semana-7.md) · [semana 8](docs/bitacora/semana-8.md) · [semana 9](docs/bitacora/semana-9.md) · [semana 10](docs/bitacora/semana-10.md)

@@ -349,7 +349,7 @@
         },
         {
             "rls": true,
-            "filas": 0,
+            "filas": 37,
             "nombre": "auditoria",
             "indices": [
                 {
@@ -506,7 +506,7 @@
         },
         {
             "rls": true,
-            "filas": 17,
+            "filas": 19,
             "nombre": "cambios",
             "indices": [
                 {
@@ -514,6 +514,12 @@
                     "nombre": "cambios_empleado_idx",
                     "primario": false,
                     "definicion": "CREATE INDEX cambios_empleado_idx ON public.cambios USING btree (empleado_id)"
+                },
+                {
+                    "unico": false,
+                    "nombre": "cambios_estatus_rfc_idx",
+                    "primario": false,
+                    "definicion": "CREATE INDEX cambios_estatus_rfc_idx ON public.cambios USING btree (estatus_rfc_id)"
                 },
                 {
                     "unico": false,
@@ -654,6 +660,12 @@
                     "nulo": true,
                     "tipo": "date",
                     "nombre": "fecha_ejecucion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "bigint",
+                    "nombre": "estatus_rfc_id"
                 }
             ],
             "relaciones": [
@@ -686,6 +698,17 @@
                     ],
                     "al_borrar": "restrict",
                     "tabla_referenciada": "empleados",
+                    "columnas_referenciadas": [
+                        "id"
+                    ]
+                },
+                {
+                    "nombre": "cambios_estatus_rfc_id_fkey",
+                    "columnas": [
+                        "estatus_rfc_id"
+                    ],
+                    "al_borrar": "no action",
+                    "tabla_referenciada": "estatus_rfc",
                     "columnas_referenciadas": [
                         "id"
                     ]
@@ -964,7 +987,7 @@
         },
         {
             "rls": true,
-            "filas": 0,
+            "filas": 4,
             "nombre": "consentimientos_privacidad",
             "indices": [
                 {
@@ -1027,7 +1050,7 @@
         },
         {
             "rls": true,
-            "filas": 9,
+            "filas": 11,
             "nombre": "empleados",
             "indices": [
                 {
@@ -1161,6 +1184,72 @@
         },
         {
             "rls": true,
+            "filas": 8,
+            "nombre": "estatus_rfc",
+            "indices": [
+                {
+                    "unico": true,
+                    "nombre": "estatus_rfc_nombre_key",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX estatus_rfc_nombre_key ON public.estatus_rfc USING btree (nombre)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "estatus_rfc_pkey",
+                    "primario": true,
+                    "definicion": "CREATE UNIQUE INDEX estatus_rfc_pkey ON public.estatus_rfc USING btree (id)"
+                }
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "bigint",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "orden"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "color"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "activo"
+                }
+            ],
+            "relaciones": [
+            ],
+            "politicas_rls": [
+                {
+                    "roles": [
+                        "authenticated"
+                    ],
+                    "nombre": "catalogo_estatus_rfc_lectura",
+                    "comando": "SELECT",
+                    "condicion": "true"
+                }
+            ],
+            "llave_primaria": [
+                "id"
+            ]
+        },
+        {
+            "rls": true,
             "filas": 6,
             "nombre": "etiquetas",
             "indices": [
@@ -1209,7 +1298,7 @@
         },
         {
             "rls": true,
-            "filas": 25,
+            "filas": 49,
             "nombre": "historial_cambios",
             "indices": [
                 {
@@ -1290,7 +1379,7 @@
         },
         {
             "rls": true,
-            "filas": 5,
+            "filas": 4,
             "nombre": "perfiles",
             "indices": [
                 {
@@ -1304,6 +1393,12 @@
                     "nombre": "perfiles_pkey",
                     "primario": true,
                     "definicion": "CREATE UNIQUE INDEX perfiles_pkey ON public.perfiles USING btree (id)"
+                },
+                {
+                    "unico": true,
+                    "nombre": "perfiles_usuario_unico",
+                    "primario": false,
+                    "definicion": "CREATE UNIQUE INDEX perfiles_usuario_unico ON public.perfiles USING btree (usuario) WHERE (usuario IS NOT NULL)"
                 }
             ],
             "columnas": [
@@ -1348,6 +1443,24 @@
                     "nulo": false,
                     "tipo": "timestamp with time zone",
                     "nombre": "updated_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "tipo"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "usuario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text[]",
+                    "nombre": "pantallas"
                 }
             ],
             "relaciones": [
@@ -1359,7 +1472,7 @@
                     ],
                     "nombre": "perfiles_lectura",
                     "comando": "SELECT",
-                    "condicion": "((id = auth.uid()) OR (mi_rol() = 'Administrador'::text))"
+                    "condicion": "((id = auth.uid()) OR acceso(ARRAY['Administrador'::text], ARRAY['usuarios'::text]))"
                 }
             ],
             "llave_primaria": [
@@ -1422,7 +1535,7 @@
         },
         {
             "rls": true,
-            "filas": 15,
+            "filas": 16,
             "nombre": "rfcs",
             "indices": [
                 {
@@ -1537,7 +1650,7 @@
         },
         {
             "rls": true,
-            "filas": 3,
+            "filas": 4,
             "nombre": "semanas",
             "indices": [
                 {
@@ -1607,7 +1720,7 @@
         },
         {
             "rls": true,
-            "filas": 15,
+            "filas": 16,
             "nombre": "solicitudes",
             "indices": [
                 {
@@ -1720,13 +1833,13 @@
     ],
     "esquema": "public",
     "resumen": {
-        "tablas": 21,
-        "indices": 48,
-        "relaciones": 22,
-        "tablas_con_pk": 21,
-        "tablas_con_rls": 21,
-        "tablas_con_datos": 15,
-        "tablas_con_politicas": 7
+        "tablas": 22,
+        "indices": 52,
+        "relaciones": 23,
+        "tablas_con_pk": 22,
+        "tablas_con_rls": 22,
+        "tablas_con_datos": 18,
+        "tablas_con_politicas": 8
     },
     "proyecto": "ChangePlanner TI",
     "roles_app": [
@@ -1734,7 +1847,7 @@
         "Aprobador",
         "Administrador"
     ],
-    "generado_at": "2026-12-06T06:43:07Z",
+    "generado_at": "2026-12-19T23:55:33Z",
     "control_acceso": "servidor",
     "verificacion_path": "supabase/migrations/20261121000006_autenticacion_roles.sql"
 }
