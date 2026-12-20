@@ -64,7 +64,7 @@ jobs:
           sql -c "insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values ('$VIEJO', '$VIEJO', jsonb_build_object('sub', '$VIEJO', 'email', 'admin.demo@changeplanner.test', 'email_verified', true), 'email', now(), now(), now())"
           if sql < supabase/cuentas-demo.sql 2>/dev/null; then echo "::error::cuentas-demo.sql corrió sin contraseña"; exit 1; fi
           for vez in 1 2; do sed "s/CAMBIA-ESTA-CLAVE/Clave-Demo-2026/" supabase/cuentas-demo.sql | sql > /dev/null; done
-          test "$(sql -c "select count(*) from public.perfiles where usuario in ('visualizadorcambio','aprobadorcambio','admincambio') and tipo = 'correo' and activo")" = 3
+          test "$(sql -c "select count(*) from public.perfiles where usuario in ('visualizadorcambio','aprobadorcambio','admincambio') and correo = usuario and tipo = 'correo' and activo")" = 3
           test "$(sql -c "select usuario || '/' || rol from public.perfiles where id = '$VIEJO'")" = "admincambio/Administrador"
           test "$(sql -c "select rol from public.perfiles where usuario = 'aprobadorcambio'")" = "Aprobador"
           supabase status -o env > .supabase.env

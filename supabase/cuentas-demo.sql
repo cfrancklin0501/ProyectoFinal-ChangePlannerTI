@@ -5,8 +5,10 @@
 --     Administrador  admincambio
 --
 -- Son cuentas con ROL (tipo 'correo'), no cuentas locales por pantallas: su rol decide el acceso igual que
--- cualquier cuenta con correo. Por dentro usan el correo <usuario>@local.invalid, así que en el inicio de sesión
--- basta con escribir el usuario (js/logica.js · correoDeIngreso).
+-- cualquier cuenta con correo. Supabase Auth exige un correo para entrar con contraseña, así que en auth.users
+-- usan el correo interno <usuario>@local.invalid y en el inicio de sesión basta con escribir el usuario
+-- (js/logica.js · correoDeIngreso). En su perfil (lo que muestra la app y lo que guarda la auditoría) queda
+-- solo el usuario, sin ese dominio.
 --
 -- La contraseña NO va en el repositorio (es público): se entrega aparte. Antes de ejecutar este archivo en el
 -- SQL Editor de Supabase, reemplaza CAMBIA-ESTA-CLAVE (abajo, en v_clave) por la contraseña de demostración.
@@ -55,7 +57,7 @@ begin
       values (v_id::text, v_id, jsonb_build_object('sub', v_id::text, 'email', v_correo, 'email_verified', true),
               'email', now(), now(), now());
     else
-      -- El trigger al_cambiar_correo copia el correo nuevo a perfiles
+      -- El trigger al_cambiar_correo copia el correo interno a perfiles; abajo se deja solo el usuario
       update auth.users
          set email = v_correo,
              encrypted_password = extensions.crypt(v_clave, extensions.gen_salt('bf')),
@@ -69,7 +71,7 @@ begin
     end if;
 
     update public.perfiles
-       set correo = v_correo, usuario = c.usuario, nombre_completo = c.nombre,
+       set correo = c.usuario, usuario = c.usuario, nombre_completo = c.nombre,
            tipo = 'correo', rol = c.rol, pantallas = '{}', activo = true
      where id = v_id;
   end loop;
