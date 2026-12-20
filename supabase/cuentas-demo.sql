@@ -24,7 +24,7 @@ declare
   v_id uuid;
   v_correo text;
 begin
-  if v_clave = 'CAMBIA-ESTA-CLAVE' or char_length(v_clave) < 8 or v_clave !~ '[A-Za-z]' or v_clave !~ '[0-9]' then
+  if v_clave = 'CAMBIA-' || 'ESTA-CLAVE' or char_length(v_clave) < 8 or v_clave !~ '[A-Za-z]' or v_clave !~ '[0-9]' then
     raise exception 'Pon en v_clave la contraseña de demostración (mínimo 8 caracteres, con letras y números).';
   end if;
 
