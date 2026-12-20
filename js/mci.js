@@ -4,7 +4,7 @@
 // Todo se dibuja sin librerías: la gráfica en SVG y la imagen de la tabla en un canvas (la CSP no deja cargar nada externo).
 (function () {
   "use strict";
-  const { listar, hoy, mostrarMensaje, ocultarMensaje } = window.CP;
+  const { listar, rpc, hoy, mostrarMensaje, ocultarMensaje } = window.CP;
   const L = window.LOGICA;
   const SVG = "http://www.w3.org/2000/svg";
   const FUENTE = "Segoe UI, Calibri, Arial, sans-serif";
@@ -350,8 +350,150 @@
   hasta.addEventListener("change", cargar);
   form.addEventListener("submit", (ev) => { ev.preventDefault(); cargar(); });
 
+  // ---- Aprobación semanal (semana 10) ----
+  // El Aprobador (o la cuenta local con «Aprobar semanas») aprueba o rechaza; el Administrador la ve en lectura.
+  // aprobar_semana vuelve a comprobar el rol, el usuario, la fecha y que todos los cambios estén ejecutados.
+  const tarjetaAprob = document.getElementById("aprobacion-semanal");
+  const tablaSemanas = document.getElementById("tabla-semanas");
+  const ayudaAprob = document.getElementById("aprobacion-ayuda");
+  const msgAprob = document.getElementById("msg-aprobacion");
+  const formDecision = document.getElementById("form-decision");
+  const msgDecision = document.getElementById("msg-decision");
+  const btnConfirmar = document.getElementById("decision-confirmar");
+  let decide = false;
+  let miNombre = "";
+  let eleccion = null; // { fila, decision }
+
+  const fechaCorta = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "");
+  const CLASE_ESTADO = { Abierta: "estado-abierta", Aprobada: "estado-aprobado", Rechazada: "estado-rechazado" };
+
+  function cerrarDecision() {
+    eleccion = null;
+    formDecision.hidden = true;
+    msgDecision.hidden = true;
+    for (const tr of tablaSemanas.tBodies[0].rows) tr.classList.remove("elegida");
+  }
+
+  function abrirDecision(fila, decision, tr) {
+    cerrarDecision();
+    eleccion = { fila, decision };
+    tr.classList.add("elegida");
+    const aprobar = decision === "Aprobada";
+    document.getElementById("decision-titulo").textContent =
+      (aprobar ? "Aprobar" : "Rechazar") + " la semana " + fila.etiqueta + " (" + fechaCorta(fila.desde) + " al " + fechaCorta(fila.hasta) + ")";
+    document.getElementById("decision-quien").textContent = miNombre;
+    document.getElementById("decision-obligatorio").textContent = aprobar ? "(opcional)" : "(obligatorio para rechazar, mínimo 5 caracteres)";
+    document.getElementById("decision-efecto").textContent = aprobar
+      ? "Al aprobarla, sus " + fila.total + " cambios quedan cerrados: ya no se podrán registrar, editar ni eliminar cambios en esa semana."
+      : "Al rechazarla, sus cambios quedan marcados como rechazados y la semana se puede revisar y decidir de nuevo.";
+    formDecision.elements.fecha.value = hoy();
+    formDecision.elements.fecha.max = hoy();
+    formDecision.elements.comentarios.value = "";
+    btnConfirmar.textContent = aprobar ? "Confirmar aprobación" : "Confirmar rechazo";
+    btnConfirmar.className = aprobar ? "" : "btn-peligro";
+    formDecision.hidden = false;
+    formDecision.elements.comentarios.focus();
+  }
+
+  function pintarSemanas(filas) {
+    const cuerpo = el("tbody");
+    tablaSemanas.querySelector("th.col-acciones").hidden = !decide;
+    if (!filas.length) {
+      const td = el("td", "vacio", "Todavía no hay semanas con cambios registrados.");
+      td.colSpan = 7;
+      const tr = el("tr");
+      tr.append(td);
+      cuerpo.append(tr);
+    }
+    filas.forEach((f, i) => {
+      const tr = el("tr");
+      tr.style.setProperty("--i", i);
+      const th = el("th", "", f.etiqueta);
+      th.scope = "row";
+      const estado = el("td");
+      estado.append(el("span", "insignia " + (CLASE_ESTADO[f.estado] || ""), f.estado));
+      const decision = el("td", "decision", f.aprobadoPor ? f.aprobadoPor + " · " + fechaCorta(f.fechaAprobacion) : "—");
+      tr.append(th, el("td", "", fechaCorta(f.desde) + " al " + fechaCorta(f.hasta)), el("td", "", String(f.total)),
+        el("td", f.sinEjecutar ? "con-pendientes" : "", String(f.sinEjecutar)), estado, decision);
+      if (decide) {
+        const td = el("td");
+        const caja = el("div", "acciones-semana");
+        const bAprobar = el("button", "btn-mini", "Aprobar");
+        bAprobar.type = "button";
+        bAprobar.disabled = !f.puedeAprobar;
+        bAprobar.setAttribute("aria-label", "Aprobar la semana " + f.etiqueta);
+        if (f.motivo) bAprobar.title = f.motivo;
+        bAprobar.addEventListener("click", () => abrirDecision(f, "Aprobada", tr));
+        const bRechazar = el("button", "btn-mini btn-peligro", "Rechazar");
+        bRechazar.type = "button";
+        bRechazar.disabled = !f.puedeRechazar;
+        bRechazar.setAttribute("aria-label", "Rechazar la semana " + f.etiqueta);
+        bRechazar.addEventListener("click", () => abrirDecision(f, "Rechazada", tr));
+        caja.append(bAprobar, bRechazar);
+        td.append(caja);
+        tr.append(td);
+      }
+      cuerpo.append(tr);
+    });
+    tablaSemanas.tBodies[0].replaceWith(cuerpo);
+  }
+
+  async function cargarSemanas() {
+    cerrarDecision();
+    try {
+      const [resumenes, pendientes] = await Promise.all([
+        listar("v_resumen_semana?select=anio,semana,fecha_inicio,fecha_fin,estado_semana,total_cambios,aprobado_por,fecha_aprobacion" +
+          "&total_cambios=gt.0&order=anio.desc,semana.desc&limit=" + L.LIMITE_SEMANAS_APROBACION),
+        listar("v_cambios_detalle?select=semana_anio,semana_num&etapa=neq.Ejecutado&limit=5000")
+      ]);
+      pintarSemanas(L.semanasAprobacion(resumenes, L.contarSinEjecutar(pendientes)));
+    } catch (e) {
+      mostrarMensaje(msgAprob, e.message, "error");
+    }
+  }
+
+  formDecision.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (!eleccion) return;
+    const { fila, decision } = eleccion;
+    const fecha = formDecision.elements.fecha.value;
+    const comentarios = formDecision.elements.comentarios.value;
+    const error = L.validarDecisionSemana(decision, fecha, comentarios, hoy());
+    if (error) {
+      mostrarMensaje(msgDecision, error, "error");
+      return;
+    }
+    btnConfirmar.disabled = true;
+    try {
+      await rpc("aprobar_semana", {
+        p_anio: fila.anio, p_semana: fila.semana, p_decision: decision,
+        p_aprobado_por: miNombre, p_fecha_aprobacion: fecha, p_comentarios: comentarios
+      });
+      await cargarSemanas();
+      mostrarMensaje(msgAprob, "Semana " + fila.etiqueta + (decision === "Aprobada" ? " aprobada." : " rechazada."), "ok");
+    } catch (e) {
+      mostrarMensaje(msgDecision, e.message, "error");
+    } finally {
+      btnConfirmar.disabled = false;
+    }
+  });
+  document.getElementById("decision-cancelar").addEventListener("click", cerrarDecision);
+
+  function iniciarAprobacion(perfil) {
+    decide = window.AUTH.puede(perfil, "aprobar", ["Aprobador"]);
+    const ve = decide || (perfil.tipo !== "local" && perfil.rol === "Administrador");
+    if (!ve) return;
+    miNombre = perfil.nombre_completo || "";
+    ayudaAprob.textContent = decide
+      ? "Aprueba la semana cuando todos sus cambios estén en Ejecutado, o recházala con un comentario. Una semana aprobada ya no admite cambios."
+      : "Solo un Aprobador puede aprobar o rechazar las semanas (quien registra no aprueba). Aquí ves su estado.";
+    tarjetaAprob.hidden = false;
+    cargarSemanas();
+  }
+
   window.AUTH.proteger(null).then((perfil) => {
     if (!perfil) return;
+    iniciarAprobacion(perfil);
     const semana = L.semanaDe(hoy());
     desde.value = semana.desde;
     hasta.value = semana.hasta;

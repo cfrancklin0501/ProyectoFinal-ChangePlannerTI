@@ -94,6 +94,41 @@
       </div>
       <div id="grafica-mci" class="grafica-mci" role="img" aria-label="Gráfica de barras: cambios por área según su Estatus RFC. Los mismos datos están en la tabla dinámica."></div>
     </article>
+
+    <!-- Aprobación semanal: la decide el Aprobador (aprobar_semana); el Administrador la ve en lectura -->
+    <article id="aprobacion-semanal" class="tarjeta-mci" aria-labelledby="t-aprobacion" hidden>
+      <div class="mci-cabecera">
+        <div>
+          <h3 id="t-aprobacion">Aprobación semanal</h3>
+          <p id="aprobacion-ayuda" class="conteo"></p>
+        </div>
+      </div>
+      <p id="msg-aprobacion" class="mensaje info" role="status" aria-live="polite" hidden></p>
+      <div class="tabla-desplazable">
+        <table id="tabla-semanas" class="tabla-mci tabla-semanas">
+          <thead><tr>
+            <th scope="col">Semana</th><th scope="col">Días</th><th scope="col">Cambios</th><th scope="col">Sin ejecutar</th>
+            <th scope="col">Estado</th><th scope="col">Última decisión</th><th scope="col" class="col-acciones">Acciones</th>
+          </tr></thead>
+          <tbody><tr><td colspan="7" class="vacio">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+
+      <form id="form-decision" class="form-decision" hidden novalidate>
+        <h4 id="decision-titulo"></h4>
+        <div class="form-decision-campos">
+          <p><label for="decision-fecha">Fecha de la decisión</label><br><input type="date" id="decision-fecha" name="fecha" required></p>
+          <p><label for="decision-comentarios">Comentarios <span id="decision-obligatorio" class="ayuda">(obligatorio para rechazar)</span></label><br>
+            <textarea id="decision-comentarios" name="comentarios" rows="3" maxlength="1000"></textarea></p>
+        </div>
+        <p class="ayuda">Decides como <strong id="decision-quien"></strong>; el servidor verifica que sea tu propio usuario. <span id="decision-efecto"></span></p>
+        <p id="msg-decision" class="mensaje error" role="alert" hidden></p>
+        <p class="form-decision-botones">
+          <button type="submit" id="decision-confirmar">Confirmar</button>
+          <button type="button" id="decision-cancelar" class="btn-secundario">Cancelar</button>
+        </p>
+      </form>
+    </article>
   </section>
 </main>
 
