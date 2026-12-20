@@ -355,7 +355,6 @@
   // aprobar_semana vuelve a comprobar el rol, el usuario, la fecha y que todos los cambios estén ejecutados.
   const tarjetaAprob = document.getElementById("aprobacion-semanal");
   const tablaSemanas = document.getElementById("tabla-semanas");
-  const ayudaAprob = document.getElementById("aprobacion-ayuda");
   const msgAprob = document.getElementById("msg-aprobacion");
   const formDecision = document.getElementById("form-decision");
   const msgDecision = document.getElementById("msg-decision");
@@ -484,9 +483,6 @@
     const ve = decide || (perfil.tipo !== "local" && perfil.rol === "Administrador");
     if (!ve) return;
     miNombre = perfil.nombre_completo || "";
-    ayudaAprob.textContent = decide
-      ? "Aprueba la semana cuando todos sus cambios estén en Ejecutado, o recházala con un comentario. Una semana aprobada ya no admite cambios."
-      : "Solo un Aprobador puede aprobar o rechazar las semanas (quien registra no aprueba). Aquí ves su estado.";
     tarjetaAprob.hidden = false;
     cargarSemanas();
   }

@@ -56,7 +56,6 @@
       <div>
         <p class="ceja">Administración · Operación</p>
         <h2>Panel de administración</h2>
-        <p class="ayuda">La métrica clave del producto, el embudo de los cambios y el reporte para gerencia.</p>
       </div>
       <form id="filtros-panel" class="filtros" aria-label="Período del panel">
         <p><label for="p-desde">Desde</label><br><input type="date" id="p-desde" name="desde" required></p>
@@ -83,20 +82,17 @@
     <div class="tablero-fila">
       <article class="tarjeta" aria-labelledby="t-embudo">
         <h3 id="t-embudo">Embudo principal</h3>
-        <p class="ayuda">De cada 100 cambios registrados, cuántos llegan a cada etapa.</p>
         <ol id="embudo" class="embudo" aria-describedby="t-embudo"></ol>
       </article>
 
       <article class="tarjeta" aria-labelledby="t-reporte">
         <h3 id="t-reporte">Exportar reporte</h3>
-        <p class="ayuda">El reporte incluye la métrica clave, el embudo, el resumen por área y el detalle de cada cambio del período.</p>
         <p class="panel-acciones">
           <button type="button" id="btn-csv">Descargar CSV (Excel)</button>
           <button type="button" id="btn-imprimir">Imprimir o guardar PDF</button>
         </p>
         <p id="reporte-estado" class="ayuda" aria-live="polite"></p>
         <h3 id="t-feriados">Próximos feriados</h3>
-        <p class="ayuda">Del calendario oficial (servicio público Nager.Date). Evita programar cambios en estas fechas.</p>
         <ul id="feriados" class="lista-feriados"><li>Cargando…</li></ul>
       </article>
     </div>

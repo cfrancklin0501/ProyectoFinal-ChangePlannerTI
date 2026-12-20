@@ -9,7 +9,6 @@ test("el Administrador ve el estado de las semanas pero no puede decidir", async
   await iniciarSesion(page, CUENTAS.admin, "CambiosSemanal.html");
   const tarjeta = page.locator("#aprobacion-semanal");
   await expect(tarjeta).toBeVisible();
-  await expect(page.locator("#aprobacion-ayuda")).toContainText("Solo un Aprobador");
   await expect(page.locator("#tabla-semanas tbody tr").first()).toContainText("W");
   await expect(tarjeta.getByRole("button", { name: /Aprobar la semana/ })).toHaveCount(0);
   await expect(tarjeta.getByRole("button", { name: /Rechazar la semana/ })).toHaveCount(0);
