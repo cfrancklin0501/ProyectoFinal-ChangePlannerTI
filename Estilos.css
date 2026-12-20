@@ -3992,6 +3992,31 @@ header.cabecera.compacta .sesion { top: 0.55rem; border-color: rgba(1, 194, 212,
 [data-tema="noche"] .tabla-mci th, [data-tema="noche"] .tabla-mci td { border-bottom-color: rgba(255, 255, 255, 0.08); }
 @media (prefers-reduced-motion: reduce) { .barra-mci, .tabla-mci tbody tr { animation: none !important; } }
 
+/* Aprobación semanal en MCI */
+.tabla-semanas thead th, .tabla-semanas thead th:first-child { min-width: 0; white-space: nowrap; }
+.tabla-semanas td { white-space: nowrap; }
+.tabla-semanas td.decision { white-space: normal; text-align: left; font-size: 0.85rem; color: var(--pizarra); min-width: 10rem; }
+.tabla-semanas td.con-pendientes { color: #8A6200; font-weight: 700; }
+.tabla-semanas .acciones-semana { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; }
+.tabla-semanas .acciones-semana button { margin: 0; }
+.tabla-semanas tr.elegida { background: rgba(1, 194, 212, 0.16) !important; }
+.estado-abierta { background: var(--aviso-suave); color: #8A6200; }
+.form-decision { margin-top: 1rem; padding: 1rem 1.1rem; border: 1px solid rgba(1, 194, 212, 0.35); border-radius: 14px; background: rgba(255, 255, 255, 0.75); }
+.form-decision h4 { margin: 0 0 0.6rem; color: var(--azul-oscuro); }
+.form-decision-campos { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0 1rem; }
+.form-decision-campos p { margin: 0 0 0.6rem; }
+.form-decision textarea { width: 100%; }
+.form-decision-botones { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.6rem 0 0; }
+.form-decision-botones button { margin: 0; }
+[data-tema="noche"] .form-decision { background: rgba(255, 255, 255, 0.04); }
+[data-tema="noche"] .form-decision h4 { color: var(--tinta); }
+@media (max-width: 640px) { .form-decision-campos { grid-template-columns: 1fr; } }
+.form-decision button[type="submit"].btn-peligro { background: #A93226; border-color: #A93226; color: #FFFFFF; box-shadow: 0 4px 14px rgba(169, 50, 38, 0.3); }
+.form-decision button[type="submit"].btn-peligro:not(:disabled):hover { background: #8E2A20; border-color: #8E2A20; box-shadow: 0 8px 20px rgba(169, 50, 38, 0.4); }
+[data-tema="noche"] .tabla-semanas button.btn-peligro:not(:disabled) { color: #FF8F80; border-color: rgba(255, 143, 128, 0.6); }
+[data-tema="noche"] .tabla-semanas button.btn-peligro:not(:disabled):hover { background: #A93226; color: #FFFFFF; }
+[data-tema="noche"] .estado-abierta { background: rgba(255, 185, 29, 0.16); color: #FFD36B; }
+
 /* =====================================================================
    27. VENTANA DE PRIVACIDAD (hielo y fondo desenfocado) · semana 9
    ===================================================================== */

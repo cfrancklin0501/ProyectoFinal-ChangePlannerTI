@@ -993,6 +993,57 @@
   const SEGUNDOS_REINTENTO = 10;
   const textoReintento = (segundos) => (segundos > 0 ? "Reintento automático en " + segundos + " s" : "Reintentando…");
 
+  // ---- Aprobación semanal en MCI (semana 10) ----
+  // La decide el Aprobador con aprobar_semana (migración 13), que vuelve a comprobarlo todo en el servidor.
+  const LIMITE_SEMANAS_APROBACION = 8;
+
+  // Cambios que no están en Ejecutado, por semana: { "2026-51": 2 } (filas de v_cambios_detalle)
+  function contarSinEjecutar(filas) {
+    const r = {};
+    for (const f of filas || []) {
+      if (f.semana_anio == null || f.semana_num == null) continue;
+      const k = f.semana_anio + "-" + f.semana_num;
+      r[k] = (r[k] || 0) + 1;
+    }
+    return r;
+  }
+
+  // Filas de la tabla «Aprobación semanal»: semanas con cambios, la más reciente primero.
+  function semanasAprobacion(filas, sinEjecutar, maximo) {
+    return (filas || [])
+      .filter((f) => (f.total_cambios || 0) > 0)
+      .sort((a, b) => b.anio - a.anio || b.semana - a.semana)
+      .slice(0, maximo || LIMITE_SEMANAS_APROBACION)
+      .map((f) => {
+        const pendientes = (sinEjecutar && sinEjecutar[f.anio + "-" + f.semana]) || 0;
+        const estado = f.estado_semana || "Abierta";
+        const aprobada = estado === "Aprobada";
+        let motivo = "";
+        if (aprobada) motivo = "La semana ya está aprobada; sus cambios no se pueden modificar.";
+        else if (pendientes) motivo = pendientes + (pendientes === 1 ? " cambio aún no está ejecutado" : " cambios aún no están ejecutados") + ": para aprobar, todos deben estar en Ejecutado.";
+        return {
+          anio: f.anio, semana: f.semana, etiqueta: valorSemana(f),
+          desde: f.fecha_inicio || "", hasta: f.fecha_fin || "",
+          total: f.total_cambios || 0, sinEjecutar: pendientes, estado,
+          aprobadoPor: f.aprobado_por || "", fechaAprobacion: f.fecha_aprobacion || "",
+          puedeAprobar: !aprobada && pendientes === 0,
+          puedeRechazar: !aprobada,
+          motivo
+        };
+      });
+  }
+
+  // Lo mismo que exige aprobar_semana, para avisar antes de enviar. Devuelve el error o "".
+  function validarDecisionSemana(decision, fecha, comentarios, hoy) {
+    if (decision !== "Aprobada" && decision !== "Rechazada") return "La decisión debe ser Aprobada o Rechazada.";
+    if (!fecha) return "La fecha de la decisión es obligatoria.";
+    if (hoy && fecha > hoy) return "La fecha de la decisión no puede ser futura.";
+    if (decision === "Rechazada" && String(comentarios || "").trim().length < 5) {
+      return "Para rechazar una semana escribe un comentario (mínimo 5 caracteres).";
+    }
+    return "";
+  }
+
   return {
     MENSAJE_SIN_CONEXION, esErrorDeRed, SEGUNDOS_REINTENTO, textoReintento,
     LIMITE_PANEL, rutaPanel, embudoCambios, diasEntre, metricasPanel, porAreaPanel, celdaCsv, reportePanelCsv, archivoReportePanel,
@@ -1009,6 +1060,7 @@
     DOMINIO_LOCAL, PANTALLAS, correoDeIngreso, esCorreoLocal, normalizarUsuarioLocal, validarUsuarioLocal,
     validarContrasenaLocal, puedeUsar, primeraPagina, resumenPantallas,
     necesitaEstatus, rutaMci, semanaDe, tituloMci, pivoteMci, escalaMci, archivoMci,
+    LIMITE_SEMANAS_APROBACION, contarSinEjecutar, semanasAprobacion, validarDecisionSemana,
     ETAPAS, siguienteEtapa, resultadoPideObservaciones,
     MENSAJE_EMPLEADO_NUEVO, normalizarCodigoEmpleado, interpretarEmpleado,
     normalizarNomenclatura, validarArea, validarEjecutor, filtrarEjecutores,

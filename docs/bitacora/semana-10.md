@@ -108,7 +108,11 @@ La verificación busca el nombre de la caché tal cual dentro de `sw.js` y la fe
 - Respaldo y restauración sobre el mismo commit: [corrida 49502873761](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/actions/runs/49502873761).
 - Etiqueta y release: [`semana-10`](https://github.com/cfrancklin0501/ProyectoFinal-ChangePlannerTI/releases/tag/semana-10).
 
+## Después del lanzamiento (20/12/2026)
+- **Aprobación semanal de vuelta en MCI**, el primer pendiente que dejó el manual. Tarjeta *Aprobación semanal* con las últimas 8 semanas, sus cambios sin ejecutar y su estado; el Aprobador tiene **Aprobar** y **Rechazar** con fecha y comentario, y el Administrador la ve en lectura. Usa la misma función `aprobar_semana`, que vuelve a comprobar todo en el servidor. Pruebas: unitarias (`tests/unit/aprobacion-semanal.test.js`) y de extremo a extremo (`tests/e2e/aprobacion-semanal.spec.mjs`). El manual (3.2) y la matriz de permisos se actualizaron.
+- **Presentación del producto** en un solo HTML autocontenido: [presentacion.html](../../presentacion.html).
+- **Cuentas de demostración** que entran con usuario (`visualizadorcambio`, `aprobadorcambio`, `admincambio`); su contraseña se entrega aparte y no está en el repositorio ([permisos](../permisos.md#cuentas-de-demostración)).
+
 ## Próximos pasos
-- Devolver a la pantalla MCI el botón para que el Aprobador **apruebe o rechace la semana** (la función `aprobar_semana` ya existe).
 - Notificaciones *push* desde el servidor (hoy se calculan al abrir la app).
 - Monitor externo de disponibilidad contra la URL de salud y revisión de accesibilidad (axe) en el pipeline.

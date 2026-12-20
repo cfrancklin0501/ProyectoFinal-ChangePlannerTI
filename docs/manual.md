@@ -94,7 +94,15 @@ La campana te avisa cuando una **semana ya terminó y tiene cambios por aprobar*
 - El Administrador **no** puede aprobar (separación de funciones: quien registra no aprueba).
 - Una vez aprobada la semana, sus cambios ya no se pueden editar ni eliminar.
 
-> **Nota (diciembre de 2026):** la pantalla MCI reemplazó al antiguo *Resumen semanal* y hoy no tiene el botón de aprobar o rechazar. La regla y la función del servidor (`aprobar_semana`) siguen vigentes; el estado de cada semana se ve en la columna **Aprobación semanal** de *Cambios registrados*.
+Cómo decidir una semana:
+1. Abre **MCI** y baja a la tarjeta **Aprobación semanal**. Ahí están las últimas 8 semanas con cambios: días, total de cambios, cuántos están **sin ejecutar**, el **estado** (*Abierta*, *Aprobada* o *Rechazada*) y la última decisión.
+2. Toca **Aprobar** o **Rechazar** en la fila de la semana.
+   - **Aprobar** está gris si quedan cambios sin ejecutar o si la semana ya está aprobada; al pasar el puntero se ve el motivo.
+   - **Rechazar** está disponible mientras la semana no esté aprobada. Una semana rechazada se puede volver a decidir.
+3. Revisa la **fecha de la decisión** (hoy por defecto; no puede ser futura) y escribe **comentarios**: son obligatorios para rechazar (mínimo 5 caracteres).
+4. Toca **Confirmar aprobación** o **Confirmar rechazo**. La decisión queda con tu nombre y la tabla se actualiza.
+
+El Administrador ve la misma tarjeta sin los botones; el Visualizador no la ve.
 
 ---
 
