@@ -1,5 +1,5 @@
-// Preparación global de las pruebas E2E: crea en el Supabase LOCAL las cuentas de demostración
-// de supabase/cuentas-demo.sql (una por rol). Usa la clave service_role local, que solo existe
+// Preparación global de las pruebas E2E: crea en el Supabase LOCAL las cuentas de prueba
+// de cuentas.mjs (una por rol). Usa la clave service_role local, que solo existe
 // en la máquina de pruebas / CI y nunca se usa contra producción.
 import { CUENTAS } from "./cuentas.mjs";
 

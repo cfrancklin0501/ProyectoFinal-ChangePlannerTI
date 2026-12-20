@@ -93,10 +93,12 @@ Se probaron en una base PostgreSQL local con las 6 migraciones y en el navegador
 
 ## Cuentas de demostración
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Visualizador | `visualizador.demo@changeplanner.test` | `Demo-Visual-2026` |
-| Aprobador | `aprobador.demo@changeplanner.test` | `Demo-Aprueba-2026` |
-| Administrador | `admin.demo@changeplanner.test` | `Demo-Admin-2026` |
+| Rol | Usuario (se escribe en «Correo o usuario») |
+|---|---|
+| Visualizador | `visualizadorcambio` |
+| Aprobador | `aprobadorcambio` |
+| Administrador | `admincambio` |
 
-Se crean como se indica en [`supabase/cuentas-demo.sql`](../supabase/cuentas-demo.sql). Son cuentas de demostración sobre datos ficticios: si la aplicación llega a usar datos reales, hay que borrarlas o cambiarles la contraseña, porque este repositorio es público.
+Las tres comparten una contraseña de demostración que **no está en el repositorio** (es público): se entrega aparte, junto con el recorrido guiado. Se crean o se actualizan con [`supabase/cuentas-demo.sql`](../supabase/cuentas-demo.sql), poniendo esa contraseña en el script antes de ejecutarlo en el SQL Editor. Son cuentas con **rol** (no cuentas locales por pantallas): por dentro usan el correo `<usuario>@local.invalid`, por eso entran con el usuario. Trabajan sobre datos ficticios; si la aplicación llega a usar datos reales, hay que borrarlas o cambiarles la contraseña.
+
+Las pruebas de extremo a extremo usan sus propias cuentas en un Supabase local ([tests/e2e/cuentas.mjs](../tests/e2e/cuentas.mjs)), que no existen en producción.

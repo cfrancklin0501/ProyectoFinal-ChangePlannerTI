@@ -1,5 +1,5 @@
-// Cuentas de demostración de supabase/cuentas-demo.sql. Solo existen en el Supabase local de pruebas
-// y en la base de demostración; no son cuentas reales.
+// Cuentas de las pruebas de extremo a extremo. Solo existen en el Supabase local de pruebas (las crea
+// preparar.mjs); no son las cuentas de demostración de producción (supabase/cuentas-demo.sql).
 export const CUENTAS = {
   visualizador: { correo: "visualizador.demo@changeplanner.test", contrasena: "Demo-Visual-2026", nombre: "Valeria Visualizadora (demo)", rol: "Visualizador" },
   aprobador:    { correo: "aprobador.demo@changeplanner.test",    contrasena: "Demo-Aprueba-2026", nombre: "Sofía Flores (demo)",          rol: "Aprobador" },
