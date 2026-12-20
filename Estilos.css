@@ -3356,6 +3356,7 @@ button.btn-tema.flotante {
 [data-tema="noche"] .mensaje.error { background: rgba(255, 143, 128, 0.12); color: #FFB4AA; }
 [data-tema="noche"] .aviso-privacidad,
 [data-tema="noche"] .etapas-ayuda,
+[data-tema="noche"] tr.fila-total th,
 [data-tema="noche"] tr.fila-total td { background: var(--hielo); color: var(--texto); }
 
 /* Tablas */
@@ -4237,17 +4238,6 @@ body.pagina-tablero::before {
 
 /* Indicadores: ícono en cuadro de color, número grande a la izquierda (como la guía) */
 .pagina-tablero .kpis li { text-align: left; padding: 1.05rem 1.15rem 1.1rem; border-top: none; }
-.pagina-tablero .kpis li::before {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--azul-innovacion), transparent);
-  transform-origin: left;
-  animation: crecer-x 0.9s var(--curva) both;
-  animation-delay: calc(0.3s + var(--i, 0) * 80ms);
-}
-.pagina-tablero .kpis li.kpi-exito::before, .pagina-tablero .kpis li.kpi-fallo::before { background: linear-gradient(90deg, var(--naranja), transparent); }
 .kpi-icono {
   display: grid;
   place-items: center;
@@ -4289,7 +4279,7 @@ body.pagina-tablero::before {
 [data-tema="noche"] body.pagina-tablero::before, [data-tema="noche"].pagina-tablero::before { opacity: 0.8; }
 
 @media (prefers-reduced-motion: reduce) {
-  body.pagina-tablero::before, .saludo-nombre, #saludo, .saludo-fecha, .pagina-tablero .kpis li::before { animation: none !important; }
+  body.pagina-tablero::before, .saludo-nombre, #saludo, .saludo-fecha { animation: none !important; }
   .pagina-tablero .tarjeta, .pagina-tablero .kpis li { translate: none; transform: none !important; }
 }
 @media print {
