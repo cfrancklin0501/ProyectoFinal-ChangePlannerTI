@@ -6,7 +6,7 @@
 //   siempre vienen del servidor; nunca quedan datos de cambios en la caché del teléfono).
 // Al publicar una versión nueva se cambia el número del nombre de la caché: el service worker nuevo
 // borra las cachés anteriores (las que empiezan con «changeplanner-»).
-const CACHE = "changeplanner-cp-v9.4";
+const CACHE = "changeplanner-cp-v9.5";
 
 const ESENCIALES = [
   "./", "index.html", "login.html", "privacidad.html", "restablecer.html", "sin-conexion.html", "404.html",

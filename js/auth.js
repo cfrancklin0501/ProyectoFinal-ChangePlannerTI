@@ -456,9 +456,11 @@
   }
   function datosCuenta(perfil) {
     const local = perfil.tipo === "local";
+    // Las cuentas con rol que entran con usuario (correo interno @local.invalid) muestran su usuario, no ese correo
+    const conUsuario = local || (!!perfil.usuario && window.LOGICA && window.LOGICA.esCorreoLocal(perfil.correo));
     return {
-      nombre: perfil.nombre_completo || (local ? perfil.usuario : perfil.correo) || "Usuario",
-      contacto: local ? "Usuario: " + (perfil.usuario || "") : (perfil.correo || ""),
+      nombre: perfil.nombre_completo || (conUsuario ? perfil.usuario : perfil.correo) || "Usuario",
+      contacto: conUsuario ? "Usuario: " + (perfil.usuario || "") : (perfil.correo || ""),
       rol: local ? "Usuario local" : (perfil.rol || "")
     };
   }
